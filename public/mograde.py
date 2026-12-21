@@ -4,6 +4,7 @@ import getpass
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import runpy
 import sys
@@ -56,37 +57,108 @@ def collect(problems):
     return results
 
 
+DEFAULT_SERVER = "https://mograde-hw0.mograde-hw0.workers.dev"
+FILTERS = {name: name for name in PROBLEMS}
+FILTERS["softmax_regression_epoch and not cpp"] = "softmax_regression_epoch"
+
+
+def site(url):
+    parsed = urlsplit(url)
+    local = parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1", "::1")
+    if (not parsed.hostname or parsed.username is not None or parsed.query or parsed.fragment
+            or parsed.path not in ("", "/") or (parsed.scheme != "https" and not local)):
+        raise ValueError("请输入 HTTPS 站点根地址。本机调试可以使用 HTTP。")
+    return url.rstrip("/")
+
+
+def api(server, key, body=None):
+    if not re.fullmatch(r"mg_[a-f0-9]{64}", key):
+        raise ValueError("请输入本站生成的 MoGrade 密钥，请勿使用课程密钥。")
+    path = "/api/status" if body is None else "/api/submit"
+    response = requests.request("GET" if body is None else "POST", server + path,
+                                headers={"Authorization": "Bearer " + key},
+                                json=body, timeout=25, allow_redirects=False)
+    try:
+        result = response.json()
+    except ValueError:
+        raise ValueError("服务器响应异常，请检查网络和站点地址。") from None
+    if response.status_code != 200:
+        raise ValueError(result.get("error") or f"请求失败 ({response.status_code})")
+    return result
+
+
+def report(server, key, brief=False):
+    data = api(server, key)
+    if data.get("version") != VERSION:
+        raise ValueError("作业版本不匹配，请重新运行安装单元。")
+    best = {r["problem"]: r["best"] for r in data["scores"]}
+    total = data["problems"]
+    done = sum(best.get(p) == total[p] for p in PROBLEMS)
+    print(f"MoGrade · HW0    {done}/{len(PROBLEMS)} 题通过    "
+          f"{sum(best.values())}/{sum(total.values())} 个检查点")
+    if not brief:
+        for index, name in enumerate(PROBLEMS, 1):
+            print(f"  Q{index}  {name:<30} {best.get(name, '–')}/{total[name]}")
+        print(f"成绩页  {server}/")
+
+
+def logout():
+    """仅清除这个运行时的连接。网页端可撤销提交密钥。"""
+    os.environ.pop("MOGRADE_TOKEN", None)
+    os.environ.pop("MOGRADE_SERVER", None)
+
+
+def login(server=DEFAULT_SERVER):
+    """在笔记本中输入一次，供随后独立运行的提交单元使用。"""
+    server = site(server)
+    logout()
+    print(f"请从 {server}/#key 获取 MoGrade 提交密钥。")
+    key = getpass.getpass("MoGrade 密钥（输入隐藏） ").strip()
+    try:
+        report(server, key, brief=True)
+    except (ValueError, requests.RequestException) as exc:
+        print(f"未连接。{exc}")
+        return
+    os.environ["MOGRADE_SERVER"] = server
+    os.environ["MOGRADE_TOKEN"] = key
+    print("已连接。现在可以运行各题的提交单元。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("problem", choices=(*PROBLEMS, "all"))
-    parser.add_argument("--server", required=True, help="MoGrade 站点根地址")
+    parser.add_argument("action", choices=("submit", "status", *PROBLEMS, "all"))
+    parser.add_argument("assignment", nargs="?", choices=["hw0"])
+    parser.add_argument("-k", choices=FILTERS, help="选择 HW0 题目，省略时提交全部六题")
+    parser.add_argument("--server", help="MoGrade 站点根地址")
     args = parser.parse_args()
-    url = urlsplit(args.server)
-    local = url.scheme == "http" and url.hostname in ("localhost", "127.0.0.1", "::1")
-    if (not url.hostname or url.username is not None or url.query or url.fragment
-            or url.path not in ("", "/") or (url.scheme != "https" and not local)):
-        parser.error("请输入 HTTPS 站点根地址。本机调试可以使用 HTTP。")
-    problems = PROBLEMS if args.problem == "all" else [args.problem]
-    results = collect(problems)
-    key = os.getenv("MOGRADE_TOKEN") or getpass.getpass("粘贴 MoGrade 提交密钥（输入隐藏） ")
+    # 保留初版的单文件命令，例如 python mograde.py add --server ...
+    legacy = args.action not in ("submit", "status")
+    if legacy and args.assignment or not legacy and not args.assignment:
+        parser.error("请使用 submit hw0 或 status hw0")
+    if args.k and args.action != "submit":
+        parser.error("-k 仅可用于 submit hw0")
+    server = site(args.server or os.getenv("MOGRADE_SERVER", DEFAULT_SERVER))
+    # 在导入作业文件之前移除子进程中的凭据。
+    key = os.environ.pop("MOGRADE_TOKEN", "").strip()
+    if key and os.getenv("MOGRADE_SERVER") and server != site(os.environ["MOGRADE_SERVER"]):
+        parser.error("与登录站点不一致，请重新连接。")
+    if not key and legacy:
+        key = getpass.getpass("粘贴 MoGrade 提交密钥（输入隐藏） ").strip()
+    if not key:
+        sys.exit("尚未连接 MoGrade，请先运行含 mograde.login() 的单元。")
+    if args.action == "status":
+        report(server, key)
+        return 0
+    name = args.action if legacy else FILTERS.get(args.k, "all")
+    problems = PROBLEMS if name == "all" else [name]
     failed = False
-    for name, values in results.items():
-        response = requests.post(args.server.rstrip("/") + "/api/submit",
-                                 headers={"Authorization": "Bearer " + key.strip()},
-                                 json={"version": VERSION, "problem": name, "values": values},
-                                 timeout=25, allow_redirects=False)
-        if response.status_code != 200:
-            try:
-                reason = response.json()["error"]
-            except (KeyError, ValueError):
-                reason = "请检查服务地址和网络"
-            raise ValueError(f"提交失败 ({response.status_code}) {reason}")
-        result = response.json()
-        print(f"{name}  {result['passed']}/{result['total']} 项通过")
+    for name, values in collect(problems).items():
+        result = api(server, key, {"version": VERSION, "problem": name, "values": values})
+        print(f"HW0 · Q{PROBLEMS.index(name)+1}  {name}")
         for i, ok in enumerate(result["checks"], 1):
-            if not ok:
-                print(f"  × 第 {i} 项未通过")
-                failed = True
+            print(f"  {'✓' if ok else '×'} 第 {i} 项{'通过' if ok else '未通过'}")
+        print(f"本次通过 {result['passed']}/{result['total']} 项，成绩已同步。")
+        failed |= not all(result["checks"])
     return int(failed)
 
 

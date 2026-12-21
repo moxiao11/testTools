@@ -115,6 +115,11 @@ app.post('/api/revoke', async c => {
   await c.env.DB.prepare('DELETE FROM tokens WHERE owner=?').bind(user.owner).run()
   return c.json({ok:true})
 })
+function bestScores(c: C, owner: string) {
+  return c.env.DB.prepare(`SELECT problem,max(passed) AS best,count(*) AS attempts FROM attempts
+    WHERE owner=? AND version=? GROUP BY problem`).bind(owner, version)
+}
+
 app.get('/api/dashboard', async c => {
   const user = await session(c)
   const base = { github:oauth(c), ready:!!readReference(c.env.HW0_REFERENCE),
@@ -122,19 +127,33 @@ app.get('/api/dashboard', async c => {
   if (!user) return c.json({...base, active:false, scores:[], history:[]})
   const query = (sql:string) => c.env.DB.prepare(sql).bind(user.owner, version)
   const [scores, history, tokens] = await c.env.DB.batch([
-    query(`SELECT problem,max(passed) AS best,count(*) AS attempts FROM attempts
-      WHERE owner=? AND version=? GROUP BY problem`),
+    bestScores(c, user.owner),
     query(`SELECT id,problem,passed,total,checks,created FROM attempts
       WHERE owner=? AND version=? ORDER BY id DESC LIMIT 30`),
     c.env.DB.prepare('SELECT 1 FROM tokens WHERE owner=? AND expires>unixepoch()').bind(user.owner)
   ])
   return c.json({...base, active:!!tokens.results.length, scores:scores.results, history:history.results})
 })
-app.post('/api/submit', async c => {
+async function tokenOwner(c: C) {
   const token = c.req.header('Authorization')?.match(/^Bearer (mg_[a-f0-9]{64})$/)?.[1]
-  const owner = token && await c.env.DB.prepare('SELECT owner FROM tokens WHERE digest=? AND expires>unixepoch()')
+  return token && await c.env.DB.prepare('SELECT owner FROM tokens WHERE digest=? AND expires>unixepoch()')
     .bind(await sha(token)).first<string>('owner')
-  if (!owner) return c.json({error:'提交密钥无效或已过期，请回到成绩页重新生成'}, 401)
+}
+
+const invalidKey = (c: C) => c.json({error:'密钥无效或已过期。请重新获取 MoGrade 密钥并运行连接单元。'}, 401)
+
+// Colab 只读本人的各题最佳成绩。密钥不能获取浏览器会话或管理其他密钥。
+app.get('/api/status', async c => {
+  const owner = await tokenOwner(c)
+  if (!owner) return invalidKey(c)
+  if (!readReference(c.env.HW0_REFERENCE)) return c.json({error:'本站尚未加载评分基准'}, 503)
+  const scores = await bestScores(c, owner).all()
+  return c.json({version, problems, scores:scores.results})
+})
+
+app.post('/api/submit', async c => {
+  const owner = await tokenOwner(c)
+  if (!owner) return invalidKey(c)
   const body = await c.req.json<Record<string, unknown>>().catch(() => null)
   if (!body || body.version !== version || !isProblem(body.problem)) {
     return c.json({error:'题目或客户端版本不匹配'}, 400)

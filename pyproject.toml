@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mograde-hw0"
+version = "0.2.0"
+description = "MoGrade client for the unofficial Chinese CMU 10-414/714 HW0 notebook"
+requires-python = ">=3.10"
+dependencies = ["numpy", "requests", "pytest", "numdifftools"]
+
+[tool.setuptools]
+package-dir = {"" = "public"}
+py-modules = ["mograde"]
