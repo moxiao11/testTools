@@ -1,4 +1,4 @@
-"""MoGrade HW0 · 从课程作业目录运行。只向指定的自测站点提交计算结果。"""
+"""MoGrade HW0–HW4 · 从课程作业目录运行。仅同步计算结果或公开测试统计。"""
 import argparse
 import getpass
 import hashlib
@@ -62,6 +62,88 @@ FILTERS = {name: name for name in PROBLEMS}
 FILTERS["softmax_regression_epoch and not cpp"] = "softmax_regression_epoch"
 
 
+COURSES = {"hw0": VERSION, "hw1": "hw1-aef53fc-v1", "hw2": "hw2-efd456b-v1",
+           "hw3": "hw3-b8e8825-v1", "hw4": "hw4-f12d0b7-v1"}
+
+
+def dashboard(server, hw):
+    return server + ("/" if hw == "hw0" else "/?hw=" + hw)
+
+
+class PublicChecks:
+    """Record a single outcome per parameter, including setup/teardown errors."""
+
+    def __init__(self, hw):
+        self.hw = hw
+        self.outcomes = {}
+
+    def pytest_runtest_logreport(self, report):
+        if report.failed:
+            self.outcomes[report.nodeid] = 1
+        elif report.skipped:
+            optional = self.hw == "hw4" and "No GPU" in str(report.longrepr)
+            self.outcomes.setdefault(report.nodeid, 2 if optional else 1)
+        elif report.when == "call":
+            self.outcomes.setdefault(report.nodeid, 0)
+
+    def counts(self, expected):
+        rows = {test: [0, 0, 0] for test in expected}
+        for node, outcome in self.outcomes.items():
+            test = node.split("::")[-1].split("[")[0]
+            rows[test][outcome] += 1
+        if any(sum(row) != expected[test] for test, row in rows.items()):
+            raise ValueError("未完整运行本题的测试，请检查课程版本和 pytest 配置。")
+        return list(rows.values())
+
+
+def public_args(hw, data, name):
+    if hw not in COURSES or data.get("version") != COURSES[hw]:
+        raise ValueError("作业版本不匹配，请重新运行安装单元。")
+    group = data["groups"].get(name)
+    if not group:
+        raise ValueError("请用 -k 选择提交项：" + "、".join(data["groups"]))
+    file = group["file"]
+    if not re.fullmatch(r"test_\w+\.py", file) or not all(
+            re.fullmatch(r"test_\w+", test) for test in group["tests"]):
+        raise ValueError("无效的测试名称。")
+    path = Path("tests", hw, file)
+    if not path.is_file():
+        raise ValueError(f"请在 {hw} 根目录运行，找不到 {path}。")
+    if hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != data["files"][file]:
+        raise ValueError(f"测试版本不匹配，请核对 {path} 与课程版本 {COURSES[hw]}。")
+    args = ["-q", "--tb=short", "-rs", "--disable-warnings"]
+    if "filter" in group:
+        if group["filter"] not in ("cpu", "cpu or tiled", "cuda", "forward", "backward"):
+            raise ValueError("无法识别测试筛选条件。")
+        args.extend(["-k", group["filter"]])
+    return args + [f"{path}::{test}" for test in group["tests"]]
+
+
+def public_submit(server, key, hw, name):
+    import pytest
+    data = api(server, key, hw=hw)
+    args = public_args(hw, data, name)
+    group = data["groups"][name]
+    sys.path[:0] = [str(Path(d).resolve()) for d in (".", "python", "apps")]
+    if hw == "hw4":
+        os.environ["NEEDLE_BACKEND"] = "nd"
+    plugin = PublicChecks(hw)
+    print(f"{hw.upper()} · {group['title']} · 课程公开测试", flush=True)
+    status = pytest.main(args, plugins=[plugin])
+    if status not in (0, 1):
+        raise ValueError("未能完成测试，未同步成绩。请先查看上方报错。")
+    rows = plugin.counts(group["tests"])
+    if group.get("filter") == "cuda" and not any(row[0] for row in rows) and status == 0:
+        raise ValueError("CUDA 测试全部跳过，未同步成绩。请切换到 GPU，重新准备环境并编译。")
+    result = api(server, key, {"hw": hw, "version": COURSES[hw], "problem": name, "values": rows})
+    for test, ok in zip(group["tests"], result["checks"]):
+        print(f"  {'✓' if ok else '×'} {test}")
+    if any(row[2] for row in rows):
+        print("HW4 未启用 GPU，跳过的可选 GPU 用例未计入成绩。")
+    print(f"本次通过 {result['passed']}/{result['total']} 个检查点，已同步到 {dashboard(server, hw)}")
+    return int(not all(result["checks"]))
+
+
 def site(url):
     parsed = urlsplit(url)
     local = parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1", "::1")
@@ -71,10 +153,12 @@ def site(url):
     return url.rstrip("/")
 
 
-def api(server, key, body=None):
+def api(server, key, body=None, hw="hw0"):
     if not re.fullmatch(r"mg_[a-f0-9]{64}", key):
         raise ValueError("请输入本站生成的 MoGrade 密钥，请勿使用课程密钥。")
     path = "/api/status" if body is None else "/api/submit"
+    if body is None and hw != "hw0":
+        path += "?hw=" + hw
     response = requests.request("GET" if body is None else "POST", server + path,
                                 headers={"Authorization": "Bearer " + key},
                                 json=body, timeout=25, allow_redirects=False)
@@ -87,19 +171,20 @@ def api(server, key, body=None):
     return result
 
 
-def report(server, key, brief=False):
-    data = api(server, key)
-    if data.get("version") != VERSION:
+def report(server, key, brief=False, hw="hw0"):
+    data = api(server, key, hw=hw)
+    if hw not in COURSES or data.get("version") != COURSES[hw]:
         raise ValueError("作业版本不匹配，请重新运行安装单元。")
     best = {r["problem"]: r["best"] for r in data["scores"]}
     total = data["problems"]
-    done = sum(best.get(p) == total[p] for p in PROBLEMS)
-    print(f"MoGrade · HW0    {done}/{len(PROBLEMS)} 题通过    "
+    order = PROBLEMS if hw == "hw0" else list(total)
+    done = sum(best.get(p) == total[p] for p in order)
+    print(f"MoGrade · {hw.upper()}    {done}/{len(order)} 题通过    "
           f"{sum(best.values())}/{sum(total.values())} 个检查点")
     if not brief:
-        for index, name in enumerate(PROBLEMS, 1):
+        for index, name in enumerate(order, 1):
             print(f"  Q{index}  {name:<30} {best.get(name, '–')}/{total[name]}")
-        print(f"成绩页  {server}/")
+        print(f"成绩页  {dashboard(server, hw)}")
 
 
 def logout():
@@ -108,14 +193,14 @@ def logout():
     os.environ.pop("MOGRADE_SERVER", None)
 
 
-def login(server=DEFAULT_SERVER):
+def login(server=DEFAULT_SERVER, *, hw="hw0"):
     """在笔记本中输入一次，供随后独立运行的提交单元使用。"""
     server = site(server)
     logout()
-    print(f"请从 {server}/#key 获取 MoGrade 提交密钥。")
+    print(f"请从 {dashboard(server, hw)}#key 获取 MoGrade 提交密钥。")
     key = getpass.getpass("MoGrade 密钥（输入隐藏） ").strip()
     try:
-        report(server, key, brief=True)
+        report(server, key, brief=True, hw=hw)
     except (ValueError, requests.RequestException) as exc:
         print(f"未连接。{exc}")
         return
@@ -127,16 +212,16 @@ def login(server=DEFAULT_SERVER):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("submit", "status", *PROBLEMS, "all"))
-    parser.add_argument("assignment", nargs="?", choices=["hw0"])
-    parser.add_argument("-k", choices=FILTERS, help="选择 HW0 题目，省略时提交全部六题")
+    parser.add_argument("assignment", nargs="?", choices=COURSES)
+    parser.add_argument("-k", help="选择提交项，HW0 可省略以提交全部六题")
     parser.add_argument("--server", help="MoGrade 站点根地址")
     args = parser.parse_args()
     # 保留初版的单文件命令，例如 python mograde.py add --server ...
     legacy = args.action not in ("submit", "status")
     if legacy and args.assignment or not legacy and not args.assignment:
-        parser.error("请使用 submit hw0 或 status hw0")
+        parser.error("请指定作业，例如 submit hw1 -k forward 或 status hw1")
     if args.k and args.action != "submit":
-        parser.error("-k 仅可用于 submit hw0")
+        parser.error("-k 仅可用于 submit")
     server = site(args.server or os.getenv("MOGRADE_SERVER", DEFAULT_SERVER))
     # 在导入作业文件之前移除子进程中的凭据。
     key = os.environ.pop("MOGRADE_TOKEN", "").strip()
@@ -147,8 +232,12 @@ def main():
     if not key:
         sys.exit("尚未连接 MoGrade，请先运行含 mograde.login() 的单元。")
     if args.action == "status":
-        report(server, key)
+        report(server, key, hw=args.assignment)
         return 0
+    if not legacy and args.assignment != "hw0":
+        return public_submit(server, key, args.assignment, args.k)
+    if args.k is not None and args.k not in FILTERS:
+        parser.error("无法识别 HW0 题目")
     name = args.action if legacy else FILTERS.get(args.k, "all")
     problems = PROBLEMS if name == "all" else [name]
     failed = False

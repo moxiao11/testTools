@@ -1,0 +1,507 @@
+{
+  "hw1": {
+    "version": "hw1-aef53fc-v1",
+    "files": {
+      "test_autograd_hw.py": "d1afc7e293fa2f4f0557775fc834a2d62edaaca58e09c4ba48e095a686a60246"
+    },
+    "groups": {
+      "forward": {
+        "title": "前向传播",
+        "file": "test_autograd_hw.py",
+        "tests": {
+          "test_power_scalar_forward": 1,
+          "test_divide_forward": 1,
+          "test_divide_scalar_forward": 1,
+          "test_matmul_forward": 1,
+          "test_summation_forward": 1,
+          "test_broadcast_to_forward": 1,
+          "test_reshape_forward": 1,
+          "test_negate_forward": 1,
+          "test_transpose_forward": 1,
+          "test_log_forward": 1,
+          "test_exp_forward": 1,
+          "test_ewisepow_forward": 1
+        }
+      },
+      "backward": {
+        "title": "反向传播",
+        "file": "test_autograd_hw.py",
+        "tests": {
+          "test_power_scalar_backward": 1,
+          "test_divide_backward": 1,
+          "test_divide_scalar_backward": 1,
+          "test_matmul_simple_backward": 1,
+          "test_matmul_batched_backward": 1,
+          "test_reshape_backward": 1,
+          "test_negate_backward": 1,
+          "test_transpose_backward": 1,
+          "test_broadcast_to_backward": 1,
+          "test_summation_backward": 1,
+          "test_log_backward": 1,
+          "test_exp_backward": 1,
+          "test_ewisepow_backward": 1
+        }
+      },
+      "topo_sort": {
+        "title": "拓扑排序",
+        "file": "test_autograd_hw.py",
+        "tests": {
+          "test_topo_sort": 1
+        }
+      },
+      "compute_gradient": {
+        "title": "计算梯度",
+        "file": "test_autograd_hw.py",
+        "tests": {
+          "test_compute_gradient": 1
+        }
+      },
+      "softmax_loss_ndl": {
+        "title": "Softmax 损失",
+        "file": "test_autograd_hw.py",
+        "tests": {
+          "test_softmax_loss_ndl": 1
+        }
+      },
+      "nn_epoch_ndl": {
+        "title": "神经网络训练",
+        "file": "test_autograd_hw.py",
+        "tests": {
+          "test_nn_epoch_ndl": 1
+        }
+      }
+    }
+  },
+  "hw2": {
+    "version": "hw2-efd456b-v1",
+    "files": {
+      "test_nn_and_optim.py": "fc6c66fda6062027091c9026968c063418398d00570b6746dd31371689cc95f2",
+      "test_data.py": "e6542b2c976083bcafa9746d9a1247f3fc493fcfe138f11d6f014c8b1fc2a21f"
+    },
+    "groups": {
+      "init": {
+        "title": "权重初始化",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_init_kaiming_uniform": 1,
+          "test_init_kaiming_normal": 1,
+          "test_init_xavier_uniform": 1,
+          "test_init_xavier_normal": 1
+        }
+      },
+      "nn_linear": {
+        "title": "线性层",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_nn_linear_weight_init_1": 1,
+          "test_nn_linear_bias_init_1": 1,
+          "test_nn_linear_forward_1": 1,
+          "test_nn_linear_forward_2": 1,
+          "test_nn_linear_forward_3": 1,
+          "test_nn_linear_backward_1": 1,
+          "test_nn_linear_backward_2": 1,
+          "test_nn_linear_backward_3": 1
+        }
+      },
+      "nn_relu": {
+        "title": "ReLU 激活函数",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_nn_relu_forward_1": 1,
+          "test_nn_relu_backward_1": 1
+        }
+      },
+      "nn_sequential": {
+        "title": "顺序容器",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_nn_sequential_forward_1": 1,
+          "test_nn_sequential_backward_1": 1
+        }
+      },
+      "op_logsumexp": {
+        "title": "LogSumExp",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_op_logsumexp_forward_1": 1,
+          "test_op_logsumexp_forward_2": 1,
+          "test_op_logsumexp_forward_3": 1,
+          "test_op_logsumexp_forward_4": 1,
+          "test_op_logsumexp_forward_5": 1,
+          "test_op_logsumexp_backward_1": 1,
+          "test_op_logsumexp_backward_2": 1,
+          "test_op_logsumexp_backward_3": 1,
+          "test_op_logsumexp_backward_5": 1,
+          "test_op_logsumexp_backward_4": 1
+        }
+      },
+      "op_logsoftmax": {
+        "title": "LogSoftmax",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_op_logsoftmax_forward_1": 1,
+          "test_op_logsoftmax_stable_forward_1": 1,
+          "test_op_logsoftmax_backward_1": 1
+        }
+      },
+      "nn_softmax_loss": {
+        "title": "Softmax 损失",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_nn_softmax_loss_forward_1": 1,
+          "test_nn_softmax_loss_forward_2": 1,
+          "test_nn_softmax_loss_backward_1": 1,
+          "test_nn_softmax_loss_backward_2": 1
+        }
+      },
+      "nn_layernorm": {
+        "title": "层归一化",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_nn_layernorm_forward_1": 1,
+          "test_nn_layernorm_forward_2": 1,
+          "test_nn_layernorm_forward_3": 1,
+          "test_nn_layernorm_backward_1": 1,
+          "test_nn_layernorm_backward_2": 1,
+          "test_nn_layernorm_backward_3": 1,
+          "test_nn_layernorm_backward_4": 1
+        }
+      },
+      "nn_flatten": {
+        "title": "展平",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_nn_flatten_forward_1": 1,
+          "test_nn_flatten_forward_2": 1,
+          "test_nn_flatten_forward_3": 1,
+          "test_nn_flatten_forward_4": 1,
+          "test_nn_flatten_backward_1": 1,
+          "test_nn_flatten_backward_2": 1,
+          "test_nn_flatten_backward_3": 1,
+          "test_nn_flatten_backward_4": 1,
+          "test_nn_flatten_backward_5": 1
+        }
+      },
+      "nn_batchnorm": {
+        "title": "批归一化",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_nn_batchnorm_check_model_eval_switches_training_flag_1": 1,
+          "test_nn_batchnorm_forward_1": 1,
+          "test_nn_batchnorm_forward_affine_1": 1,
+          "test_nn_batchnorm_backward_1": 1,
+          "test_nn_batchnorm_backward_affine_1": 1,
+          "test_nn_batchnorm_running_mean_1": 1,
+          "test_nn_batchnorm_running_var_1": 1,
+          "test_nn_batchnorm_running_grad_1": 1
+        }
+      },
+      "nn_dropout": {
+        "title": "Dropout",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_nn_dropout_forward_1": 1,
+          "test_nn_dropout_backward_1": 1
+        }
+      },
+      "nn_residual": {
+        "title": "残差连接",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_nn_residual_forward_1": 1,
+          "test_nn_residual_backward_1": 1
+        }
+      },
+      "optim_sgd": {
+        "title": "随机梯度下降",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_optim_sgd_vanilla_1": 1,
+          "test_optim_sgd_momentum_1": 1,
+          "test_optim_sgd_weight_decay_1": 1,
+          "test_optim_sgd_momentum_weight_decay_1": 1,
+          "test_optim_sgd_layernorm_residual_1": 1,
+          "test_optim_sgd_z_memory_check_1": 1
+        }
+      },
+      "optim_adam": {
+        "title": "Adam 优化器",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_optim_adam_1": 1,
+          "test_optim_adam_weight_decay_1": 1,
+          "test_optim_adam_batchnorm_1": 1,
+          "test_optim_adam_batchnorm_eval_mode_1": 1,
+          "test_optim_adam_layernorm_1": 1,
+          "test_optim_adam_weight_decay_bias_correction_1": 1,
+          "test_optim_adam_z_memory_check_1": 1
+        }
+      },
+      "flip_horizontal": {
+        "title": "随机水平翻转",
+        "file": "test_data.py",
+        "tests": {
+          "test_flip_horizontal": 1
+        }
+      },
+      "random_crop": {
+        "title": "随机裁剪",
+        "file": "test_data.py",
+        "tests": {
+          "test_random_crop": 1
+        }
+      },
+      "mnist_dataset": {
+        "title": "MNIST 数据集",
+        "file": "test_data.py",
+        "tests": {
+          "test_mnist_dataset": 1
+        }
+      },
+      "dataloader": {
+        "title": "数据加载器",
+        "file": "test_data.py",
+        "tests": {
+          "test_dataloader_mnist": 1,
+          "test_dataloader_ndarray": 1
+        }
+      },
+      "mlp_resnet": {
+        "title": "MLP ResNet",
+        "file": "test_nn_and_optim.py",
+        "tests": {
+          "test_mlp_residual_block_num_params_1": 1,
+          "test_mlp_residual_block_num_params_2": 1,
+          "test_mlp_residual_block_forward_1": 1,
+          "test_mlp_resnet_num_params_1": 1,
+          "test_mlp_resnet_num_params_2": 1,
+          "test_mlp_resnet_forward_1": 1,
+          "test_mlp_resnet_forward_2": 1,
+          "test_mlp_train_epoch_1": 1,
+          "test_mlp_eval_epoch_1": 1,
+          "test_mlp_train_mnist_1": 1
+        }
+      }
+    }
+  },
+  "hw3": {
+    "version": "hw3-b8e8825-v1",
+    "files": {
+      "test_ndarray.py": "3c9db79918fd01ba8379186bd86a5f2113f6442a2375d1d791598844c040c8aa"
+    },
+    "groups": {
+      "ndarray_python_ops": {
+        "title": "Python 数组操作",
+        "file": "test_ndarray.py",
+        "tests": {
+          "test_permute": 3,
+          "test_reshape": 2,
+          "test_getitem": 6,
+          "test_broadcast_to": 1
+        },
+        "filter": "cpu"
+      },
+      "ndarray_cpu_compact_setitem": {
+        "title": "CPU · 紧凑化与赋值",
+        "file": "test_ndarray.py",
+        "tests": {
+          "test_compact": 8,
+          "test_setitem_ewise": 3,
+          "test_setitem_scalar": 4
+        },
+        "filter": "cpu"
+      },
+      "ndarray_cpu_ops": {
+        "title": "CPU · 逐元素和标量运算",
+        "file": "test_ndarray.py",
+        "tests": {
+          "test_ewise_fn": 12,
+          "test_ewise_max": 2,
+          "test_scalar_mul": 1,
+          "test_scalar_div": 1,
+          "test_scalar_power": 1,
+          "test_scalar_maximum": 1,
+          "test_scalar_eq": 1,
+          "test_scalar_ge": 1,
+          "test_ewise_log": 1,
+          "test_ewise_exp": 1,
+          "test_ewise_tanh": 1
+        },
+        "filter": "cpu"
+      },
+      "ndarray_cpu_reductions": {
+        "title": "CPU · 归约运算",
+        "file": "test_ndarray.py",
+        "tests": {
+          "test_reduce_sum": 4,
+          "test_reduce_max": 4
+        },
+        "filter": "cpu"
+      },
+      "ndarray_cpu_matmul": {
+        "title": "CPU · 矩阵乘法",
+        "file": "test_ndarray.py",
+        "tests": {
+          "test_matmul_tiled": 4,
+          "test_matmul": 10
+        },
+        "filter": "cpu or tiled"
+      },
+      "ndarray_cuda_compact_setitem": {
+        "title": "CUDA · 紧凑化与赋值",
+        "file": "test_ndarray.py",
+        "tests": {
+          "test_compact": 8,
+          "test_setitem_ewise": 3,
+          "test_setitem_scalar": 4
+        },
+        "filter": "cuda"
+      },
+      "ndarray_cuda_ops": {
+        "title": "CUDA · 逐元素和标量运算",
+        "file": "test_ndarray.py",
+        "tests": {
+          "test_ewise_fn": 12,
+          "test_ewise_max": 2,
+          "test_scalar_mul": 1,
+          "test_scalar_div": 1,
+          "test_scalar_power": 1,
+          "test_scalar_maximum": 1,
+          "test_scalar_eq": 1,
+          "test_scalar_ge": 1,
+          "test_ewise_log": 1,
+          "test_ewise_exp": 1,
+          "test_ewise_tanh": 1
+        },
+        "filter": "cuda"
+      },
+      "ndarray_cuda_reductions": {
+        "title": "CUDA · 归约运算",
+        "file": "test_ndarray.py",
+        "tests": {
+          "test_reduce_sum": 4,
+          "test_reduce_max": 4
+        },
+        "filter": "cuda"
+      },
+      "ndarray_cuda_matmul": {
+        "title": "CUDA · 矩阵乘法",
+        "file": "test_ndarray.py",
+        "tests": {
+          "test_matmul": 10
+        },
+        "filter": "cuda"
+      }
+    }
+  },
+  "hw4": {
+    "version": "hw4-f12d0b7-v1",
+    "files": {
+      "test_nd_backend.py": "148d2b30d3ec839ffd7dcd984391cee4ed7eb06186de97fc2b5a04f14ff6d016",
+      "test_cifar_ptb_data.py": "be4dbd4da1863a0650b8eaaa2eef80f6b5cd5a11e01751ad46d2eed0e968c832",
+      "test_conv.py": "da6a9cdc6f1f5e031f9caee4b1016fc32f9eab567dee63573e0e41915f031272",
+      "test_sequence_models.py": "bf4d867c723dc30ad1a64c6f81e5ff93ee9d9c1130808bf6c6c89d7b0de6c4f0"
+    },
+    "groups": {
+      "new_nd_backend": {
+        "title": "ND 后端",
+        "file": "test_nd_backend.py",
+        "tests": {
+          "test_ewise_fn": 8,
+          "test_scalar_fn": 8,
+          "test_matmul": 22,
+          "test_power": 4,
+          "test_log": 4,
+          "test_exp": 4,
+          "test_relu": 4,
+          "test_tanh": 4,
+          "test_tanh_backward": 4,
+          "test_stack": 6,
+          "test_stack_backward": 6,
+          "test_summation": 8,
+          "test_summation_backward": 8,
+          "test_broadcast_to": 4,
+          "test_reshape": 4,
+          "test_transpose": 12,
+          "test_logsumexp": 8
+        }
+      },
+      "cifar10": {
+        "title": "CIFAR-10 数据集",
+        "file": "test_cifar_ptb_data.py",
+        "tests": {
+          "test_cifar10_dataset": 2,
+          "test_cifar10_loader": 8
+        }
+      },
+      "new_ops": {
+        "title": "填充、翻转与膨胀",
+        "file": "test_conv.py",
+        "tests": {
+          "test_pad_forward": 2,
+          "test_flip_forward": 20,
+          "test_flip_backward": 20,
+          "test_dilate_forward": 2,
+          "test_dilate_backward": 24
+        }
+      },
+      "conv_forward": {
+        "title": "卷积前向传播",
+        "file": "test_conv.py",
+        "tests": {
+          "test_nn_conv_forward": 10,
+          "test_op_conv": 34
+        },
+        "filter": "forward"
+      },
+      "conv_backward": {
+        "title": "卷积反向传播",
+        "file": "test_conv.py",
+        "tests": {
+          "test_nn_conv_backward": 14,
+          "test_op_conv": 34
+        },
+        "filter": "backward"
+      },
+      "resnet9": {
+        "title": "ResNet9",
+        "file": "test_conv.py",
+        "tests": {
+          "test_resnet9": 2,
+          "test_train_cifar10": 2
+        }
+      },
+      "rnn": {
+        "title": "循环神经网络",
+        "file": "test_sequence_models.py",
+        "tests": {
+          "test_rnn_cell": 128,
+          "test_rnn": 512
+        }
+      },
+      "lstm": {
+        "title": "长短期记忆网络",
+        "file": "test_sequence_models.py",
+        "tests": {
+          "test_lstm_cell": 64,
+          "test_lstm": 256
+        }
+      },
+      "ptb": {
+        "title": "Penn Treebank 数据集",
+        "file": "test_cifar_ptb_data.py",
+        "tests": {
+          "test_ptb_dataset": 16
+        }
+      },
+      "language_model": {
+        "title": "词级语言模型",
+        "file": "test_sequence_models.py",
+        "tests": {
+          "test_language_model_implementation": 512,
+          "test_language_model_training": 2
+        }
+      }
+    }
+  }
+}

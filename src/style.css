@@ -164,3 +164,15 @@ summary{font-size:13px;color:var(--muted);cursor:pointer}
   nav .original{padding-inline:7px}
 }
 @media(max-width:365px){nav .original svg{display:none}}
+.assignments{display:flex;align-items:center;margin:20px 0 12px;gap:5px}
+.assignments a{transition-property:color,background-color;justify-content:center;color:var(--muted);font-weight:650;padding:6px 16px;border-radius:8px}
+.assignments a:hover,.assignments a[aria-current]{color:var(--ink);background:#e9f0ff}
+.assignments+.hero{margin-top:0}
+.caption{font-size:13px;margin:14px 0 0 2px}
+.log .flex{flex-wrap:wrap;max-width:45%}
+.topic span,.log>span:first-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:540px){
+  .assignments{margin:12px 0 10px;gap:2px}
+  .assignments a{flex:1;padding:6px 0;font-size:14px}
+  .log .flex{max-width:34%}
+}

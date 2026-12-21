@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono'
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
 import { bodyLimit } from 'hono/body-limit'
+import { courseFor, publicResult, totals } from './course'
 import { grade, isProblem, problems, readReference, version } from './grade'
 
 type Env = { Bindings: {
@@ -63,7 +64,7 @@ app.get('/api/github', async c => {
   if (!oauth(c)) return c.redirect('/?error=oauth')
   const state = random()
   const verifier = random()
-  setCookie(c, 'mg_state', state + '.' + verifier, cookie(c, 600))
+  setCookie(c, 'mg_state', state + '.' + verifier + '.' + (courseFor(c.req.query('hw')) ? c.req.query('hw') : 'hw0'), cookie(c, 600))
   const challenge = await sha(verifier)
   const query = new URLSearchParams({
     client_id: c.env.GITHUB_CLIENT_ID!, state,
@@ -73,7 +74,7 @@ app.get('/api/github', async c => {
   return c.redirect('https://github.com/login/oauth/authorize?' + query)
 })
 app.get('/api/callback', async c => {
-  const [state, verifier] = (getCookie(c, 'mg_state') || '').split('.')
+  const [state, verifier, hw] = (getCookie(c, 'mg_state') || '').split('.')
   deleteCookie(c, 'mg_state', {path:'/'})
   const code = c.req.query('code')
   if (!oauth(c) || !code || !state || !verifier || c.req.query('state') !== state) {
@@ -92,7 +93,7 @@ app.get('/api/callback', async c => {
   }).then(r => r.json<{id?:number, login?:string}>())
   if (!profile.id || !profile.login) return c.redirect('/?error=oauth')
   await login(c, 'github:' + profile.id, profile.login)
-  return c.redirect('/')
+  return c.redirect(courseFor(hw) ? '/?hw=' + hw : '/')
 })
 app.post('/api/logout', async c => {
   const sid = getCookie(c, 'mg_session')
@@ -115,19 +116,23 @@ app.post('/api/revoke', async c => {
   await c.env.DB.prepare('DELETE FROM tokens WHERE owner=?').bind(user.owner).run()
   return c.json({ok:true})
 })
-function bestScores(c: C, owner: string) {
+function bestScores(c: C, owner: string, version: string) {
   return c.env.DB.prepare(`SELECT problem,max(passed) AS best,count(*) AS attempts FROM attempts
     WHERE owner=? AND version=? GROUP BY problem`).bind(owner, version)
 }
 
 app.get('/api/dashboard', async c => {
   const user = await session(c)
-  const base = { github:oauth(c), ready:!!readReference(c.env.HW0_REFERENCE),
-    version, label:user?.label || null, guest:user?.owner.startsWith('guest:') || false }
+  const hw = c.req.query('hw') ?? 'hw0'
+  const course = courseFor(hw)
+  if (hw !== 'hw0' && !course) return c.json({error:'作业不存在'}, 404)
+  const revision = course?.version ?? version
+  const base = { github:oauth(c), ready:!!course || !!readReference(c.env.HW0_REFERENCE),
+    version:revision, label:user?.label || null, guest:user?.owner.startsWith('guest:') || false }
   if (!user) return c.json({...base, active:false, scores:[], history:[]})
-  const query = (sql:string) => c.env.DB.prepare(sql).bind(user.owner, version)
+  const query = (sql:string) => c.env.DB.prepare(sql).bind(user.owner, revision)
   const [scores, history, tokens] = await c.env.DB.batch([
-    bestScores(c, user.owner),
+    bestScores(c, user.owner, revision),
     query(`SELECT id,problem,passed,total,checks,created FROM attempts
       WHERE owner=? AND version=? ORDER BY id DESC LIMIT 30`),
     c.env.DB.prepare('SELECT 1 FROM tokens WHERE owner=? AND expires>unixepoch()').bind(user.owner)
@@ -146,8 +151,15 @@ const invalidKey = (c: C) => c.json({error:'密钥无效或已过期。请重新
 app.get('/api/status', async c => {
   const owner = await tokenOwner(c)
   if (!owner) return invalidKey(c)
+  const hw = c.req.query('hw') ?? 'hw0'
+  const course = courseFor(hw)
+  if (course) {
+    const scores = await bestScores(c, owner, course.version).all()
+    return c.json({...course, problems:totals(course), scores:scores.results})
+  }
+  if (hw !== 'hw0') return c.json({error:'作业不存在'}, 404)
   if (!readReference(c.env.HW0_REFERENCE)) return c.json({error:'本站尚未加载评分基准'}, 503)
-  const scores = await bestScores(c, owner).all()
+  const scores = await bestScores(c, owner, version).all()
   return c.json({version, problems, scores:scores.results})
 })
 
@@ -155,19 +167,26 @@ app.post('/api/submit', async c => {
   const owner = await tokenOwner(c)
   if (!owner) return invalidKey(c)
   const body = await c.req.json<Record<string, unknown>>().catch(() => null)
-  if (!body || body.version !== version || !isProblem(body.problem)) {
+  if (!body || typeof body.problem !== 'string' || typeof body.version !== 'string') {
     return c.json({error:'题目或客户端版本不匹配'}, 400)
   }
-  const name = body.problem as keyof typeof problems
-  if (!Array.isArray(body.values) || body.values.length !== problems[name]) {
-    return c.json({error:'检查点数量不正确'}, 400)
+  const {problem: name, version: revision, values} = body
+  let result
+  if (body.hw === undefined || body.hw === 'hw0') {
+    if (revision !== version || !isProblem(name)) return c.json({error:'题目或客户端版本不匹配'}, 400)
+    if (!Array.isArray(values) || values.length !== problems[name]) {
+      return c.json({error:'检查点数量不正确'}, 400)
+    }
+    const reference = readReference(c.env.HW0_REFERENCE)
+    if (!reference) return c.json({error:'站点尚未配置 HW0 评分基准'}, 503)
+    result = grade(name, values, reference[name])
+  } else {
+    result = publicResult(body.hw, revision, name, values)
+    if (!result) return c.json({error:'作业、题目或测试用例数量不匹配，请检查课程版本。'}, 400)
   }
-  const reference = readReference(c.env.HW0_REFERENCE)
-  if (!reference) return c.json({error:'站点尚未配置 HW0 评分基准'}, 503)
-  const result = grade(name, body.values, reference[name])
   await c.env.DB.prepare(`INSERT INTO attempts(owner, version, problem, checks, passed, total)
     VALUES(?, ?, ?, ?, ?, ?)`)
-    .bind(owner, version, name, JSON.stringify(result.checks), result.passed, result.total).run()
+    .bind(owner, revision, name, JSON.stringify(result.checks), result.passed, result.total).run()
   return c.json(result)
 })
 app.notFound(c => c.json({error:'路径不存在'},404))
