@@ -1,0 +1,155 @@
+import { Hono, type Context } from 'hono'
+import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
+import { bodyLimit } from 'hono/body-limit'
+import { grade, isProblem, problems, readReference, version } from './grade'
+
+type Env = { Bindings: {
+  DB: D1Database
+  HW0_REFERENCE?: string
+  GITHUB_CLIENT_ID?: string
+  GITHUB_CLIENT_SECRET?: string
+  LIMIT: RateLimit
+} }
+type C = Context<Env>
+type User = { owner: string, label: string }
+const app = new Hono<Env>()
+const random = () => crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '')
+const sha = async (s: string) => {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
+  return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/, '')
+}
+const oauth = (c: C) => Boolean(c.env.GITHUB_CLIENT_ID && c.env.GITHUB_CLIENT_SECRET)
+const cookie = (c: C, maxAge: number) => ({
+  path: '/', httpOnly: true, secure: c.req.url.startsWith('https:'), sameSite: 'Lax' as const, maxAge
+})
+
+async function session(c: C) {
+  const sid = getCookie(c, 'mg_session')
+  if (!sid) return null
+  return c.env.DB.prepare('SELECT owner,label FROM sessions WHERE digest=? AND expires>unixepoch()')
+    .bind(await sha(sid)).first<User>()
+}
+async function login(c: C, owner: string, label: string) {
+  const key = random()
+  const duration = 30 * 86400
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM sessions WHERE expires<=unixepoch()'),
+    c.env.DB.prepare('INSERT INTO sessions VALUES(?,?,?,unixepoch()+?)')
+      .bind(await sha(key), owner, label, duration)
+  ])
+  setCookie(c, 'mg_session', key, cookie(c, duration))
+}
+
+app.use('/api/*', async (c, next) => {
+  c.header('Cache-Control', 'no-store')
+  c.header('Referrer-Policy', 'no-referrer')
+  const origin = c.req.header('Origin')
+  if (c.req.method === 'POST' && (origin && origin !== new URL(c.req.url).origin ||
+      !/^application\/json(?:;|$)/i.test(c.req.header('Content-Type') || ''))) {
+    return c.json({error:'只接受本站 JSON 请求'}, 403)
+  }
+  const key = c.req.header('CF-Connecting-IP') || 'local'
+  if (!(await c.env.LIMIT.limit({key})).success) return c.json({error:'操作过于频繁，请稍后重试'}, 429)
+  await next()
+})
+app.use('/api/*', bodyLimit({ maxSize: 8192, onError: c => c.json({error:'结果超出 8 KiB'}, 413) }))
+app.onError((_, c) => c.json({error:'服务暂时不可用，请稍后重试'}, 500))
+
+app.post('/api/guest', async c => {
+  if (!await session(c)) await login(c, 'guest:' + random(), '本机访客')
+  return c.json({ok:true})
+})
+app.get('/api/github', async c => {
+  if (!oauth(c)) return c.redirect('/?error=oauth')
+  const state = random()
+  const verifier = random()
+  setCookie(c, 'mg_state', state + '.' + verifier, cookie(c, 600))
+  const challenge = await sha(verifier)
+  const query = new URLSearchParams({
+    client_id: c.env.GITHUB_CLIENT_ID!, state,
+    redirect_uri: new URL('/api/callback', c.req.url).href,
+    code_challenge: challenge, code_challenge_method: 'S256'
+  })
+  return c.redirect('https://github.com/login/oauth/authorize?' + query)
+})
+app.get('/api/callback', async c => {
+  const [state, verifier] = (getCookie(c, 'mg_state') || '').split('.')
+  deleteCookie(c, 'mg_state', {path:'/'})
+  const code = c.req.query('code')
+  if (!oauth(c) || !code || !state || !verifier || c.req.query('state') !== state) {
+    return c.redirect('/?error=oauth')
+  }
+  const token = await fetch('https://github.com/login/oauth/access_token', {
+    method:'POST', headers:{Accept:'application/json'},
+    body:new URLSearchParams({
+      client_id:c.env.GITHUB_CLIENT_ID!, client_secret:c.env.GITHUB_CLIENT_SECRET!,
+      code, code_verifier:verifier, redirect_uri:new URL('/api/callback', c.req.url).href
+    })
+  }).then(r => r.json<{access_token?: string}>())
+  if (!token.access_token) return c.redirect('/?error=oauth')
+  const profile = await fetch('https://api.github.com/user', {
+    headers:{Authorization:'Bearer ' + token.access_token, 'User-Agent':'MoGrade-HW0'}
+  }).then(r => r.json<{id?:number, login?:string}>())
+  if (!profile.id || !profile.login) return c.redirect('/?error=oauth')
+  await login(c, 'github:' + profile.id, profile.login)
+  return c.redirect('/')
+})
+app.post('/api/logout', async c => {
+  const sid = getCookie(c, 'mg_session')
+  if (sid) await c.env.DB.prepare('DELETE FROM sessions WHERE digest=?').bind(await sha(sid)).run()
+  deleteCookie(c,'mg_session',{path:'/'})
+  return c.json({ok:true})
+})
+
+app.post('/api/token', async c => {
+  const user = await session(c)
+  if (!user) return c.json({error:'请先登录或使用访客模式'}, 401)
+  const token = 'mg_' + random()
+  await c.env.DB.prepare('INSERT OR REPLACE INTO tokens VALUES(?,?,unixepoch()+86400)')
+    .bind(user.owner, await sha(token)).run()
+  return c.json({token})
+})
+app.post('/api/revoke', async c => {
+  const user = await session(c)
+  if (!user) return c.json({error:'请先登录'}, 401)
+  await c.env.DB.prepare('DELETE FROM tokens WHERE owner=?').bind(user.owner).run()
+  return c.json({ok:true})
+})
+app.get('/api/dashboard', async c => {
+  const user = await session(c)
+  const base = { github:oauth(c), ready:!!readReference(c.env.HW0_REFERENCE),
+    version, label:user?.label || null, guest:user?.owner.startsWith('guest:') || false }
+  if (!user) return c.json({...base, active:false, scores:[], history:[]})
+  const query = (sql:string) => c.env.DB.prepare(sql).bind(user.owner, version)
+  const [scores, history, tokens] = await c.env.DB.batch([
+    query(`SELECT problem,max(passed) AS best,count(*) AS attempts FROM attempts
+      WHERE owner=? AND version=? GROUP BY problem`),
+    query(`SELECT id,problem,passed,total,checks,created FROM attempts
+      WHERE owner=? AND version=? ORDER BY id DESC LIMIT 30`),
+    c.env.DB.prepare('SELECT 1 FROM tokens WHERE owner=? AND expires>unixepoch()').bind(user.owner)
+  ])
+  return c.json({...base, active:!!tokens.results.length, scores:scores.results, history:history.results})
+})
+app.post('/api/submit', async c => {
+  const token = c.req.header('Authorization')?.match(/^Bearer (mg_[a-f0-9]{64})$/)?.[1]
+  const owner = token && await c.env.DB.prepare('SELECT owner FROM tokens WHERE digest=? AND expires>unixepoch()')
+    .bind(await sha(token)).first<string>('owner')
+  if (!owner) return c.json({error:'提交密钥无效或已过期，请回到成绩页重新生成'}, 401)
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null)
+  if (!body || body.version !== version || !isProblem(body.problem)) {
+    return c.json({error:'题目或客户端版本不匹配'}, 400)
+  }
+  const name = body.problem as keyof typeof problems
+  if (!Array.isArray(body.values) || body.values.length !== problems[name]) {
+    return c.json({error:'检查点数量不正确'}, 400)
+  }
+  const reference = readReference(c.env.HW0_REFERENCE)
+  if (!reference) return c.json({error:'站点尚未配置 HW0 评分基准'}, 503)
+  const result = grade(name, body.values, reference[name])
+  await c.env.DB.prepare(`INSERT INTO attempts(owner, version, problem, checks, passed, total)
+    VALUES(?, ?, ?, ?, ?, ?)`)
+    .bind(owner, version, name, JSON.stringify(result.checks), result.passed, result.total).run()
+  return c.json(result)
+})
+app.notFound(c => c.json({error:'路径不存在'},404))
+export default app
