@@ -1,15 +1,27 @@
 # MoGrade · CMU 10-414/714 HW0
 
-[在线自测](https://mograde-hw0.mograde-hw0.workers.dev/) · [中文版 Colab](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-zh.ipynb) · [课程原版](https://github.com/dlsyscourse/hw0/tree/64862053e2d82ca465307a76b25ef0bd30dd08fb)
+[在线自测](https://mograde-hw0.mograde-hw0.workers.dev/) · [中文版 Colab](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-mograde.ipynb) · [中文直译版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-zh.ipynb) · [课程原版](https://github.com/dlsyscourse/hw0/tree/64862053e2d82ca465307a76b25ef0bd30dd08fb)
 
 面向自学者的非官方测评。六道题共 23 个检查点。代码在你的 Colab 或电脑中运行，MoGrade 只接收计算结果，不向 CMU 提交。成绩按每题历次提交中通过检查点最多的那一次统计。客户端的结果可自行构造，适用于自测，不宜用于正式考试。
 
 ## 开始做题
 
-1. 在中文版 Colab 中保存副本，按课程说明运行准备单元，编辑 `src/simple_ml.py` 或 `src/simple_ml_ext.cpp`。先用 `pytest` 做本地测试。
-2. 打开[自测页](https://mograde-hw0.mograde-hw0.workers.dev/)，点击题目，生成并保存 MoGrade 提交密钥。请使用本站密钥，勿填写课程的 mugrade 密钥。访客成绩关联当前浏览器的 Cookie，有效期 30 天。退出、清除 Cookie 或更换浏览器会失去访问权限。
-3. 在包含 `tests`、`data`、`src` 的作业根目录，新建 Colab 代码单元，粘贴网页中的命令。执行时在隐藏输入框中粘贴密钥。无需改动原版笔记本的提交单元。若只做自测，请跳过原来的 `mugrade submit` 单元。
-4. 回到网页点「刷新」查看成绩和最近 30 次提交。密钥 24 小时有效，重置或撤销会立即使旧密钥失效。
+1. 在 [Colab 一体化自测版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-mograde.ipynb) 保存副本，运行开头的环境准备单元，按课程要求编辑云端硬盘里的源文件。
+2. 第 1 题通过本地测试后，打开[获取密钥](https://mograde-hw0.mograde-hw0.workers.dev/#key)，复制本站密钥，在笔记本运行 `mograde.login()` 并粘贴到隐藏输入框中。同一运行时的代码可以读取环境变量，请只运行可信代码。
+3. 每题运行原课的 `pytest` 测试单元，再运行下一条提交命令。命令已经预填，结果会逐项显示。最后一格查询成绩，切回网页时也会自动刷新。
+4. 访客成绩关联当前浏览器的 Cookie，有效期 30 天。退出、清除 Cookie 或更换浏览器会失去访问权限。密钥 24 小时有效，重置或撤销立即生效。重连后请重新运行准备和连接单元。
+
+以第 4 题为例，沿用原课的题目选择器。第 6 题需单独编译 C++ 扩展。
+
+```python
+!python3 -m pytest -k "softmax_regression_epoch and not cpp"
+!python3 -m mograde submit hw0 -k "softmax_regression_epoch and not cpp"
+!python3 -m mograde status hw0
+```
+
+## 本机或旧版笔记本
+
+原课的 `mugrade` 和本站的 `mograde` 是两个独立的服务，密钥不可混用。保留直译版的同学可点网页中的题目，展开「仍在使用直译版？」获得单独的提交代码，自测时跳过原课提交单元。
 
 在本机也可以从已安装课程依赖的作业根目录运行。首次运行前可先[查看客户端代码](public/mograde.py)。
 
