@@ -146,3 +146,37 @@ test('GitHub 请求失败或用户取消时保留当前访客和作业',async t=
     assert.equal((await a.view()).guest,true)
   }
 })
+
+test('加测登录回跳保留作业与加测入口，同名原题和加测分开保存',async t=>{
+  const {db,browser,env} = fixture()
+  t.after(()=>db.close())
+  const user = browser()
+  const start = await user.call('github?hw=hw2&track=extra&back=key')
+  const state = new URL(start.headers.get('location')!).searchParams.get('state')
+  const denied = await user.call('callback?error=access_denied&state='+state)
+  assert.equal(denied.headers.get('location'),'/?hw=hw2&track=extra&error=oauth#key')
+  await user.call('guest',true)
+  const token = await (await user.call('token',true)).json() as {token:string}
+  const headers = {'Authorization':'Bearer '+token.token,'Content-Type':'application/json'}
+  const status = async (track:string)=> (await app.request(origin+'/api/status?hw=hw2&track='+track,{headers},env)).json() as Promise<any>
+  const extra = await status('extra')
+  const course = await status('course')
+  const write = (body:object)=>app.request(origin+'/api/submit',{method:'POST',headers,body:JSON.stringify(body)},env)
+  const payload = {hw:'hw2',problem:'nn_flatten',version:extra.version,track:'extra',
+    values:[[[0,1,2,3]],[[0,1],[2,3]],[[0,1,2,3],[4,5,6,7]]]}
+  assert.equal((await write({...payload,track:'course'})).status,400)
+  assert.equal((await write({...payload,version:course.version})).status,400)
+  assert.equal((await write(payload)).status,200)
+  assert.equal((await write({...payload,values:[null,null,null]})).status,200)
+  assert.equal((await status('extra')).scores[0].best,3)
+  assert.equal((await status('course')).scores.length,0)
+  assert.equal((await user.view()).history.length,0)
+  const view = async (client: typeof user) => (await client.call('dashboard?hw=hw2&track=extra')).json() as Promise<any>
+  const results = await view(user)
+  assert.deepEqual(results.history.map((x:any)=>x.passed),[0,3])
+  assert.equal((await view(browser())).history.length,0)
+  const values = Array.from({length:course.problems.nn_flatten},()=>[1,0,0])
+  assert.equal((await write({hw:'hw2',version:course.version,problem:'nn_flatten',values})).status,200)
+  assert.equal((await user.view()).history.length,1)
+  assert.deepEqual((await view(user)).history,results.history)
+})

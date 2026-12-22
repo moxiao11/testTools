@@ -4,6 +4,44 @@
 
 面向自学者的非官方测评。HW0 六道题共 23 个检查点。代码在你的 Colab 或电脑中运行，MoGrade 只接收计算结果或测试计数，不向 CMU 提交。成绩按每题历次提交中通过检查点最多的那一次统计。客户端的结果可自行构造，适用于自测，不宜用于正式考试。
 
+## MoGrade 加测
+
+在网站的作业编号旁切到「加测」，或打开最新版自测笔记本末尾的加测单元。使用原来的登录和密钥，按需运行任意组。每组分别记录单次最佳成绩，加测与原题的分数、历史和进度相互独立。加测只需 CPU，HW3 和 HW4 请先按笔记本要求编译对应后端。
+
+| 加测成绩页 | 三组练习 | 检查点 |
+| --- | --- | --- |
+| [HW0](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw0&track=extra) | 加法与广播、Softmax 损失、SGD 原地更新 | 9 |
+| [HW1](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw1&track=extra) | 张量形状与轴、拓扑排序、梯度累加 | 9 |
+| [HW2](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw2&track=extra) | LogSumExp、Flatten、图像变换 | 9 |
+| [HW3](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw3&track=extra) | 视图与内存共享、CPU 归约、矩阵乘法 | 9 |
+| [HW4](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw4&track=extra) | 非对称填充、翻转与偏移量、词典与分批 | 9 |
+
+每个检查点使用固定的小样本，客户端只发送数值结果，出错时对应位置发送空值，错误详情留在本地。Worker 验证结果形状和数值，数据库只保存通过情况。用例与基准公开，供个人练习。以 HW1 为例，在新版笔记本准备并连接后运行以下命令。
+
+```python
+!python3 -m mograde extra hw1 -k compute_gradient  # 只交梯度这一组
+!python3 -m mograde extra hw1                      # 提交全部三组
+!python3 -m mograde status hw1 --extra             # 只查加测
+```
+
+### 如何自己加用例
+
+在 [public/mograde_extra.py](public/mograde_extra.py) 对应组的列表中追加一个三元组。依次填写中文名称、调用作业代码的函数、期望值。例如给 HW0 的 `add` 组补充一项。
+
+```python
+("正负数抵消", lambda: ml.add(7, -7), 0),
+```
+
+用例应能独立运行，使用固定的小型数值输入，不读用户文件。调整对应作业的 `VERSIONS`（例如 `VERSIONS["hw0"] = "hw0-extra-v2"`），避免与旧版加测成绩混算。然后在仓库根目录运行以下命令。
+
+```bash
+python3 public/mograde_extra.py > worker/extra.json
+npm test
+npm run build
+```
+
+将客户端与生成的基准一起提交。发布 Worker 后，同步更新中文作业仓库中生成脚本固定的客户端提交号，重新生成自测版。原课用例和评分版本无需改动。
+
 ## HW1–HW4
 
 | 作业 | 主题 | 提交项 | 入口 |

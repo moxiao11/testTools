@@ -9,10 +9,12 @@ const requested = new URLSearchParams(location.search).get('hw')
 const hw = requested && courseFor(requested) ? requested : 'hw0'
 const course = courseFor(hw)
 const label = hw.toUpperCase()
-const dashboard = 'dashboard?hw=' + hw
-const githubLogin = '/api/github?hw=' + hw
-const problems: Record<string, number> = course ? totals(course) : hw0
-const total = Object.values(problems).reduce((a,b)=>a+b,0)
+const isExtra = new URLSearchParams(location.search).get('track') === 'extra'
+const trackQuery = isExtra ? '&track=extra' : ''
+const page = (id:string, extra=isExtra) => id==='hw0' && !extra ? '/' : '/?hw='+id+(extra?'&track=extra':'')
+const dashboard = 'dashboard?hw=' + hw + trackQuery
+const githubLogin = '/api/github?hw=' + hw + trackQuery
+const regular:Record<string,number> = course ? totals(course) : hw0
 const intro: Record<string,string> = {
   hw0:'从一行加法开始，亲手写出你的第一个神经网络。',
   hw1:'从一次加法出发，搭出自己的自动微分引擎。',
@@ -20,10 +22,11 @@ const intro: Record<string,string> = {
   hw3:'从数组的步长，到 GPU 上的矩阵乘法。',
   hw4:'用自己写的框架，给图像分类、预测下一个词。'
 }
-document.title = label + ' · MoGrade 自测'
+document.title = label + (isExtra ? ' · MoGrade 加测' : ' · MoGrade 自测')
 
 type Dashboard = {
   label:string|null, guest:boolean, github:boolean, ready:boolean, active:boolean,
+  extra?: Record<string, {title:string,cases:string[]}>
   scores:{problem:Problem, best:number, attempts:number}[],
   history:{id:number,problem:Problem,passed:number,total:number,checks:string,created:number}[]
 }
@@ -45,11 +48,18 @@ const origin = location.origin
 const local = ['localhost','127.0.0.1'].includes(location.hostname)
 const notebooks = 'https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/'+hw+'/'
 const colab = notebooks + hw + '-mograde.ipynb'
+const start = colab + (isExtra ? '#scrollTo='+hw+'-extra' : '')
 const original = notebooks + hw + '-zh.ipynb'
-const rows = computed(() => (Object.keys(problems) as Problem[]).map((id,i) => {
-  const item = data.value?.scores.find(s=>s.problem===id)
-  return {id, index:i+1, title:names[id], total:problems[id], best:item?.best??0, attempts:item?.attempts??0}
-}))
+const rows = computed(() => {
+  const extras = data.value?.extra ?? {}
+  return Object.keys(isExtra ? extras : regular).map((id,i) => {
+    const item = data.value?.scores.find(s=>s.problem===id)
+    return {id, index:i+1, title:extras[id]?.title ?? names[id],
+      total:extras[id]?.cases.length ?? regular[id], cases:extras[id]?.cases,
+      best:item?.best ?? 0, attempts:item?.attempts ?? 0}
+  })
+})
+const total = computed(()=>rows.value.reduce((sum,x)=>sum+x.total,0))
 const count = computed(()=>rows.value.filter(x=>x.best===x.total).length)
 const score = computed(()=>rows.value.reduce((sum,x)=>sum+x.best,0))
 const available = computed(()=>data.value?.ready && !busy.value)
@@ -143,7 +153,7 @@ onMounted(async()=>{
   handleLink()
   if(new URLSearchParams(location.search).get('error')==='oauth') {
     error.value='GitHub 登录未完成，请重试。'
-    history.replaceState(null,'',course ? '/?hw='+hw : '/')
+    history.replaceState(null,'',page(hw))
   }
 })
 onUnmounted(()=>{
@@ -169,34 +179,42 @@ onUnmounted(()=>{
 </nav></header>
 
 <main>
-  <div class="assignments" aria-label="切换作业">
-    <a v-for="id in ['hw0',...Object.keys(courses)]" :key="id" :href="id==='hw0'?'/':'?hw='+id"
-       :aria-current="hw===id?'page':undefined">{{id.toUpperCase()}}</a>
+  <div class="course-nav">
+    <div class="assignments" aria-label="切换作业">
+      <a v-for="id in ['hw0',...Object.keys(courses)]" :key="id" :href="page(id)"
+         :aria-current="hw===id?'page':undefined">{{id.toUpperCase()}}</a>
+    </div>
+    <div class="tracks" aria-label="测评类型">
+      <a :href="page(hw,false)" :aria-current="!isExtra?'true':undefined">原题</a>
+      <a :href="page(hw,true)" :aria-current="isExtra?'true':undefined">加测</a>
+    </div>
   </div>
   <section class="hero">
     <div class="intro">
       <div class="eyebrow">CMU 10-414/714 <span>✦</span> DEEP LEARNING SYSTEMS</div>
       <h1>深度学习系统 <i>{{label}}</i></h1>
-      <p>{{count===rows.length?'全部通过，下一站见！':count>0?'继续上次的进度，再过一题。':intro[hw]}}</p>
+      <p v-if="isExtra">{{total && score===total ? '加测全部通过！' : 'MoGrade 加测 · 用小样本检查边界情况。'}}</p>
+      <p v-else>{{count===rows.length?'全部通过，下一站见！':count>0?'继续上次的进度，再过一题。':intro[hw]}}</p>
       <div class="flex actions">
-        <a class="primary" :href="colab" target="_blank" rel="noopener"><BookOpen :size="16"/> 在 Colab 做题 <ArrowUpRight :size="14"/></a>
+        <a class="primary" :href="start" target="_blank" rel="noopener"><BookOpen :size="16"/> {{isExtra?'在 Colab 加测':'在 Colab 做题'}} <ArrowUpRight :size="14"/></a>
         <button class="btn" :disabled="!available" @click="open()"><KeyRound :size="16"/> {{data?.active?'管理密钥':'获取密钥'}}</button>
       </div>
     </div>
     <img class="student" src="/after-class.webp" alt="" width="1536" height="1024" fetchpriority="high"/>
   </section>
   <aside>
-    <strong>完成进度</strong>
-    <span class="big">{{count}} <small>/ {{ rows.length }} {{ course ? '项' : '题' }}</small></span>
+    <strong>{{isExtra?'加测进度':'完成进度'}}</strong>
+    <span class="big">{{count}} <small>/ {{ rows.length }} {{ isExtra ? '组' : course ? '项' : '题' }}</small></span>
     <div class="bars"><div v-for="row in rows" :key="row.id"><div :style="{width:row.best/row.total*100+'%'}"></div></div></div>
     <span>已通过 <strong>{{ score }} / {{ total }}</strong> 个检查点</span>
   </aside>
-  <p class="caption" v-if="course">成绩来自 Colab 运行的课程公开测试，每个测试函数计一个检查点。{{hw==='hw3'?'CUDA 项需切换到 GPU 后重新编译。':hw==='hw4'?'没有 GPU 时仅统计必测用例。':''}}</p>
+  <p class="caption" v-if="isExtra">加测单独计分，不影响原题成绩。运行自测版末尾的「MoGrade 加测」单元即可，无需 GPU。{{hw==='hw3'||hw==='hw4'?'请先编译 CPU 后端。':''}}</p>
+  <p class="caption" v-else-if="course">成绩来自 Colab 运行的课程公开测试，每个测试函数计一个检查点。{{hw==='hw3'?'CUDA 项需切换到 GPU 后重新编译。':hw==='hw4'?'没有 GPU 时仅统计必测用例。':''}}</p>
   <p class="note" v-if="data && !data.ready">本站尚未加载 HW0 评分基准，请联系站点管理员。</p>
   <p class="note" role="alert" v-if="error">{{error}}</p>
   <div class="tabs">
-    <button :class="{chosen:!historyTab}" @click="historyTab=false"><ListChecks :size="18"/>作业题目</button>
-    <button :class="{chosen:historyTab}" @click="historyTab=true"><History :size="17"/>提交记录</button>
+    <button :class="{chosen:!historyTab}" @click="historyTab=false"><ListChecks :size="18"/>{{isExtra?'加测项目':'作业题目'}}</button>
+    <button :class="{chosen:historyTab}" @click="historyTab=true"><History :size="17"/>{{isExtra?'加测记录':'提交记录'}}</button>
     <button class="refresh" :disabled="busy" @click="update()"><RefreshCw :size="14"/> {{busy?'加载中':'刷新'}}</button>
   </div>
   <section class="panel" v-if="!historyTab">
@@ -214,32 +232,42 @@ onUnmounted(()=>{
   <section class="panel" v-else>
     <p class="empty" v-if="!data?.history.length">在 Colab 中运行提交单元后，这里会显示各检查点的结果。</p>
     <div class="log" v-for="record in data?.history" :key="record.id">
-      <span>{{names[record.problem]}}<code>{{timestamp(record.created)}}</code></span>
+      <span>{{data?.extra?.[record.problem]?.title ?? names[record.problem]}}<code>{{timestamp(record.created)}}</code></span>
       <div class="flex"><span v-for="(ok,i) in JSON.parse(record.checks)" :key="i" :class="ok?'yes':'no'"
-        :title="'第 '+(Number(i)+1)+' 项'">{{ok?'✓':'×'}}</span></div>
+        :title="data?.extra?.[record.problem]?.cases[Number(i)] ?? '第 '+(Number(i)+1)+' 项'">{{ok?'✓':'×'}}</span></div>
       <span>{{record.passed}} / {{record.total}}</span>
     </div>
   </section>
-  <footer>非官方自测 · {{ historyTab ? '显示最近 30 次提交' : '每题按单次最佳成绩统计' }}<span>{{label}} / {{course?.version.split('-')[1] ?? '6486205'}}</span></footer>
+  <footer>非官方自测 · {{ historyTab ? '显示最近 30 次提交' : '每题按单次最佳成绩统计' }}<span>{{label}} / {{isExtra?'EXTRA':course?.version.split('-')[1] ?? '6486205'}}</span></footer>
 </main>
 
 <dialog ref="modal" @close="token='';copied=''" @click.self="modal?.close()">
   <div class="inner">
     <button class="close icon" aria-label="关闭" @click="modal?.close()"><X :size="20"/></button>
-    <div class="eyebrow">{{label}} / {{problem ? 'QUESTION '+String(problem.index).padStart(2,'0') : 'MOGRADE'}}</div>
+    <div class="eyebrow">{{label}} / {{problem ? (isExtra?'EXTRA ':'QUESTION ')+String(problem.index).padStart(2,'0') : 'MOGRADE'}}</div>
     <template v-if="problem">
       <h2>{{problem.title}}</h2>
       <code>{{problem.id}}</code>
       <p v-if="problem.attempts">最佳成绩 {{problem.best}} / {{problem.total}} · 已提交 {{problem.attempts}} 次</p>
-      <div v-if="latest" class="checks">
+      <template v-if="isExtra">
+        <ul class="extra-cases">
+          <li v-for="(title,i) in problem.cases" :key="title">
+            <span v-if="latest" :class="JSON.parse(latest.checks)[i]?'yes':'no'">{{JSON.parse(latest.checks)[i]?'通过':'未过'}}</span>
+            <b v-else>{{i+1}}</b> {{title}}
+          </li>
+        </ul>
+        <p>{{latest?'列表显示上次提交的结果。':''}}连接 MoGrade 后，运行加测单元，或在作业目录单独运行这一组。</p>
+        <pre>!python3 -m mograde extra {{hw}} -k {{problem.id}}</pre>
+      </template>
+      <div v-else-if="latest" class="checks">
         <span>上次提交</span>
         <span v-for="(ok,i) in JSON.parse(latest.checks)" :key="i" :class="ok?'yes':'no'" :title="course && Object.keys(course.groups[problem.id].tests)[Number(i)]">{{Number(i)+1}} {{ok?'✓':'×'}}</span>
       </div>
-      <p v-if="course">先在自测版开头连接一次 MoGrade。完成代码后运行对应的提交单元，Colab 会重新运行公开测试，按测试函数同步结果。</p>
-      <p v-else>在自己的 Colab 副本中完成第 {{problem.index}} 题，先运行本地测试，再运行这道题下面的提交单元。{{problem.index===6?'本地测试单元会先执行 make 编译扩展。':''}}</p>
-      <p v-if="!course">首次使用先运行开头的环境准备单元，在第 1 题连接 MoGrade，当前运行时只需连接一次。</p>
+      <p v-if="!isExtra && course">先在自测版开头连接一次 MoGrade。完成代码后运行对应的提交单元，Colab 会重新运行公开测试，按测试函数同步结果。</p>
+      <p v-else-if="!isExtra">在自己的 Colab 副本中完成第 {{problem.index}} 题，先运行本地测试，再运行这道题下面的提交单元。{{problem.index===6?'本地测试单元会先执行 make 编译扩展。':''}}</p>
+      <p v-if="!isExtra && !course">首次使用先运行开头的环境准备单元，在第 1 题连接 MoGrade，当前运行时只需连接一次。</p>
       <div class="flex">
-        <a class="primary" :href="colab+'#scrollTo='+hw+'-q'+problem.index" target="_blank" rel="noopener">查看第 {{problem.index}} {{course?'项':'题'}} <ArrowUpRight :size="14"/></a>
+        <a class="primary" :href="colab+'#scrollTo='+hw+(isExtra?'-extra-':'-q')+problem.index" target="_blank" rel="noopener">查看第 {{problem.index}} {{isExtra?'组':course?'项':'题'}} <ArrowUpRight :size="14"/></a>
         <button class="btn" @click="open()"><KeyRound :size="15"/>{{data?.active?'管理密钥':'获取密钥'}}</button>
       </div>
     </template>
@@ -262,10 +290,10 @@ onUnmounted(()=>{
         <button @click="copy(token,'key')"><Copy :size="14"/>{{copied==='key'?'已复制':'复制'}}</button>
       </div>
       <p>密钥仅显示一次，24 小时有效。请勿写入代码或分享给他人。</p>
-      <p v-if="local && !course">本地开发模式请用下方终端命令。公开的 Colab 自测版默认连接线上成绩页。</p>
-      <a v-else class="launch" :href="colab" target="_blank" rel="noopener">打开 Colab 自测版 <ArrowUpRight :size="15"/></a>
+      <p v-if="local && !course && !isExtra">本地开发模式请用下方终端命令。公开的 Colab 自测版默认连接线上成绩页。</p>
+      <a v-else class="launch" :href="start" target="_blank" rel="noopener">打开 Colab 自测版 <ArrowUpRight :size="15"/></a>
     </template>
-    <details v-if="!course" :open="local">
+    <details v-if="!course && !isExtra" :open="local">
       <summary>{{local?'本机终端命令':'仍在使用直译版？'}}</summary>
       <p>在已安装课程依赖的 HW0 根目录{{local?'运行命令':'新建代码单元，粘贴并运行以下命令'}}。{{problem?'只提交当前题。':'此命令提交全部六题。'}}自测版已内置提交单元，无需复制。</p>
       <pre>{{command}}</pre>

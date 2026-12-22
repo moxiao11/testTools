@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono'
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
 import { bodyLimit } from 'hono/body-limit'
+import { extraInfo, extraResult } from './extra'
 import { courseFor, publicResult, totals } from './course'
 import { grade, isProblem, problems, readReference, version } from './grade'
 
@@ -59,9 +60,10 @@ app.post('/api/guest', async c => {
   if (!await session(c)) await login(c, 'guest:' + random(), '本机访客')
   return c.json({ok:true})
 })
-function returnTo(hw?: string, keyDialog?: string, error = false) {
+function returnTo(hw?: string, keyDialog?: string, error = false, track?: string) {
   const params = new URLSearchParams()
   if (courseFor(hw)) params.set('hw', hw!)
+  if (track === 'extra') params.set('track', 'extra')
   if (error) params.set('error', 'oauth')
   return '/' + (params.size ? '?' + params : '') + (keyDialog === 'key' ? '#key' : '')
 }
@@ -69,10 +71,11 @@ function returnTo(hw?: string, keyDialog?: string, error = false) {
 app.get('/api/github', async c => {
   const hw = c.req.query('hw')
   const back = c.req.query('back')
-  if (!oauth(c)) return c.redirect(returnTo(hw, back, true))
+  const track = c.req.query('track') === 'extra' ? 'extra' : 'course'
+  if (!oauth(c)) return c.redirect(returnTo(hw, back, true, track))
   const state = random()
   const verifier = random()
-  const context = [state, verifier, courseFor(hw) ? hw : 'hw0', back === 'key' ? 'key' : 'home']
+  const context = [state, verifier, courseFor(hw) ? hw : 'hw0', back === 'key' ? 'key' : 'home', track]
   setCookie(c, 'mg_state', context.join('.'), cookie(c, 600))
   const query = new URLSearchParams({
     client_id: c.env.GITHUB_CLIENT_ID!, state,
@@ -109,14 +112,14 @@ async function githubUser(c: C, code: string, verifier: string): Promise<User | 
 }
 
 app.get('/api/callback', async c => {
-  const [state, verifier, hw, back] = (getCookie(c, 'mg_state') || '').split('.')
+  const [state, verifier, hw, back, track] = (getCookie(c, 'mg_state') || '').split('.')
   deleteCookie(c, 'mg_state', {path:'/'})
   const code = c.req.query('code')
   if (!oauth(c) || !code || !state || !verifier || c.req.query('state') !== state) {
-    return c.redirect(returnTo(hw, back, true))
+    return c.redirect(returnTo(hw, back, true, track))
   }
   const profile = await githubUser(c, code, verifier).catch(() => null)
-  if (!profile) return c.redirect(returnTo(hw, back, true))
+  if (!profile) return c.redirect(returnTo(hw, back, true, track))
 
   // Park an existing visitor session without copying its attempts or keys to
   // another owner. Its original expiry in D1 still applies.
@@ -125,7 +128,7 @@ app.get('/api/callback', async c => {
     setCookie(c, 'mg_guest', sid, cookie(c, 30 * 86400))
   }
   await login(c, profile.owner, profile.label)
-  return c.redirect(returnTo(hw, back))
+  return c.redirect(returnTo(hw, back, false, track))
 })
 app.post('/api/logout', async c => {
   const sid = getCookie(c, 'mg_session')
@@ -165,8 +168,12 @@ app.get('/api/dashboard', async c => {
   const hw = c.req.query('hw') ?? 'hw0'
   const course = courseFor(hw)
   if (hw !== 'hw0' && !course) return c.json({error:'作业不存在'}, 404)
-  const revision = course?.version ?? version
-  const base = { github:oauth(c), ready:!!course || !!readReference(c.env.HW0_REFERENCE),
+  const track = c.req.query('track') ?? 'course'
+  const extra = track === 'extra' ? extraInfo(hw) : undefined
+  if (track !== 'course' && !extra) return c.json({error:'测评类型不存在'}, 400)
+  const revision = extra?.version ?? course?.version ?? version
+  const base = { github:oauth(c), ready:!!extra || !!course || !!readReference(c.env.HW0_REFERENCE),
+    extra:extra?.groups,
     version:revision, label:user?.label || null, guest:user?.owner.startsWith('guest:') || false }
   if (!user) return c.json({...base, active:false, scores:[], history:[]})
   const query = (sql:string) => c.env.DB.prepare(sql).bind(user.owner, revision)
@@ -191,6 +198,14 @@ app.get('/api/status', async c => {
   const owner = await tokenOwner(c)
   if (!owner) return invalidKey(c)
   const hw = c.req.query('hw') ?? 'hw0'
+  const track = c.req.query('track') ?? 'course'
+  if (track === 'extra') {
+    const extra = extraInfo(hw)
+    if (!extra) return c.json({error:'作业不存在'}, 404)
+    const scores = await bestScores(c, owner, extra.version).all()
+    return c.json({...extra, scores:scores.results})
+  }
+  if (track !== 'course') return c.json({error:'测评类型不存在'}, 400)
   const course = courseFor(hw)
   if (course) {
     const scores = await bestScores(c, owner, course.version).all()
@@ -211,7 +226,12 @@ app.post('/api/submit', async c => {
   }
   const {problem: name, version: revision, values} = body
   let result
-  if (body.hw === undefined || body.hw === 'hw0') {
+  if (body.track === 'extra') {
+    result = extraResult(body.hw, revision, name, values)
+    if (!result) return c.json({error:'加测题目或版本不匹配，请重新运行准备单元。'}, 400)
+  } else if (body.track !== undefined && body.track !== 'course') {
+    return c.json({error:'测评类型不存在'}, 400)
+  } else if (body.hw === undefined || body.hw === 'hw0') {
     if (revision !== version || !isProblem(name)) return c.json({error:'题目或客户端版本不匹配'}, 400)
     if (!Array.isArray(values) || values.length !== problems[name]) {
       return c.json({error:'检查点数量不正确'}, 400)

@@ -66,7 +66,9 @@ COURSES = {"hw0": VERSION, "hw1": "hw1-aef53fc-v1", "hw2": "hw2-efd456b-v1",
            "hw3": "hw3-b8e8825-v1", "hw4": "hw4-f12d0b7-v1"}
 
 
-def dashboard(server, hw):
+def dashboard(server, hw, extra=False):
+    if extra:
+        return f"{server}/?hw={hw}&track=extra"
     return server + ("/" if hw == "hw0" else "/?hw=" + hw)
 
 
@@ -153,12 +155,12 @@ def site(url):
     return url.rstrip("/")
 
 
-def api(server, key, body=None, hw="hw0"):
+def api(server, key, body=None, hw="hw0", extra=False):
     if not re.fullmatch(r"mg_[a-f0-9]{64}", key):
         raise ValueError("请输入本站生成的 MoGrade 密钥，请勿使用课程密钥。")
     path = "/api/status" if body is None else "/api/submit"
-    if body is None and hw != "hw0":
-        path += "?hw=" + hw
+    if body is None and (extra or hw != "hw0"):
+        path += "?hw=" + hw + ("&track=extra" if extra else "")
     response = requests.request("GET" if body is None else "POST", server + path,
                                 headers={"Authorization": "Bearer " + key},
                                 json=body, timeout=25, allow_redirects=False)
@@ -171,20 +173,50 @@ def api(server, key, body=None, hw="hw0"):
     return result
 
 
-def report(server, key, brief=False, hw="hw0"):
-    data = api(server, key, hw=hw)
-    if hw not in COURSES or data.get("version") != COURSES[hw]:
+def extra_submit(server, key, hw, selector):
+    import mograde_extra
+    spec = api(server, key, hw=hw, extra=True)
+    if spec.get("version") != mograde_extra.VERSIONS[hw]:
+        raise ValueError("加测版本不匹配，请重新运行安装单元。")
+    groups = mograde_extra.load(hw)
+    if selector is not None and selector not in groups:
+        raise ValueError("请用 -k 选择加测组：" + "、".join(groups))
+    failed = False
+    for name, (title, cases) in groups.items():
+        if selector is not None and name != selector:
+            continue
+        if [label for label, _, _ in cases] != spec["groups"].get(name, {}).get("cases"):
+            raise ValueError("加测用例不匹配，请重新运行安装单元。")
+        print(f"{hw.upper()} · MoGrade 加测 · {title}", flush=True)
+        values = mograde_extra.run(cases)
+        result = api(server, key, {"hw": hw, "track": "extra", "problem": name,
+                                   "version": spec["version"], "values": values})
+        for (label, _, _), ok in zip(cases, result["checks"]):
+            print(f"  {'✓' if ok else '×'} {label}")
+        print(f"本次通过 {result['passed']}/{result['total']}，加测成绩已同步。")
+        failed |= not all(result["checks"])
+    print("加测成绩页", dashboard(server, hw, True))
+    return int(failed)
+
+
+def report(server, key, brief=False, hw="hw0", extra=False):
+    data = api(server, key, hw=hw, extra=extra)
+    if extra:
+        from mograde_extra import VERSIONS as versions
+    else:
+        versions = COURSES
+    if hw not in versions or data.get("version") != versions[hw]:
         raise ValueError("作业版本不匹配，请重新运行安装单元。")
     best = {r["problem"]: r["best"] for r in data["scores"]}
     total = data["problems"]
-    order = PROBLEMS if hw == "hw0" else list(total)
+    order = PROBLEMS if hw == "hw0" and not extra else list(total)
     done = sum(best.get(p) == total[p] for p in order)
-    print(f"MoGrade · {hw.upper()}    {done}/{len(order)} 题通过    "
+    print(f"MoGrade · {hw.upper()}{' 加测' if extra else ''}    {done}/{len(order)} 题通过    "
           f"{sum(best.values())}/{sum(total.values())} 个检查点")
     if not brief:
         for index, name in enumerate(order, 1):
             print(f"  Q{index}  {name:<30} {best.get(name, '–')}/{total[name]}")
-        print(f"成绩页  {dashboard(server, hw)}")
+        print(f"成绩页  {dashboard(server, hw, extra)}")
 
 
 def logout():
@@ -211,17 +243,20 @@ def login(server=DEFAULT_SERVER, *, hw="hw0"):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("submit", "status", *PROBLEMS, "all"))
+    parser.add_argument("action", choices=("submit", "extra", "status", *PROBLEMS, "all"))
     parser.add_argument("assignment", nargs="?", choices=COURSES)
     parser.add_argument("-k", help="选择提交项，HW0 可省略以提交全部六题")
+    parser.add_argument("--extra", action="store_true", help="查询独立加测成绩，配合 status 使用")
     parser.add_argument("--server", help="MoGrade 站点根地址")
     args = parser.parse_args()
     # 保留初版的单文件命令，例如 python mograde.py add --server ...
-    legacy = args.action not in ("submit", "status")
+    legacy = args.action not in ("submit", "extra", "status")
     if legacy and args.assignment or not legacy and not args.assignment:
         parser.error("请指定作业，例如 submit hw1 -k forward 或 status hw1")
-    if args.k and args.action != "submit":
-        parser.error("-k 仅可用于 submit")
+    if args.k is not None and args.action not in ("submit", "extra"):
+        parser.error("-k 仅可用于 submit 或 extra")
+    if args.extra and args.action != "status":
+        parser.error("--extra 仅可用于 status，提交加测请使用 extra hwN")
     server = site(args.server or os.getenv("MOGRADE_SERVER", DEFAULT_SERVER))
     # 在导入作业文件之前移除子进程中的凭据。
     key = os.environ.pop("MOGRADE_TOKEN", "").strip()
@@ -232,8 +267,10 @@ def main():
     if not key:
         sys.exit("尚未连接 MoGrade，请先运行含 mograde.login() 的单元。")
     if args.action == "status":
-        report(server, key, hw=args.assignment)
+        report(server, key, hw=args.assignment, extra=args.extra)
         return 0
+    if args.action == "extra":
+        return extra_submit(server, key, args.assignment, args.k)
     if not legacy and args.assignment != "hw0":
         return public_submit(server, key, args.assignment, args.k)
     if args.k is not None and args.k not in FILTERS:

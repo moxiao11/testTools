@@ -164,15 +164,15 @@ summary{font-size:13px;color:var(--muted);cursor:pointer}
   nav .original{padding-inline:7px}
 }
 @media(max-width:365px){nav .original svg{display:none}}
-.assignments{display:flex;align-items:center;margin:20px 0 12px;gap:5px}
+.assignments{display:flex;align-items:center;gap:5px}
 .assignments a{transition-property:color,background-color;justify-content:center;color:var(--muted);font-weight:650;padding:6px 16px;border-radius:8px}
 .assignments a:hover,.assignments a[aria-current]{color:var(--ink);background:#e9f0ff}
-.assignments+.hero{margin-top:0}
+.course-nav+.hero{margin-top:0}
 .caption{font-size:13px;margin:14px 0 0 2px}
 .log .flex{flex-wrap:wrap;max-width:45%}
 .topic span,.log>span:first-child{min-width:0;overflow-wrap:anywhere}
 @media(max-width:540px){
-  .assignments{margin:12px 0 10px;gap:2px}
+  .assignments{flex:1;gap:2px}
   .assignments a{flex:1;padding:6px 0;font-size:14px}
   .log .flex{max-width:34%}
 }
@@ -184,3 +184,18 @@ nav .user{max-width:min(24vw,24ch);overflow:hidden;text-overflow:ellipsis;white-
   nav .github-login{padding-inline:7px;font-size:12px}
   nav .user{max-width:20vw}
 }
+.course-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:19px 0 12px}
+.tracks{display:flex;background:#edf2fc;padding:3px;border-radius:10px;flex:none}
+.tracks a{font-size:14px;font-weight:600;padding:5px 19px;color:var(--muted);border-radius:8px}
+.tracks a[aria-current]{background:white;color:var(--ink);box-shadow:0 1px 4px #132f6720}
+.extra-cases{margin:16px 0;padding:8px 14px;list-style:none;background:#f5f8ff;border-radius:10px}
+.extra-cases li{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 0}
+.extra-cases b{color:var(--ink);font-variant-numeric:tabular-nums}
+.extra-cases span{font-size:12px;flex:none}
+@media(max-width:600px){
+  .course-nav{gap:7px;margin:12px 0 10px}
+  .tracks a{padding:5px 10px;font-size:13px}
+  .assignments a{padding-inline:9px}
+}
+@media(max-width:540px){.assignments a{padding-inline:0}}
+@media(max-width:360px){.tracks a{padding-inline:7px}.assignments a{font-size:12px}}
