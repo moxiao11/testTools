@@ -1,0 +1,147 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
+import { readFileSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import app from '../worker/index'
+
+const origin = 'https://grades.example.org'
+const sha = (s: string) => createHash('sha256').update(s).digest('base64url')
+
+// Apply production migrations and exercise the HTTP handlers against SQLite.
+function fixture() {
+  const db = new DatabaseSync(':memory:')
+  for (const file of readdirSync('migrations').filter(f=>f.endsWith('.sql')).sort()) {
+    db.exec(readFileSync('migrations/'+file,'utf8'))
+  }
+  function prepare(sql: string, args: any[] = []): any {
+    const stmt = db.prepare(sql)
+    return {
+      bind: (...values: any[]) => prepare(sql, values),
+      first: (field?: string) => {
+        const row = stmt.get(...args)
+        return field ? row?.[field] : row
+      },
+      run: () => stmt.run(...args),
+      all: () => ({results:stmt.all(...args)})
+    }
+  }
+  const env = {
+    DB: {prepare, batch: (stmts:any[])=>stmts.map(stmt=>stmt.all())},
+    LIMIT: {limit:()=>({success:true})}, GITHUB_CLIENT_ID:'example-id', GITHUB_CLIENT_SECRET:'test-only'
+  }
+  function browser() {
+    const cookies = new Map<string,string>()
+    async function call(path: string, post = false) {
+      const headers:Record<string,string> = {Cookie:Array.from(cookies,([k,v])=>k+'='+v).join('; ')}
+      if (post) headers['Content-Type'] = 'application/json'
+      const response = await app.request(origin + '/api/' + path, {headers,method:post?'POST':'GET'}, env)
+      for (const cookie of response.headers.getSetCookie()) {
+        const [key,value] = cookie.split(';')[0].split('=')
+        if (value) cookies.set(key,value)
+        else cookies.delete(key)
+      }
+      return response
+    }
+    const view = async () => (await call('dashboard?hw=hw2')).json() as Promise<any>
+    return {call,view,cookies}
+  }
+  return {db,env,browser}
+}
+
+test('GitHub 未配置时隐藏登录，拒绝外部回跳和无效或已使用的 state', async t=>{
+  const {db,env,browser} = fixture()
+  t.after(()=>db.close())
+  const {call,view} = browser()
+  const fetch = t.mock.method(globalThis,'fetch', async()=>{throw new Error('network')})
+  env.GITHUB_CLIENT_SECRET = ''
+  assert.equal((await view()).github,false)
+  assert.equal((await call('github?hw=//other.example')).headers.get('location'),'/?error=oauth')
+  env.GITHUB_CLIENT_SECRET = 'test-only'
+  assert.equal((await view()).github,true)
+  const result = await call('github?hw=hw2&back=key')
+  const state = new URL(result.headers.get('location')!).searchParams.get('state')
+  assert.equal((await call('callback?code=x&state=no')).headers.get('location'),'/?hw=hw2&error=oauth#key')
+  await call('callback?code=x&state='+state)
+  assert.equal(fetch.mock.calls.length,0)
+  assert.equal((await view()).label,null)
+})
+
+test('同一 GitHub 用户跨浏览器访问成绩，访客历史与密钥保持独立',async t=>{
+  const {db,browser} = fixture()
+  t.after(()=>db.close())
+  const a = browser()
+  await a.call('guest',true)
+  await a.call('token',true)
+  const sid = a.cookies.get('mg_session')!
+  const guest = db.prepare('SELECT owner FROM sessions WHERE digest=?').get(sha(sid))!.owner
+  const attempt = db.prepare("INSERT INTO attempts(owner,version,problem,checks,passed,total) VALUES(?,'hw2-efd456b-v1','init','[true,true,true,true]',4,4)")
+  attempt.run(guest)
+  let login = 'student'
+  let id = 123
+  let challenge = ''
+  const fetch = t.mock.method(globalThis,'fetch',async(url:string,options:RequestInit)=>{
+    if(url==='https://github.com/login/oauth/access_token'){
+      const form = options.body as URLSearchParams
+      assert.equal(form.get('client_secret'),'test-only')
+      assert.equal(form.get('redirect_uri'),origin+'/api/callback')
+      assert.equal(sha(form.get('code_verifier')!),challenge)
+      return Response.json({access_token:'temporary'})
+    }
+    assert.equal(url,'https://api.github.com/user')
+    assert.equal(new Headers(options.headers).get('Authorization'),'Bearer temporary')
+    return Response.json({id,login})
+  })
+  async function signIn(client: ReturnType<typeof browser>){
+    const start = await client.call('github?hw=hw2&back=key')
+    const url = new URL(start.headers.get('location')!)
+    assert.equal(url.origin,'https://github.com')
+    assert.equal(url.searchParams.get('scope'),null)
+    assert.equal(url.searchParams.get('code_challenge_method'),'S256')
+    assert.equal(url.searchParams.get('redirect_uri'),origin+'/api/callback')
+    assert.equal(url.searchParams.has('client_secret'),false)
+    challenge=url.searchParams.get('code_challenge')!
+    const complete=await client.call('callback?code=test&state='+url.searchParams.get('state'))
+    assert.equal(complete.headers.get('location'),'/?hw=hw2#key')
+    assert.equal(client.cookies.has('mg_state'),false)
+    assert.match(complete.headers.getSetCookie().find(c=>c.startsWith('mg_session='))!, /Secure.*HttpOnly|HttpOnly.*Secure/i)
+  }
+  await signIn(a)
+  assert.notEqual(a.cookies.get('mg_session'),sid)
+  assert.equal((await a.view()).label,login)
+  assert.equal((await a.view()).active,false)
+  assert.equal((await a.view()).history.length,0)
+  attempt.run('github:123')
+  login = 'renamed'
+  const b = browser()
+  await signIn(b)
+  assert.equal((await b.view()).label,login)
+  assert.equal((await b.view()).history.length,1)
+  id = 456
+  const other = browser()
+  await signIn(other)
+  assert.equal((await other.view()).history.length,0)
+  assert.equal(fetch.mock.calls.length,6)
+  await a.call('logout',true)
+  assert.equal((await a.view()).guest,true)
+  assert.equal((await a.view()).active,true)
+  assert.equal((await a.view()).history.length,1)
+  await a.call('logout',true)
+  assert.equal((await a.view()).label,null)
+  assert.equal((await b.view()).label,login)
+})
+
+test('GitHub 请求失败或用户取消时保留当前访客和作业',async t=>{
+  const {db,browser} = fixture()
+  t.after(()=>db.close())
+  const a = browser()
+  await a.call('guest',true)
+  t.mock.method(globalThis,'fetch',async()=>{throw new Error('network unavailable')})
+  for (const result of ['error=access_denied','code=test']) {
+    const start = await a.call('github?hw=hw3')
+    const state = new URL(start.headers.get('location')!).searchParams.get('state')
+    const callback = await a.call('callback?'+result+'&state='+state)
+    assert.equal(callback.headers.get('location'),'/?hw=hw3&error=oauth')
+    assert.equal((await a.view()).guest,true)
+  }
+})

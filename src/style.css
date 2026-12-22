@@ -176,3 +176,11 @@ summary{font-size:13px;color:var(--muted);cursor:pointer}
   .assignments a{flex:1;padding:6px 0;font-size:14px}
   .log .flex{max-width:34%}
 }
+.github-login{background:#182541;color:#fff;border-color:#182541;white-space:nowrap}
+.github-login:hover{background:#284377;border-color:#284377;color:white}
+.back-guest{display:inline;color:var(--ink);font-size:inherit}
+nav .user{max-width:min(24vw,24ch);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:390px){
+  nav .github-login{padding-inline:7px;font-size:12px}
+  nav .user{max-width:20vw}
+}

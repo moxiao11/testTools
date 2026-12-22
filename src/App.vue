@@ -10,6 +10,7 @@ const hw = requested && courseFor(requested) ? requested : 'hw0'
 const course = courseFor(hw)
 const label = hw.toUpperCase()
 const dashboard = 'dashboard?hw=' + hw
+const githubLogin = '/api/github?hw=' + hw
 const problems: Record<string, number> = course ? totals(course) : hw0
 const total = Object.values(problems).reduce((a,b)=>a+b,0)
 const intro: Record<string,string> = {
@@ -82,7 +83,13 @@ async function autoRefresh(){
   refreshing = true
   try {
     const current = await api<Dashboard>(dashboard)
-    if (!busy.value) data.value = current
+    if (!busy.value) {
+      if (current.label !== data.value?.label || current.guest !== data.value?.guest) {
+        token.value = ''
+        copied.value = ''
+      }
+      data.value = current
+    }
   } catch {
     // 网络恢复后在下一次切回页面时重试，保留已显示的成绩。
   } finally { refreshing = false }
@@ -134,9 +141,9 @@ onMounted(async()=>{
   },30000)
   await update()
   handleLink()
-  if(location.search.includes('error=oauth')) {
+  if(new URLSearchParams(location.search).get('error')==='oauth') {
     error.value='GitHub 登录未完成，请重试。'
-    history.replaceState(null,'','/')
+    history.replaceState(null,'',course ? '/?hw='+hw : '/')
   }
 })
 onUnmounted(()=>{
@@ -151,12 +158,12 @@ onUnmounted(()=>{
 <header><nav>
   <a class="brand" href="/"><img src="/plane.svg" alt="" width="37" height="37"/>MoGrade</a>
   <div class="flex">
-    <a class="source" href="https://github.com/moxiao11/testTools" target="_blank" rel="noopener"><GitBranch :size="16"/> GitHub</a>
-    <template v-if="data?.label">
-      <span class="user">{{data.label}}</span>
+    <a class="source" href="https://github.com/moxiao11/testTools" target="_blank" rel="noopener"><GitBranch :size="16"/> 源码</a>
+    <a v-if="data?.github && (!data.label || data.guest)" class="btn github-login" :href="githubLogin">GitHub 登录</a>
+    <template v-if="data?.label && !(data.github && data.guest)">
+      <span class="user" :title="data.label">{{data.guest ? data.label : '@'+data.label}}</span>
       <button class="icon" aria-label="退出" title="退出" @click="logout"><LogOut :size="16"/></button>
     </template>
-    <a v-else-if="data?.github" class="btn" :href="'/api/github?hw='+hw">GitHub 登录</a>
     <a class="btn original" :href="original" target="_blank" rel="noopener">直译版 <ArrowUpRight :size="14"/></a>
   </div>
 </nav></header>
@@ -240,7 +247,11 @@ onUnmounted(()=>{
       <h2>连接 Colab</h2>
       <p v-if="course">在自测版开头运行 <span class="inline">mograde.login(hw="{{hw}}")</span>，把密钥粘贴到隐藏输入框。HW0–HW4 共用密钥，切换作业无需重置。</p>
       <p v-else>在自测版第 1 题运行 <span class="inline">mograde.login()</span>，把密钥粘贴到隐藏输入框。连接后，每道题运行自带的提交单元即可。</p>
-      <p v-if="!data?.label || data.guest">访客成绩关联此浏览器，有效期 30 天。清除 Cookie 或退出后无法找回进度。<a v-if="data?.github && !data.label" :href="'/api/github?hw='+hw">使用 GitHub 登录</a></p>
+      <template v-if="!data?.label || data.guest">
+        <p v-if="data?.github"><a :href="githubLogin+'&back=key'">使用 GitHub 登录</a>，换设备也能查看账号成绩。访客记录单独保留，登录后请用账号密钥重新连接 Colab。</p>
+        <p>访客进度仅保存在此浏览器对应的访客账号中，最长 30 天。清除 Cookie 或退出访客后无法找回。<button v-if="data?.guest && data.github" class="back-guest" @click="logout">退出访客</button></p>
+      </template>
+      <p v-else>使用此处的密钥提交，成绩将保存到 GitHub 账号 @{{data.label}} 对应的 MoGrade 记录中。</p>
       <p v-if="data?.active && !token">已有有效密钥。已连接的运行时可以继续提交，无需每题重置。重置后旧密钥立即失效。</p>
       <div class="flex">
         <button v-if="!token" class="primary" :disabled="!available" @click="update('token');copied=''"><KeyRound :size="15"/>{{data?.active?'重置':'生成'}}密钥</button>

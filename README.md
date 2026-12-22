@@ -100,4 +100,19 @@ npm run deploy
 
 后续发布直接使用 `npm run deploy`。数据库绑定保存在本地的 `wrangler.prod.local.json`，不要提交。若有自己的域名，配置客户端命令会使用打开页面时的域名。
 
-默认使用访客模式。可选启用 GitHub OAuth，在自己的 GitHub OAuth App 设置回调地址为 `https://你的域名/api/callback`，用 `npx wrangler secret put GITHUB_CLIENT_ID -c wrangler.prod.local.json` 和同样方式的 `GITHUB_CLIENT_SECRET` 写入凭据。登录后使用 GitHub 数字 ID 关联记录，不保留 OAuth 访问令牌。访客成绩和 GitHub 账号成绩分开计算。
+## GitHub 登录
+
+点击右上角的「GitHub 登录」后，授权成功会返回当前作业。从密钥弹窗进入时，登录后会再次打开弹窗。登录成功后，请用账号下生成的 MoGrade 密钥连接 Colab。成绩按 GitHub 数字 ID 保存，更改用户名或更换浏览器后，登录同一账号即可查看记录。
+
+访客可继续做题，原有访客成绩和密钥不会转移到 GitHub 账号。退出 GitHub 后，如果浏览器里的访客会话仍在有效期内，页面会恢复访客进度。共享电脑上请同时退出访客，离开 Colab 前可调用 `mograde.logout()`。
+
+### 部署者配置
+
+GitHub App 或 OAuth App 的回调地址为 `https://你的域名/api/callback`。只使用公开的用户信息，无需申请仓库权限、邮箱权限或安装到仓库。站点使用授权码和 PKCE 完成登录，取到用户 ID 和用户名后即丢弃 GitHub 令牌。浏览器会话有效期为 30 天。
+
+通过以下命令分别录入 GitHub 应用的 Client ID 和 Client secret。请勿将密钥写入源码、前端或公开仓库。两项都配置后登录入口才会显示。
+
+```bash
+npx wrangler secret put GITHUB_CLIENT_ID -c wrangler.prod.local.json
+npx wrangler secret put GITHUB_CLIENT_SECRET -c wrangler.prod.local.json
+```

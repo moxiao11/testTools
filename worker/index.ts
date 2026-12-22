@@ -24,8 +24,7 @@ const cookie = (c: C, maxAge: number) => ({
   path: '/', httpOnly: true, secure: c.req.url.startsWith('https:'), sameSite: 'Lax' as const, maxAge
 })
 
-async function session(c: C) {
-  const sid = getCookie(c, 'mg_session')
+async function session(c: C, sid = getCookie(c, 'mg_session')) {
   if (!sid) return null
   return c.env.DB.prepare('SELECT owner,label FROM sessions WHERE digest=? AND expires>unixepoch()')
     .bind(await sha(sid)).first<User>()
@@ -60,45 +59,83 @@ app.post('/api/guest', async c => {
   if (!await session(c)) await login(c, 'guest:' + random(), '本机访客')
   return c.json({ok:true})
 })
+function returnTo(hw?: string, keyDialog?: string, error = false) {
+  const params = new URLSearchParams()
+  if (courseFor(hw)) params.set('hw', hw!)
+  if (error) params.set('error', 'oauth')
+  return '/' + (params.size ? '?' + params : '') + (keyDialog === 'key' ? '#key' : '')
+}
+
 app.get('/api/github', async c => {
-  if (!oauth(c)) return c.redirect('/?error=oauth')
+  const hw = c.req.query('hw')
+  const back = c.req.query('back')
+  if (!oauth(c)) return c.redirect(returnTo(hw, back, true))
   const state = random()
   const verifier = random()
-  setCookie(c, 'mg_state', state + '.' + verifier + '.' + (courseFor(c.req.query('hw')) ? c.req.query('hw') : 'hw0'), cookie(c, 600))
-  const challenge = await sha(verifier)
+  const context = [state, verifier, courseFor(hw) ? hw : 'hw0', back === 'key' ? 'key' : 'home']
+  setCookie(c, 'mg_state', context.join('.'), cookie(c, 600))
   const query = new URLSearchParams({
     client_id: c.env.GITHUB_CLIENT_ID!, state,
     redirect_uri: new URL('/api/callback', c.req.url).href,
-    code_challenge: challenge, code_challenge_method: 'S256'
+    code_challenge: await sha(verifier), code_challenge_method: 'S256'
   })
   return c.redirect('https://github.com/login/oauth/authorize?' + query)
 })
-app.get('/api/callback', async c => {
-  const [state, verifier, hw] = (getCookie(c, 'mg_state') || '').split('.')
-  deleteCookie(c, 'mg_state', {path:'/'})
-  const code = c.req.query('code')
-  if (!oauth(c) || !code || !state || !verifier || c.req.query('state') !== state) {
-    return c.redirect('/?error=oauth')
-  }
-  const token = await fetch('https://github.com/login/oauth/access_token', {
-    method:'POST', headers:{Accept:'application/json'},
+
+// Use GitHub's token once to obtain the immutable account ID. Never persist
+// the access token, refresh token, or the rest of the profile.
+async function githubUser(c: C, code: string, verifier: string): Promise<User | null> {
+  const exchange = await fetch('https://github.com/login/oauth/access_token', {
+    method:'POST', headers:{Accept:'application/json'}, redirect:'error', signal:AbortSignal.timeout(10000),
     body:new URLSearchParams({
       client_id:c.env.GITHUB_CLIENT_ID!, client_secret:c.env.GITHUB_CLIENT_SECRET!,
       code, code_verifier:verifier, redirect_uri:new URL('/api/callback', c.req.url).href
     })
-  }).then(r => r.json<{access_token?: string}>())
-  if (!token.access_token) return c.redirect('/?error=oauth')
-  const profile = await fetch('https://api.github.com/user', {
-    headers:{Authorization:'Bearer ' + token.access_token, 'User-Agent':'MoGrade-HW0'}
-  }).then(r => r.json<{id?:number, login?:string}>())
-  if (!profile.id || !profile.login) return c.redirect('/?error=oauth')
-  await login(c, 'github:' + profile.id, profile.login)
-  return c.redirect(courseFor(hw) ? '/?hw=' + hw : '/')
+  })
+  if (!exchange.ok) return null
+  const token = await exchange.json<{access_token?:string}>()
+  if (!token.access_token) return null
+  const response = await fetch('https://api.github.com/user', {
+    headers:{Authorization:'Bearer ' + token.access_token, 'User-Agent':'MoGrade', Accept:'application/vnd.github+json'},
+    redirect:'error', signal:AbortSignal.timeout(10000)
+  })
+  if (!response.ok) return null
+  const profile = await response.json<{id?:number, login?:string}>()
+  if (!profile.id || !Number.isSafeInteger(profile.id) || profile.id < 1 ||
+      typeof profile.login !== 'string' || !profile.login.trim()) return null
+  return {owner:'github:' + profile.id, label:profile.login}
+}
+
+app.get('/api/callback', async c => {
+  const [state, verifier, hw, back] = (getCookie(c, 'mg_state') || '').split('.')
+  deleteCookie(c, 'mg_state', {path:'/'})
+  const code = c.req.query('code')
+  if (!oauth(c) || !code || !state || !verifier || c.req.query('state') !== state) {
+    return c.redirect(returnTo(hw, back, true))
+  }
+  const profile = await githubUser(c, code, verifier).catch(() => null)
+  if (!profile) return c.redirect(returnTo(hw, back, true))
+
+  // Park an existing visitor session without copying its attempts or keys to
+  // another owner. Its original expiry in D1 still applies.
+  const sid = getCookie(c, 'mg_session')
+  if (sid && (await session(c, sid))?.owner.startsWith('guest:')) {
+    setCookie(c, 'mg_guest', sid, cookie(c, 30 * 86400))
+  }
+  await login(c, profile.owner, profile.label)
+  return c.redirect(returnTo(hw, back))
 })
 app.post('/api/logout', async c => {
   const sid = getCookie(c, 'mg_session')
+  const guest = getCookie(c, 'mg_guest')
   if (sid) await c.env.DB.prepare('DELETE FROM sessions WHERE digest=?').bind(await sha(sid)).run()
-  deleteCookie(c,'mg_session',{path:'/'})
+  deleteCookie(c, 'mg_guest', {path:'/'})
+  deleteCookie(c, 'mg_state', {path:'/'})
+  if (guest && (await session(c, guest))?.owner.startsWith('guest:')) {
+    setCookie(c, 'mg_session', guest, cookie(c, 30 * 86400))
+  } else {
+    deleteCookie(c, 'mg_session', {path:'/'})
+  }
   return c.json({ok:true})
 })
 
