@@ -46,10 +46,10 @@ const modal = ref<HTMLDialogElement>()
 const copied = ref('')
 const origin = location.origin
 const local = ['localhost','127.0.0.1'].includes(location.hostname)
-const notebooks = 'https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/'+hw+'/'
-const colab = notebooks + hw + '-mograde.ipynb'
+const notebook = 'moxiao11/CMU10-414-714/blob/main/'+hw+'/'+hw
+const colab = 'https://colab.research.google.com/github/' + notebook + '-local.ipynb'
 const start = colab + (isExtra ? '#scrollTo='+hw+'-extra' : '')
-const original = notebooks + hw + '-zh.ipynb'
+const original = 'https://github.com/' + notebook + '-zh.ipynb'
 const rows = computed(() => {
   const extras = data.value?.extra ?? {}
   return Object.keys(isExtra ? extras : regular).map((id,i) => {
@@ -208,7 +208,7 @@ onUnmounted(()=>{
     <div class="bars"><div v-for="row in rows" :key="row.id"><div :style="{width:row.best/row.total*100+'%'}"></div></div></div>
     <span>已通过 <strong>{{ score }} / {{ total }}</strong> 个检查点</span>
   </aside>
-  <p class="caption" v-if="isExtra">加测单独计分，不影响原题成绩。运行自测版末尾的「MoGrade 加测」单元即可，无需 GPU。{{hw==='hw3'||hw==='hw4'?'请先编译 CPU 后端。':''}}</p>
+  <p class="caption" v-if="isExtra">加测单独计分，不影响原题成绩。同步后重跑「载入代码」，再运行末尾的「MoGrade 加测」单元即可，无需 GPU。{{hw==='hw3'||hw==='hw4'?'请先编译 CPU 后端。':''}}</p>
   <p class="caption" v-else-if="course">成绩来自 Colab 运行的课程公开测试，每个测试函数计一个检查点。{{hw==='hw3'?'CUDA 项需切换到 GPU 后重新编译。':hw==='hw4'?'没有 GPU 时仅统计必测用例。':''}}</p>
   <p class="note" v-if="data && !data.ready">本站尚未加载 HW0 评分基准，请联系站点管理员。</p>
   <p class="note" role="alert" v-if="error">{{error}}</p>
@@ -263,9 +263,9 @@ onUnmounted(()=>{
         <span>上次提交</span>
         <span v-for="(ok,i) in JSON.parse(latest.checks)" :key="i" :class="ok?'yes':'no'" :title="course && Object.keys(course.groups[problem.id].tests)[Number(i)]">{{Number(i)+1}} {{ok?'✓':'×'}}</span>
       </div>
-      <p v-if="!isExtra && course">先在自测版开头连接一次 MoGrade。完成代码后运行对应的提交单元，Colab 会重新运行公开测试，按测试函数同步结果。</p>
-      <p v-else-if="!isExtra">在自己的 Colab 副本中完成第 {{problem.index}} 题，先运行本地测试，再运行这道题下面的提交单元。{{problem.index===6?'本地测试单元会先执行 make 编译扩展。':''}}</p>
-      <p v-if="!isExtra && !course">首次使用先运行开头的环境准备单元，在第 1 题连接 MoGrade，当前运行时只需连接一次。</p>
+      <p v-if="!isExtra && course">先运行「环境准备」「载入代码」并连接 MoGrade。每次同步后重新载入代码，再运行提交单元，Colab 会重新运行公开测试，按测试函数同步结果。</p>
+      <p v-else-if="!isExtra">在本机完成第 {{problem.index}} 题。同步后重跑「载入代码」，先运行测试，再运行这道题下面的提交单元。{{problem.index===6?'本地测试单元会先执行 make 编译扩展。':''}}</p>
+      <p v-if="!isExtra && !course">首次使用先运行「环境准备」和「载入代码」，在第 1 题连接 MoGrade，当前运行时只需连接一次。</p>
       <div class="flex">
         <a class="primary" :href="colab+'#scrollTo='+hw+(isExtra?'-extra-':'-q')+problem.index" target="_blank" rel="noopener">查看第 {{problem.index}} {{isExtra?'组':course?'项':'题'}} <ArrowUpRight :size="14"/></a>
         <button class="btn" @click="open()"><KeyRound :size="15"/>{{data?.active?'管理密钥':'获取密钥'}}</button>
@@ -273,8 +273,8 @@ onUnmounted(()=>{
     </template>
     <template v-else>
       <h2>连接 Colab</h2>
-      <p v-if="course">在自测版开头运行 <span class="inline">mograde.login(hw="{{hw}}")</span>，把密钥粘贴到隐藏输入框。HW0–HW4 共用密钥，切换作业无需重置。</p>
-      <p v-else>在自测版第 1 题运行 <span class="inline">mograde.login()</span>，把密钥粘贴到隐藏输入框。连接后，每道题运行自带的提交单元即可。</p>
+      <p v-if="course">在本地同步版开头运行 <span class="inline">mograde.login(hw="{{hw}}")</span>，把密钥粘贴到隐藏输入框。HW0–HW4 共用密钥，切换作业无需重置。</p>
+      <p v-else>在本地同步版第 1 题运行 <span class="inline">mograde.login()</span>，把密钥粘贴到隐藏输入框。连接后，每道题运行自带的提交单元即可。</p>
       <template v-if="!data?.label || data.guest">
         <p v-if="data?.github"><a :href="githubLogin+'&back=key'">使用 GitHub 登录</a>，换设备也能查看账号成绩。访客记录单独保留，登录后请用账号密钥重新连接 Colab。</p>
         <p>访客进度仅保存在此浏览器对应的访客账号中，最长 30 天。清除 Cookie 或退出访客后无法找回。<button v-if="data?.guest && data.github" class="back-guest" @click="logout">退出访客</button></p>
@@ -290,8 +290,8 @@ onUnmounted(()=>{
         <button @click="copy(token,'key')"><Copy :size="14"/>{{copied==='key'?'已复制':'复制'}}</button>
       </div>
       <p>密钥仅显示一次，24 小时有效。请勿写入代码或分享给他人。</p>
-      <p v-if="local && !course && !isExtra">本地开发模式请用下方终端命令。公开的 Colab 自测版默认连接线上成绩页。</p>
-      <a v-else class="launch" :href="start" target="_blank" rel="noopener">打开 Colab 自测版 <ArrowUpRight :size="15"/></a>
+      <p v-if="local && !course && !isExtra">本地开发模式请用下方终端命令。公开的 Colab 本地同步版默认连接线上成绩页。</p>
+      <a v-else class="launch" :href="start" target="_blank" rel="noopener">打开 Colab 本地同步版 <ArrowUpRight :size="15"/></a>
     </template>
     <details v-if="!course && !isExtra" :open="local">
       <summary>{{local?'本机终端命令':'仍在使用直译版？'}}</summary>

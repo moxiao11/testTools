@@ -1,6 +1,6 @@
 # MoGrade · CMU 10-414/714 HW0–HW4
 
-[在线自测](https://mograde-hw0.mograde-hw0.workers.dev/) · [中文版 Colab](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-mograde.ipynb) · [中文直译版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-zh.ipynb) · [课程原版](https://github.com/dlsyscourse/hw0/tree/64862053e2d82ca465307a76b25ef0bd30dd08fb)
+[在线自测](https://mograde-hw0.mograde-hw0.workers.dev/) · [中文版 Colab](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-local.ipynb) · [中文直译版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-zh.ipynb) · [课程原版](https://github.com/dlsyscourse/hw0/tree/64862053e2d82ca465307a76b25ef0bd30dd08fb)
 
 面向自学者的非官方测评。HW0 六道题共 23 个检查点。代码在你的 Colab 或电脑中运行，MoGrade 只接收计算结果或测试计数，不向 CMU 提交。成绩按每题历次提交中通过检查点最多的那一次统计。客户端的结果可自行构造，适用于自测，不宜用于正式考试。
 
@@ -46,12 +46,12 @@ npm run build
 
 | 作业 | 主题 | 提交项 | 入口 |
 | --- | --- | --- | --- |
-| HW1 | 自动微分 | 6 | [Colab 自测版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw1/hw1-mograde.ipynb) · [成绩](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw1) |
-| HW2 | 神经网络库 | 19 | [Colab 自测版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw2/hw2-mograde.ipynb) · [成绩](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw2) |
-| HW3 | NDArray 与 CUDA | 9 | [Colab 自测版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw3/hw3-mograde.ipynb) · [成绩](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw3) |
-| HW4 | 卷积与序列模型 | 10 | [Colab 自测版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw4/hw4-mograde.ipynb) · [成绩](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw4) |
+| HW1 | 自动微分 | 6 | [Colab 本地同步版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw1/hw1-local.ipynb) · [成绩](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw1) |
+| HW2 | 神经网络库 | 19 | [Colab 本地同步版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw2/hw2-local.ipynb) · [成绩](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw2) |
+| HW3 | NDArray 与 CUDA | 9 | [Colab 本地同步版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw3/hw3-local.ipynb) · [成绩](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw3) |
+| HW4 | 卷积与序列模型 | 10 | [Colab 本地同步版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw4/hw4-local.ipynb) · [成绩](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw4) |
 
-保存 Colab 副本，运行环境准备和连接单元，在隐藏输入框粘贴本站密钥。每份作业沿用课程原有的提交项。以 HW1 的前向传播为例，在作业目录中运行以下单元。
+保存 Colab 副本，运行「环境准备」「载入代码」和连接单元，在隐藏输入框粘贴本站密钥。每份作业沿用课程原有的提交项。以 HW1 的前向传播为例，在作业目录中运行以下单元。
 
 ```python
 import mograde
@@ -66,7 +66,7 @@ HW1–HW4 用课程公开的 pytest 测试自测，无法复现 CMU 私有评分
 
 ## HW0 开始做题
 
-1. 在 [Colab 一体化自测版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-mograde.ipynb) 保存副本，运行开头的环境准备单元，按课程要求编辑云端硬盘里的源文件。
+1. 在 [Colab 本地同步版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-local.ipynb) 保存副本，在本机编辑源码并同步到 Drive，运行「环境准备」和「载入代码」。每次同步后重新载入并核对版本号。
 2. 第 1 题通过本地测试后，打开[获取密钥](https://mograde-hw0.mograde-hw0.workers.dev/#key)，复制本站密钥，在笔记本运行 `mograde.login()` 并粘贴到隐藏输入框中。同一运行时的代码可以读取环境变量，请只运行可信代码。
 3. 每题运行原课的 `pytest` 测试单元，再运行下一条提交命令。命令已经预填，结果会逐项显示。最后一格查询成绩，切回网页时也会自动刷新。
 4. 访客成绩关联当前浏览器的 Cookie，有效期 30 天。退出、清除 Cookie 或更换浏览器会失去访问权限。密钥 24 小时有效，重置或撤销立即生效。重连后请重新运行准备和连接单元。
