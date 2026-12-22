@@ -85,8 +85,10 @@ app.get('/api/github', async c => {
 // Use GitHub's token once to obtain the immutable account ID. Never persist
 // the access token, refresh token, or the rest of the profile.
 async function githubUser(c: C, code: string, verifier: string): Promise<User | null> {
+  // Reject 3xx via the response.ok checks. This Workers compatibility date
+  // only supports manual/follow, and credentials must never follow redirects.
   const exchange = await fetch('https://github.com/login/oauth/access_token', {
-    method:'POST', headers:{Accept:'application/json'}, redirect:'error', signal:AbortSignal.timeout(10000),
+    method:'POST', headers:{Accept:'application/json', 'User-Agent':'MoGrade'}, redirect:'manual', signal:AbortSignal.timeout(10000),
     body:new URLSearchParams({
       client_id:c.env.GITHUB_CLIENT_ID!, client_secret:c.env.GITHUB_CLIENT_SECRET!,
       code, code_verifier:verifier, redirect_uri:new URL('/api/callback', c.req.url).href
@@ -97,7 +99,7 @@ async function githubUser(c: C, code: string, verifier: string): Promise<User | 
   if (!token.access_token) return null
   const response = await fetch('https://api.github.com/user', {
     headers:{Authorization:'Bearer ' + token.access_token, 'User-Agent':'MoGrade', Accept:'application/vnd.github+json'},
-    redirect:'error', signal:AbortSignal.timeout(10000)
+    redirect:'manual', signal:AbortSignal.timeout(10000)
   })
   if (!response.ok) return null
   const profile = await response.json<{id?:number, login?:string}>()

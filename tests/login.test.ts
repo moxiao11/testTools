@@ -81,6 +81,7 @@ test('同一 GitHub 用户跨浏览器访问成绩，访客历史与密钥保持
   let id = 123
   let challenge = ''
   const fetch = t.mock.method(globalThis,'fetch',async(url:string,options:RequestInit)=>{
+    assert.equal(options.redirect,'manual')
     if(url==='https://github.com/login/oauth/access_token'){
       const form = options.body as URLSearchParams
       assert.equal(form.get('client_secret'),'test-only')
