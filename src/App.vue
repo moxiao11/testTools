@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SourceSync from './SourceSync.vue'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { ArrowUpRight, History, ListChecks, ChevronRight, CircleCheck, Copy, KeyRound, RefreshCw, X, BookOpen, LogOut, GitBranch } from 'lucide-vue-next'
 import { problems as hw0 } from '../worker/grade'
@@ -41,6 +42,8 @@ const error = ref('')
 const busy = ref(false)
 const historyTab = ref(false)
 const token = ref('')
+const readSource = ref(true)
+const account = computed(()=>data.value?.guest ? undefined : data.value?.label || undefined)
 const selected = ref<Problem | null>(null)
 const modal = ref<HTMLDialogElement>()
 const copied = ref('')
@@ -82,7 +85,7 @@ const command = computed(()=>{
 })
 
 async function api<T = {token?:string}>(path:string, post=false){
-  const res=await fetch('/api/'+path,post?{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}:{})
+  const res=await fetch('/api/'+path,post?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(path==='token' && account.value ? {readSource:readSource.value} : {})}:{})
   const json=await res.json() as T & {error?:string}
   if(!res.ok) throw new Error(json.error)
   return json
@@ -208,10 +211,11 @@ onUnmounted(()=>{
     <div class="bars"><div v-for="row in rows" :key="row.id"><div :style="{width:row.best/row.total*100+'%'}"></div></div></div>
     <span>已通过 <strong>{{ score }} / {{ total }}</strong> 个检查点</span>
   </aside>
-  <p class="caption" v-if="isExtra">加测单独计分，不影响原题成绩。同步后重跑「载入代码」，再运行末尾的「MoGrade 加测」单元即可，无需 GPU。{{hw==='hw3'||hw==='hw4'?'请先编译 CPU 后端。':''}}</p>
+  <p class="caption" v-if="isExtra">加测单独计分，不影响原题成绩。确认同步完成后，运行末尾的「MoGrade 加测」单元即可，无需 GPU。{{hw==='hw3'||hw==='hw4'?'请先编译 CPU 后端。':''}}</p>
   <p class="caption" v-else-if="course">成绩来自 Colab 运行的课程公开测试，每个测试函数计一个检查点。{{hw==='hw3'?'CUDA 项需切换到 GPU 后重新编译。':hw==='hw4'?'没有 GPU 时仅统计必测用例。':''}}</p>
   <p class="note" v-if="data && !data.ready">本站尚未加载 HW0 评分基准，请联系站点管理员。</p>
   <p class="note" role="alert" v-if="error">{{error}}</p>
+  <SourceSync :key="account" :account="account" :login="githubLogin" :hw="hw"/>
   <div class="tabs">
     <button :class="{chosen:!historyTab}" @click="historyTab=false"><ListChecks :size="18"/>{{isExtra?'加测项目':'作业题目'}}</button>
     <button :class="{chosen:historyTab}" @click="historyTab=true"><History :size="17"/>{{isExtra?'加测记录':'提交记录'}}</button>
@@ -263,8 +267,8 @@ onUnmounted(()=>{
         <span>上次提交</span>
         <span v-for="(ok,i) in JSON.parse(latest.checks)" :key="i" :class="ok?'yes':'no'" :title="course && Object.keys(course.groups[problem.id].tests)[Number(i)]">{{Number(i)+1}} {{ok?'✓':'×'}}</span>
       </div>
-      <p v-if="!isExtra && course">先运行「环境准备」「载入代码」并连接 MoGrade。每次同步后重新载入代码，再运行提交单元，Colab 会重新运行公开测试，按测试函数同步结果。</p>
-      <p v-else-if="!isExtra">在本机完成第 {{problem.index}} 题。同步后重跑「载入代码」，先运行测试，再运行这道题下面的提交单元。{{problem.index===6?'本地测试单元会先执行 make 编译扩展。':''}}</p>
+      <p v-if="!isExtra && course">先运行「环境准备」「载入代码」并连接 MoGrade。MoGrade 同步模式会在提交前读取最新代码，Colab 会重新运行公开测试，按测试函数同步结果。</p>
+      <p v-else-if="!isExtra">在本机完成第 {{problem.index}} 题。同步后先运行测试，再运行这道题下面的提交单元。{{problem.index===6?'本地测试单元会先执行 make 编译扩展。':''}}</p>
       <p v-if="!isExtra && !course">首次使用先运行「环境准备」和「载入代码」，在第 1 题连接 MoGrade，当前运行时只需连接一次。</p>
       <div class="flex">
         <a class="primary" :href="colab+'#scrollTo='+hw+(isExtra?'-extra-':'-q')+problem.index" target="_blank" rel="noopener">查看第 {{problem.index}} {{isExtra?'组':course?'项':'题'}} <ArrowUpRight :size="14"/></a>
@@ -273,8 +277,10 @@ onUnmounted(()=>{
     </template>
     <template v-else>
       <h2>连接 Colab</h2>
-      <p v-if="course">在本地同步版开头运行 <span class="inline">mograde.login(hw="{{hw}}")</span>，把密钥粘贴到隐藏输入框。HW0–HW4 共用密钥，切换作业无需重置。</p>
-      <p v-else>在本地同步版第 1 题运行 <span class="inline">mograde.login()</span>，把密钥粘贴到隐藏输入框。连接后，每道题运行自带的提交单元即可。</p>
+      <p>在本地同步版运行「环境准备」和「载入代码」，选择 MoGrade 云端同步。将下方生成的密钥粘贴到隐藏输入框。五份作业共用，切换 Google 账号也能使用。</p>
+      <p v-if="!account">云端同步需要 GitHub 登录。访客可以用 Drive 或手动上传，再运行笔记本的连接单元。</p>
+      <label v-if="account && !token"><input type="checkbox" v-model="readSource"/> 允许该密钥读取我的 HW0–HW4 源码并提交成绩</label>
+      <p v-if="account && !token">旧版提交密钥没有读取权限。首次使用同步请重新生成，取消勾选可只授权评分。</p>
       <template v-if="!data?.label || data.guest">
         <p v-if="data?.github"><a :href="githubLogin+'&back=key'">使用 GitHub 登录</a>，换设备也能查看账号成绩。访客记录单独保留，登录后请用账号密钥重新连接 Colab。</p>
         <p>访客进度仅保存在此浏览器对应的访客账号中，最长 30 天。清除 Cookie 或退出访客后无法找回。<button v-if="data?.guest && data.github" class="back-guest" @click="logout">退出访客</button></p>

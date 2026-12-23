@@ -15,6 +15,7 @@ function fixture() {
     db.exec(readFileSync('migrations/'+file,'utf8'))
   }
   function prepare(sql: string, args: any[] = []): any {
+    args=args.map(x=>x instanceof ArrayBuffer ? new Uint8Array(x):x)
     const stmt = db.prepare(sql)
     return {
       bind: (...values: any[]) => prepare(sql, values),
@@ -179,4 +180,59 @@ test('加测登录回跳保留作业与加测入口，同名原题和加测分�
   assert.equal((await write({hw:'hw2',version:course.version,problem:'nn_flatten',values})).status,200)
   assert.equal((await user.view()).history.length,1)
   assert.deepEqual((await view(user)).history,results.history)
+})
+
+test('私有同步限制设备写入、Colab 读取、保留十版，隔离账号和访客',async t=>{
+  const {db,env}=fixture()
+  t.after(()=>db.close())
+  for (const owner of ['github:1','github:2','guest:1']) {
+    db.prepare('INSERT INTO sessions VALUES (?,?,?,unixepoch()+600)').run(sha(owner),owner,'test')
+  }
+  const session=(route:string, owner='github:1', data?:object)=>app.request(origin+'/api/'+route,{
+    method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,
+    headers:{Cookie:'mg_session='+owner,'Content-Type':'application/json'}
+  },env)
+  const json=async (r:Promise<Response>)=>(await r).json() as Promise<any>
+  const key=async (owner:string,readSource=true)=>(await json(session('token',owner,{readSource}))).token
+  const device='source/hw0/device'
+  const issue={action:'issue'}
+  const get=(token:string,hw='hw0')=>app.request(origin+'/api/source/'+hw,{headers:{Authorization:'Bearer '+token}},env)
+  const put=(token:string,seq=0,hw='hw0',size=10000)=>{
+    const buf=Buffer.alloc(size,seq)
+    buf.writeUInt32LE(0x04034b50)
+    return app.request(origin+'/api/source/'+hw,{method:'PUT',body:buf,headers:{
+      Authorization:'Bearer '+token,'Content-Type':'application/zip','X-Source-SHA256':createHash('sha256').update(buf).digest('hex')
+    }},env)
+  }
+  assert.equal((await session(device,'guest:1',issue)).status,403)
+  assert.equal((await get(await key('guest:1'))).status,401)
+  const upload=(await json(session(device,'github:1',issue))).key
+  assert.equal((await get(upload)).status,401)
+  assert.equal((await get(await key('github:1',false))).status,401)
+  const read=await key('github:1')
+  assert.equal((await put(read)).status,401)
+  assert.equal((await put(upload,0,'hw0',262145)).status,413)
+  assert.equal((await put(upload,0,'hw5')).status,403)
+  assert.equal((await get(read,'hw5')).status,404)
+  for(let i=0;i<12;i++)assert.equal((await put(upload,i)).status,200)
+  const history=()=>json(session('source/hw0/history'))
+  const {versions}=await history()
+  assert.equal(versions.length,10)
+  assert.equal((await json(put(upload,11))).id,versions[0].id)
+  assert.equal((await get(read,'hw1')).status,404)
+  assert.equal((await get(await key('github:2'))).status,404)
+  const chosen=versions[2].id
+  assert.equal((await session('source/hw0/download/'+chosen,'github:2')).status,404)
+  assert.equal((await session('source/hw0/select','github:2',{id:chosen})).status,404)
+  assert.equal((await session('source/hw0/select','github:1',{id:chosen})).status,200)
+  const response=await get(read)
+  assert.equal(new Uint8Array(await response.arrayBuffer())[44],9)
+  assert.match(response.headers.get('cache-control')!,/no-store/)
+  await put(upload,12)
+  assert.equal((await history()).pin,null)
+  assert.equal(new Uint8Array(await (await get(read)).arrayBuffer())[44],12)
+  await session(device,'github:1',{action:'revoke'})
+  assert.equal((await put(upload)).status,401)
+  await session('revoke','github:1',{})
+  assert.equal((await get(read)).status,401)
 })

@@ -5,7 +5,10 @@ import { extraInfo, extraResult } from './extra'
 import { courseFor, publicResult, totals } from './course'
 import { grade, isProblem, problems, readReference, version } from './grade'
 
-type Env = { Bindings: {
+import { sources, isUpload } from './sources'
+
+export type Env = { Bindings: {
+  SOURCES?: R2Bucket
   DB: D1Database
   HW0_REFERENCE?: string
   GITHUB_CLIENT_ID?: string
@@ -45,6 +48,8 @@ app.use('/api/*', async (c, next) => {
   c.header('Cache-Control', 'no-store')
   c.header('Referrer-Policy', 'no-referrer')
   const origin = c.req.header('Origin')
+  if (c.req.method === 'PUT' && (!isUpload(c) || (origin && origin !== new URL(c.req.url).origin)))
+    return c.json({error:'无效的同步请求'},403)
   if (c.req.method === 'POST' && (origin && origin !== new URL(c.req.url).origin ||
       !/^application\/json(?:;|$)/i.test(c.req.header('Content-Type') || ''))) {
     return c.json({error:'只接受本站 JSON 请求'}, 403)
@@ -53,7 +58,9 @@ app.use('/api/*', async (c, next) => {
   if (!(await c.env.LIMIT.limit({key})).success) return c.json({error:'操作过于频繁，请稍后重试'}, 429)
   await next()
 })
-app.use('/api/*', bodyLimit({ maxSize: 8192, onError: c => c.json({error:'结果超出 8 KiB'}, 413) }))
+const smallBody = bodyLimit({ maxSize: 8192, onError: c => c.json({error:'结果超出 8 KiB'}, 413) })
+app.use('/api/*', (c,next) => isUpload(c) ? next() : smallBody(c,next))
+app.route('/api/source', sources(async c=>(await session(c))?.owner,sha,random))
 app.onError((_, c) => c.json({error:'服务暂时不可用，请稍后重试'}, 500))
 
 app.post('/api/guest', async c => {
@@ -148,8 +155,13 @@ app.post('/api/token', async c => {
   const user = await session(c)
   if (!user) return c.json({error:'请先登录或使用访客模式'}, 401)
   const token = 'mg_' + random()
-  await c.env.DB.prepare('INSERT OR REPLACE INTO tokens VALUES(?,?,unixepoch()+86400)')
-    .bind(user.owner, await sha(token)).run()
+  const readSource=user.owner.startsWith('github:') && (await c.req.json<Record<string,unknown>>().catch(()=>null))?.readSource===true
+  const hash=await sha(token)
+  await c.env.DB.batch([
+    c.env.DB.prepare('INSERT OR REPLACE INTO tokens VALUES(?,?,unixepoch()+86400)').bind(user.owner,hash),
+    readSource ? c.env.DB.prepare('INSERT OR REPLACE INTO source_readers VALUES(?,?)').bind(user.owner,hash)
+      : c.env.DB.prepare('DELETE FROM source_readers WHERE owner=?').bind(user.owner)
+  ])
   return c.json({token})
 })
 app.post('/api/revoke', async c => {

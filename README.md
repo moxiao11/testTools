@@ -2,7 +2,7 @@
 
 [在线自测](https://mograde-hw0.mograde-hw0.workers.dev/) · [中文版 Colab](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-local.ipynb) · [中文直译版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-zh.ipynb) · [课程原版](https://github.com/dlsyscourse/hw0/tree/64862053e2d82ca465307a76b25ef0bd30dd08fb)
 
-面向自学者的非官方测评。HW0 六道题共 23 个检查点。代码在你的 Colab 或电脑中运行，MoGrade 只接收计算结果或测试计数，不向 CMU 提交。成绩按每题历次提交中通过检查点最多的那一次统计。客户端的结果可自行构造，适用于自测，不宜用于正式考试。
+面向自学者的非官方测评。HW0 六道题共 23 个检查点。代码在你的 Colab 或电脑中运行，MoGrade 评分接口只接收计算结果或测试计数，另行绑定设备后可私下同步源码，不向 CMU 提交。成绩按每题历次提交中通过检查点最多的那一次统计。客户端的结果可自行构造，适用于自测，不宜用于正式考试。
 
 ## MoGrade 加测
 
@@ -16,7 +16,7 @@
 | [HW3](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw3&track=extra) | 视图与内存共享、CPU 归约、矩阵乘法 | 9 |
 | [HW4](https://mograde-hw0.mograde-hw0.workers.dev/?hw=hw4&track=extra) | 非对称填充、翻转与偏移量、词典与分批 | 9 |
 
-每个检查点使用固定的小样本，客户端只发送数值结果，出错时对应位置发送空值，错误详情留在本地。Worker 验证结果形状和数值，数据库只保存通过情况。用例与基准公开，供个人练习。以 HW1 为例，在新版笔记本准备并连接后运行以下命令。
+每个检查点使用固定的小样本，客户端只发送数值结果，出错时对应位置发送空值，错误详情留在本地。Worker 验证结果形状和数值，加测记录只保存通过情况。用例与基准公开，供个人练习。以 HW1 为例，在新版笔记本准备并连接后运行以下命令。
 
 ```python
 !python3 -m mograde extra hw1 -k compute_gradient  # 只交梯度这一组
@@ -60,14 +60,14 @@ mograde.login(hw="hw1")
 !python3 -m mograde status hw1
 ```
 
-HW1–HW4 用课程公开的 pytest 测试自测，无法复现 CMU 私有评分。客户端按 [测试清单](worker/course.json) 核验测试文件版本，重跑选中的测试，每个测试函数对应一个检查点。只同步各函数的通过、失败和可选 GPU 跳过数量，不上传源码、数据或模型。HW3 的 CUDA 项需要 GPU，整组跳过时不提交。HW4 在无 GPU 时允许跳过课程标明可选的 GPU 用例。测试未完整收集时不提交。HW0 仍由服务端按数值基准判分。
+HW1–HW4 用课程公开的 pytest 测试自测，无法复现 CMU 私有评分。客户端按 [测试清单](worker/course.json) 核验测试文件版本，重跑选中的测试，每个测试函数对应一个检查点。评分请求只同步各函数的通过、失败和可选 GPU 跳过数量。HW3 的 CUDA 项需要 GPU，整组跳过时不提交。HW4 在无 GPU 时允许跳过课程标明可选的 GPU 用例。测试未完整收集时不提交。HW0 仍由服务端按数值基准判分。
 
 同一密钥可用于五份作业。成绩按用户、作业版本和提交项分别保存。题面与直译版见[中文作业仓库](https://github.com/moxiao11/CMU10-414-714)。
 
-## HW0 开始做题
+## HW0–HW4 代码同步
 
-1. 在 [Colab 本地同步版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-local.ipynb) 保存副本，在本机编辑源码并同步到 Drive，运行「环境准备」和「载入代码」。每次同步后重新载入并核对版本号。
-2. 第 1 题通过本地测试后，打开[获取密钥](https://mograde-hw0.mograde-hw0.workers.dev/#key)，复制本站密钥，在笔记本运行 `mograde.login()` 并粘贴到隐藏输入框中。同一运行时的代码可以读取环境变量，请只运行可信代码。
+1. 用 GitHub 登录，展开「代码同步」。在新电脑按[同步指南](https://github.com/moxiao11/CMU10-414-714/blob/main/local/README.md)绑定并监听作业文件。设备密钥只允许上传，180 天有效。一个账号绑定一台电脑，重新绑定使旧设备密钥失效。
+2. 确认本机已校验后，在 [Colab 本地同步版](https://colab.research.google.com/github/moxiao11/CMU10-414-714/blob/main/hw0/hw0-local.ipynb) 运行「环境准备」和「载入代码」。从[获取密钥](https://mograde-hw0.mograde-hw0.workers.dev/#key)生成允许读取源码的 Colab 密钥，粘贴到隐藏输入框。测试、提交和加测前会自动拉取源码。请核对版本号，只在可信运行时使用密钥。使用 Drive 或手动上传时，按题面运行连接单元。
 3. 每题运行原课的 `pytest` 测试单元，再运行下一条提交命令。命令已经预填，结果会逐项显示。最后一格查询成绩，切回网页时也会自动刷新。
 4. 访客成绩关联当前浏览器的 Cookie，有效期 30 天。退出、清除 Cookie 或更换浏览器会失去访问权限。密钥 24 小时有效，重置或撤销立即生效。重连后请重新运行准备和连接单元。
 
@@ -105,7 +105,11 @@ python3 /tmp/mograde.py add --server https://mograde-hw0.mograde-hw0.workers.dev
 
 客户端校验原版 `tests/test_simple_ml.py` 版本后，加载原版 `submit_*` 函数，在独立进程里将其输出收集成 JSON。Cloudflare Worker 按题校验数量、类型、形状和数值。MNIST 标签和维度精确比较，数值允许误差 `1e-5 + 1e-4 × |参考值|`。这是本站的规则，评分基准来自独立实现，和学校的评分服务相互独立。
 
-Worker 同时提供 Vue 静态页面和 Hono API。基准只放在 Worker Secret，D1 持久化会话摘要、密钥摘要和每次提交的通过情况，不存储答案和源码。每个 IP 每分钟最多 60 次 API 请求，单次请求体上限 8 KiB。不要在公开仓库提交参考解答、密钥、数据库、提交结果或含有密钥的笔记本。
+Worker 同时提供 Vue 静态页面和 Hono API。基准只放在 Worker Secret，D1 持久化会话摘要、密钥摘要和每次提交的通过情况，独立的源码接口会存储用户主动同步的源码包。每个 IP 每分钟最多 60 次 API 请求，源码上传上限 256 KiB，其余请求体上限 8 KiB。不要在公开仓库提交参考解答、密钥、数据库、提交结果或含有密钥的笔记本。
+
+部署前应用 `migrations/0002_sources.sql`。默认用 D1 保存 ZIP，每个 GitHub 用户每份作业保留最近 10 个版本。上传和拉取使用 SHA-256 核对内容，服务端不执行源码。网页可下载或选择版本，更新源码后自动解除选择。访客和旧版评分密钥不能读取源码。撤销设备密钥会停止后续上传，已存版本仍保留。
+
+要切到 R2，在部署配置的 `r2_buckets` 增加绑定 `{"binding":"SOURCES","bucket_name":"私有桶名"}`，保持桶私有。新版本写入 R2，D1 继续保存索引和旧版数据。仍有 R2 版本时请保留绑定。
 
 ## 本地开发
 
