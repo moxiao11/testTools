@@ -29,7 +29,13 @@ const dialog=ref<HTMLDialogElement>()
 const selected=ref('')
 const key=ref('')
 const copied=ref(false)
-const historyTab=ref(false)
+const historyTab=ref(location.hash==='#history')
+const tabHash=computed(()=>historyTab.value?'#history':'')
+const historyLogin='/api/github'+query+'&back=history'
+function selectTab(showHistory:boolean){
+  historyTab.value=showHistory
+  history.replaceState(null,'','/'+query+tabHash.value)
+}
 const rows=computed(()=>Object.entries(groups).map(([q,g])=>{
   const s=data.value?.scores.find(v=>v.problem===q)
   return {...g,q,best:s?.best??0,attempts:s?.attempts??0,total:g.tests.length}
@@ -93,7 +99,7 @@ onMounted(async()=>{
   await refresh()
   if(location.hash==='#key')open()
   if(location.search.includes('error=oauth'))error.value='GitHub 授权未完成，请重试。'
-  history.replaceState(null,'','/'+query)
+  selectTab(historyTab.value)
 })
 onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',focus)})
 </script>
@@ -107,17 +113,17 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
       <span class="user">@{{data.label}}</span>
       <button class="icon" aria-label="退出" @click="refresh('logout')"><LogOut :size="16"/></button>
     </template>
-    <a v-else class="btn" :href="login">GitHub 登录</a>
+    <a v-else class="btn" :href="historyTab?historyLogin:login">GitHub 登录</a>
   </div>
 </nav></header>
 <main class="berkeley">
   <div class="course-nav">
     <div class="assignments" aria-label="切换作业">
-      <a v-for="(_,k) in assignments" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')" :aria-current="k===id?'page':undefined">{{String(k).slice(-4).toUpperCase()}}</a>
+      <a v-for="(_,k) in assignments" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{String(k).slice(-4).toUpperCase()}}</a>
     </div>
     <div class="tracks" v-if="course.extra">
-      <a :href="'/?hw='+id" :aria-current="!extra?'true':undefined">原题</a>
-      <a :href="'/?hw='+id+'&track=extra'" :aria-current="extra?'true':undefined">加测</a>
+      <a :href="'/?hw='+id+tabHash" :aria-current="!extra?'true':undefined">原题</a>
+      <a :href="'/?hw='+id+'&track=extra'+tabHash" :aria-current="extra?'true':undefined">加测</a>
     </div>
   </div>
   <section class="hero">
@@ -143,9 +149,9 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   <p v-else class="caption">在 {{hw}} 目录运行 <code>python3 mograde.py login</code>，再运行 <code>python3 mograde.py submit{{suffix}}</code>。{{rows.length>required.length?'加上 --all 可包含选做题，选做成绩不计入必做进度。':''}}
     <a v-if="extra && hw==='hw01'" class="inline" :href="'/'+query+'&legacy=1'">查看初版加测成绩</a></p>
   <p v-if="error" class="note" role="alert">{{error}}</p>
-  <div class="tabs">
-    <button :class="{chosen:!historyTab}" @click="historyTab=false"><ListChecks :size="18"/>作业题目</button>
-    <button :class="{chosen:historyTab}" @click="historyTab=true"><History :size="17"/>提交记录</button>
+  <div class="tabs" id="history">
+    <button :class="{chosen:!historyTab}" @click="selectTab(false)"><ListChecks :size="18"/>作业题目</button>
+    <button :class="{chosen:historyTab}" @click="selectTab(true)"><History :size="17"/>提交记录</button>
     <button class="refresh" :disabled="busy" @click="refresh()"><RefreshCw :size="14"/>刷新</button>
   </div>
   <section class="panel" v-if="!historyTab">
@@ -159,7 +165,9 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     </button>
   </section>
   <section class="panel" v-else>
-    <p class="empty" v-if="!data?.history.length">提交后可以在这里回看每次测试的结果。</p>
+    <p class="empty" v-if="!data">{{busy?'正在读取提交记录…':'暂时无法读取提交记录。'}}</p>
+    <p class="empty" v-else-if="!data.label"><a class="inline" :href="historyLogin">用 GitHub 登录</a>，查看你在 {{hw.toUpperCase()}} 的{{extra?'加测':'原题'}}记录。</p>
+    <p class="empty" v-else-if="!data.history.length">还没有{{extra?'加测':'原题'}}记录。提交后，可以在这里查看每次的结果。</p>
     <button class="log entry" v-for="r in data?.history" :key="r.id" @click="open(r.problem,r.id)">
       <span>{{groups[r.problem].title}}<code>{{time(r.created)}}</code></span>
       <span :class="r.passed===r.total?'yes':'no'">{{r.passed}} / {{r.total}}</span>
@@ -210,6 +218,7 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 .berkeley h1{flex-wrap:wrap;font-size:clamp(29px,4vw,43px)}
 .berkeley .topic code,.berkeley .log,.extra-cases{overflow-wrap:anywhere;white-space:normal}
 .berkeley .inline{display:inline;color:var(--ink)}
+.berkeley .caption code{display:inline;white-space:nowrap}
 .entry{width:100%;text-align:left}
 .entry:hover{background:#f5f8ff}
 .entry code{display:block}

@@ -94,8 +94,8 @@ test('同一 GitHub 用户跨浏览器访问成绩，访客历史与密钥保持
     assert.equal(new Headers(options.headers).get('Authorization'),'Bearer temporary')
     return Response.json({id,login})
   })
-  async function signIn(client: ReturnType<typeof browser>){
-    const start = await client.call('github?hw=hw2&back=key')
+  async function signIn(client: ReturnType<typeof browser>, path='hw=hw2&back=key', target='/?hw=hw2#key'){
+    const start = await client.call('github?'+path)
     const url = new URL(start.headers.get('location')!)
     assert.equal(url.origin,'https://github.com')
     assert.equal(url.searchParams.get('scope'),null)
@@ -104,7 +104,7 @@ test('同一 GitHub 用户跨浏览器访问成绩，访客历史与密钥保持
     assert.equal(url.searchParams.has('client_secret'),false)
     challenge=url.searchParams.get('code_challenge')!
     const complete=await client.call('callback?code=test&state='+url.searchParams.get('state'))
-    assert.equal(complete.headers.get('location'),'/?hw=hw2#key')
+    assert.equal(complete.headers.get('location'),target)
     assert.equal(client.cookies.has('mg_state'),false)
     assert.match(complete.headers.getSetCookie().find(c=>c.startsWith('mg_session='))!, /Secure.*HttpOnly|HttpOnly.*Secure/i)
   }
@@ -116,12 +116,12 @@ test('同一 GitHub 用户跨浏览器访问成绩，访客历史与密钥保持
   attempt.run('github:123')
   login = 'renamed'
   const b = browser()
-  await signIn(b)
+  await signIn(b,'hw=cs61a-hw05&back=history','/?hw=cs61a-hw05#history')
   assert.equal((await b.view()).label,login)
   assert.equal((await b.view()).history.length,1)
   id = 456
   const other = browser()
-  await signIn(other)
+  await signIn(other,'hw=cs61a-hw09&track=extra&back=history','/?hw=cs61a-hw09&track=extra#history')
   assert.equal((await other.view()).history.length,0)
   assert.equal(fetch.mock.calls.length,6)
   await a.call('logout',true)

@@ -69,12 +69,18 @@ app.post('/api/guest', async c => {
   if (!await session(c)) await login(c, 'guest:' + random(), '本机访客')
   return c.json({ok:true})
 })
-function returnTo(hw?: string, keyDialog?: string, error = false, track?: string) {
+function returnTab(hw?: string, back?: string) {
+  if (back === 'key') return 'key'
+  if (back === 'history' && assignment(hw)) return 'history'
+  return 'home'
+}
+function returnTo(hw?: string, back?: string, error = false, track?: string) {
   const params = new URLSearchParams()
   if (courseFor(hw) || assignment(hw)) params.set('hw', hw!)
   if (track === 'extra') params.set('track', 'extra')
   if (error) params.set('error', 'oauth')
-  return '/' + (params.size ? '?' + params : '') + (keyDialog === 'key' ? '#key' : '')
+  const tab = returnTab(hw, back)
+  return '/' + (params.size ? '?' + params : '') + (tab === 'home' ? '' : '#' + tab)
 }
 
 app.get('/api/github', async c => {
@@ -84,7 +90,7 @@ app.get('/api/github', async c => {
   if (!oauth(c)) return c.redirect(returnTo(hw, back, true, track))
   const state = random()
   const verifier = random()
-  const context = [state, verifier, courseFor(hw) || assignment(hw) ? hw : 'hw0', back === 'key' ? 'key' : 'home', track]
+  const context = [state, verifier, courseFor(hw) || assignment(hw) ? hw : 'hw0', returnTab(hw, back), track]
   setCookie(c, 'mg_state', context.join('.'), cookie(c, 600))
   const query = new URLSearchParams({
     client_id: c.env.GITHUB_CLIENT_ID!, state,
