@@ -176,13 +176,31 @@ python3 mograde.py submit --extra --all
 python3 mograde.py status --extra
 ```
 
-test 在本机离线测评，Gleam 首次获取依赖需要网络。submit 会重跑测试，向 /api/61a/submit 发送题号、版本和检查点布尔值。原题与加测分别记录，选做题不进入必做分母。省略题号运行全部必做编程题，--all 包含选做。未通过项目也会上报。语法错误、测试收集不完整、超时或跳过不会提交。客户端可被修改，仅供自测。
+test 在本机离线测评，Gleam 首次获取依赖需要网络。submit 会重跑测试，向 /api/61a/submit 发送题号、版本和检查点布尔值。原题与加测分别记录，选做题不进入必做分母。省略题号运行全部必做编程题，--all 包含选做。未通过项目也会上报。语法错误、测试收集不完整、超时或意外跳过不会提交。客户端可被修改，仅供自测。
 
 部署前应用 migrations/0003_cs61a.sql。通过 GitHub 登录后生成的 ma_ 密钥有效期为 30 天，仅允许查看和提交本人的 CS 61A 自测成绩。服务端只保存摘要。重新生成或撤销即停用旧密钥。该密钥无法读取源码、管理设备或提交其他课程成绩。
 
 HW01–HW09 的 40 道编程题共含 2,669 个公开加测点，其中选做 175 个。加测全部在本机执行，使用 `--verbose` 查看完整输出。网页可按次回看并筛选未通过项。HW01 的初版 8 项记录在加测页单独查看，`cs61a/legacy.json` 保留初版题名和版本。HW06 Q1 和 HW10 为问卷。
 
+### Lab 00–11
+
+[Lab 目录](https://moxiao11.github.io/courses/cs61a/#lab)和 [Reading 清单](https://moxiao11.github.io/courses/cs61a/#reading)跟随 [Fall 2026 课程表](https://cs61a.org/fa26/)。Lab 和 HW 共用登录密钥，各自保存提交记录。Lab 的 67 道可测题共有 90 个检查点，包含 12 道交互题。没有评分用例的问卷、小测、环境图和自由扩展保留在中文题面。
+
+进入 lab00 目录后，可以先做第一题。
+
+```bash
+python3 mograde.py unlock 1
+python3 mograde.py test 1
+python3 mograde.py test --all
+python3 mograde.py submit --all
+```
+
+交互题通过课程自带的 `pytest --unlock` 在本机作答。未答完的交互题不上传，其他已测试题照常记录。实验使用原课公开测试，`--extra` 仅用于 HW。
+
 ### 扩展题目和用例
+
+- 在本地准备 `fa26/hw01.zip` 至 `hw09.zip`，另将 `lab00.zip` 至 `lab11.zip` 放进 `fa26/labs`。运行 `python3 cs61a/labs.py /path/to/fa26/labs` 生成 Lab 清单。
+- 博客仓库运行 `python3 scripts/build-cs61a.py /path/to/fa26 /path/to/testTools/cs61a` 生成单份和整套下载包。原课起始文件及英文注释原样打包，中文说明放在 README 里。
 
 - cs61a/catalog.py 定义原题映射。用 python3 cs61a/catalog.py /path/to/fa26 从 hw01.zip 到 hw09.zip 生成 catalog.json，检查上游版本及题名后提交清单。
 - Python 和 SQL 在 `cs61a/extra_hwNN.py` 中用 `register(globals(), 'hwNN')` 注册，通过 `case(题号, 中文名称, 检查函数, *参数)` 新增用例。每个检查函数的首个参数为被测模块。用例名在每道题中须唯一，示例见 `extra_hw01.py`。

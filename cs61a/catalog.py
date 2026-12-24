@@ -5,6 +5,7 @@ import json
 import re
 import runpy
 from zipfile import ZipFile
+from generate_gleam import GENERATORS
 
 HERE = Path(__file__).resolve().parent
 # Each row keeps the official question number. A dash is a non-programming survey.
@@ -29,10 +30,8 @@ def extra(hw, lang, groups):
     if lang=='Gleam':
         file = HERE / f'extra_{hw}.gleam'
         files = {'test/mograde_extra.gleam': sha(file.read_bytes())}
-        cases = {}
-        for q, block in re.findall(r'question\("(q[0-9]+)", 0, \[\n(.*?)^    \]\),',file.read_text(),re.M|re.S):
-            cases[q] = {name:label for label,name in re.findall(r'// (.+)\n +check\("(\w+)"',block)}
-        assert sum(map(len,cases.values())) == file.read_text().count('check("')
+        source, cases = GENERATORS[hw]()
+        assert file.read_text(encoding='utf-8') == source, 'Run generate_gleam.py first.'
     else:
         file = HERE / f'extra_{hw}.py'
         files = {name:sha((HERE/name).read_bytes()) for name in (file.name,'mograde_cases.py')}
@@ -46,6 +45,21 @@ def extra(hw, lang, groups):
         result[q] = dict(title=group['title'],optional=group['optional'], selectors=[q] if lang=='Gleam' else [],
                          tests=list(tests),labels=list(tests.values()))
     return result,files
+
+
+# Only these exact comment-only revisions keep the original scoring IDs.
+# The CLI still validates current file bytes. Future edits generate new IDs.
+COMMENT_ONLY_REVISIONS = {
+    "cs61a-fa26-hw01-extra-50e1f0338eae": "cs61a-fa26-hw01-extra-900cdb59e88a",
+    "cs61a-fa26-hw02-extra-cbe761337cbd": "cs61a-fa26-hw02-extra-2a967e39bb99",
+    "cs61a-fa26-hw03-extra-28ab9cf359c9": "cs61a-fa26-hw03-extra-13a22338e385",
+    "cs61a-fa26-hw04-extra-cb00e3420a1b": "cs61a-fa26-hw04-extra-85485109c407",
+    "cs61a-fa26-hw05-extra-bf0ca3e25e2f": "cs61a-fa26-hw05-extra-7d49d7554540",
+    "cs61a-fa26-hw06-extra-877428dbf7eb": "cs61a-fa26-hw06-extra-98a08d6040e7",
+    "cs61a-fa26-hw07-extra-1ec8ea9f6ea8": "cs61a-fa26-hw07-extra-03c37b227fac",
+    "cs61a-fa26-hw08-extra-47cbb39abc95": "cs61a-fa26-hw08-extra-0687dc817a83",
+    "cs61a-fa26-hw09-extra-267aa803cead": "cs61a-fa26-hw09-extra-2cb7916ef844"
+}
 
 
 def build(folder):
@@ -84,6 +98,8 @@ def build(folder):
                 if track in entry:
                     identity = entry[track], entry['extraFiles'] if track == 'extra' else entry['zip']
                     entry[track+'Version'] = f'cs61a-fa26-{hw}-{track}-'+sha(json.dumps(identity).encode())[:12]
+            version = entry['extraVersion']
+            entry['extraVersion'] = COMMENT_ONLY_REVISIONS.get(version, version)
             catalog['cs61a-'+hw] = entry
     return catalog
 

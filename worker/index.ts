@@ -213,7 +213,7 @@ async function tokenOwner(c: C) {
 
 const invalidKey = (c: C) => c.json({error:'密钥无效或已过期。请重新获取 MoGrade 密钥并运行连接单元。'}, 401)
 
-// Colab 只读本人的各题最佳成绩。密钥不能获取浏览器会话或管理其他密钥。
+// Colab can read only the owner’s best scores. A key cannot access sessions or manage other keys.
 app.get('/api/status', async c => {
   const owner = await tokenOwner(c)
   if (!owner) return invalidKey(c)

@@ -1,4 +1,4 @@
-"""HW03 · 用十进制字符串、动态规划、组合枚举和状态回放检查递归结果。"""
+"""HW03: Check recursion using strings, dynamic programming, enumeration and replay."""
 from contextlib import redirect_stdout
 from io import StringIO
 from itertools import combinations, permutations, pairwise

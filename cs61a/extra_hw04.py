@@ -1,4 +1,4 @@
-"""HW04 · 构造互不共享状态的链表、树和吊饰，背包允许多种最优解。"""
+"""HW04: Use fresh data structures and allow multiple optimal knapsacks."""
 import itertools
 import random
 from mograde_cases import register
@@ -54,7 +54,7 @@ for i,x in enumerate(samples):
 
 def bag(hw, data, capacity):
     items = [hw.Treasure(str(i),w,v) for i,(w,v) in enumerate(data)]
-    # 穷举小样本，核对总价值而非强制同一条最优路径。
+    # Enumerate small inputs and compare values without forcing a particular optimal path.
     feasible = (subset for n in range(len(items)+1) for subset in itertools.combinations(items,n)
                 if sum(x.weight for x in subset) <= capacity)
     best = max(sum(x.worth for x in subset) for subset in feasible)

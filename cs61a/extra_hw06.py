@@ -1,4 +1,4 @@
-"""HW06 · 只检查编程题。按多步操作验证余额、轮次、饥饿状态与输出。"""
+"""HW06: Check transactions, game turns and hunger across multiple operations."""
 from contextlib import redirect_stdout
 from io import StringIO
 from mograde_cases import register

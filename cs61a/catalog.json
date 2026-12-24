@@ -488,8 +488,8 @@
       }
     },
     "extraFiles": {
-      "extra_hw01.py": "3f2a2208c733083a3b95e884b8215127cd4d1f83be0714706e281552438b9c72",
-      "mograde_cases.py": "66745345c7442489ffee7de0ecde8c91b639491e2d94cf63722293e50faaa733"
+      "extra_hw01.py": "77fe5465bddc9e22483192d11958ab459d519c2f742c2ebb35498a087cc62781",
+      "mograde_cases.py": "b830e26b0c9abb0327a5ed920d2edf8ec5d0700ba9a45de36d4da228f7b03483"
     },
     "courseVersion": "cs61a-fa26-hw01-course-acade808f33e",
     "extraVersion": "cs61a-fa26-hw01-extra-900cdb59e88a"
@@ -1134,8 +1134,8 @@
       }
     },
     "extraFiles": {
-      "extra_hw02.py": "fe8e37741274f0277ec6e547af35e5010be80b41d4d1b235cb15c2b5bc0626e0",
-      "mograde_cases.py": "66745345c7442489ffee7de0ecde8c91b639491e2d94cf63722293e50faaa733"
+      "extra_hw02.py": "e3956e2ca0c3e11d51f01e8b0d55f4bfe0bb9cc829151323210cd0cbe69d87fc",
+      "mograde_cases.py": "b830e26b0c9abb0327a5ed920d2edf8ec5d0700ba9a45de36d4da228f7b03483"
     },
     "courseVersion": "cs61a-fa26-hw02-course-ac4c1d0f41e5",
     "extraVersion": "cs61a-fa26-hw02-extra-2a967e39bb99"
@@ -1972,8 +1972,8 @@
       }
     },
     "extraFiles": {
-      "extra_hw03.py": "a2e047226c4659335f2021589f4d047ca3e980890b3770518004d374303a7bbb",
-      "mograde_cases.py": "66745345c7442489ffee7de0ecde8c91b639491e2d94cf63722293e50faaa733"
+      "extra_hw03.py": "3f17d2a52dcf5dd2c3b50da4faaa29f2bb1a16ae8708e135d0d1fc79df50523d",
+      "mograde_cases.py": "b830e26b0c9abb0327a5ed920d2edf8ec5d0700ba9a45de36d4da228f7b03483"
     },
     "courseVersion": "cs61a-fa26-hw03-course-0fe18de5dada",
     "extraVersion": "cs61a-fa26-hw03-extra-13a22338e385"
@@ -2684,8 +2684,8 @@
       }
     },
     "extraFiles": {
-      "extra_hw04.py": "078228a454eb1f4d9b51b70bc1f7e943d6a4ab9f0744886e2ac248424ee7c821",
-      "mograde_cases.py": "66745345c7442489ffee7de0ecde8c91b639491e2d94cf63722293e50faaa733"
+      "extra_hw04.py": "c68bcb1b847081c65221d37d3ca2ff8409dab7881bbb720c5e7f81c7ddd532b7",
+      "mograde_cases.py": "b830e26b0c9abb0327a5ed920d2edf8ec5d0700ba9a45de36d4da228f7b03483"
     },
     "courseVersion": "cs61a-fa26-hw04-course-c96fd42e9347",
     "extraVersion": "cs61a-fa26-hw04-extra-85485109c407"
@@ -3382,8 +3382,8 @@
       }
     },
     "extraFiles": {
-      "extra_hw05.py": "29e6ec873118c92ddd8b3bf70408541bab5f4e27f664912c1365a39d6977391b",
-      "mograde_cases.py": "66745345c7442489ffee7de0ecde8c91b639491e2d94cf63722293e50faaa733"
+      "extra_hw05.py": "8bb115f783c1fb23d56e6d3cd4e98440c4dcd7d8b2ad748bd2a5ae4fdb45f25a",
+      "mograde_cases.py": "b830e26b0c9abb0327a5ed920d2edf8ec5d0700ba9a45de36d4da228f7b03483"
     },
     "courseVersion": "cs61a-fa26-hw05-course-680bad8e62cd",
     "extraVersion": "cs61a-fa26-hw05-extra-7d49d7554540"
@@ -4040,8 +4040,8 @@
       }
     },
     "extraFiles": {
-      "extra_hw06.py": "d8a46b8ef2ebcc6cdb4e18db4b9716bba910b76cd8aa9f6a996378e58c352c54",
-      "mograde_cases.py": "66745345c7442489ffee7de0ecde8c91b639491e2d94cf63722293e50faaa733"
+      "extra_hw06.py": "91a091a30669563a818799785e603a82c7dcef37ebb1103cac8e4905919ca8cd",
+      "mograde_cases.py": "b830e26b0c9abb0327a5ed920d2edf8ec5d0700ba9a45de36d4da228f7b03483"
     },
     "courseVersion": "cs61a-fa26-hw06-course-f4e416df93b7",
     "extraVersion": "cs61a-fa26-hw06-extra-98a08d6040e7"
@@ -4941,7 +4941,7 @@
       }
     },
     "extraFiles": {
-      "test/mograde_extra.gleam": "007f24589a5773b413e0798b6dd9ed0c1f76e338fbde94c93a8e959575b576f6"
+      "test/mograde_extra.gleam": "9d2d633971007e02143c4152c5c781a76fd73bad95c1419091f65df206468e22"
     },
     "courseVersion": "cs61a-fa26-hw07-course-a55a43e2d2e4",
     "extraVersion": "cs61a-fa26-hw07-extra-03c37b227fac"
@@ -5689,7 +5689,7 @@
       }
     },
     "extraFiles": {
-      "test/mograde_extra.gleam": "57d1c223dbe6eed99dfab3110fcd392b1767f1c78a5c211e510bdc6bef169f92"
+      "test/mograde_extra.gleam": "c4de6f097f431ee9c4f1b9c3128079d7686fa65a6e81de7a09c50c900f611fa8"
     },
     "courseVersion": "cs61a-fa26-hw08-course-ded1e8d37182",
     "extraVersion": "cs61a-fa26-hw08-extra-0687dc817a83"
@@ -6287,8 +6287,8 @@
       }
     },
     "extraFiles": {
-      "extra_hw09.py": "2c47a9371b174d6a96fe14caf73e837bb95e5ca3facf83dbc4bc516860e48867",
-      "mograde_cases.py": "66745345c7442489ffee7de0ecde8c91b639491e2d94cf63722293e50faaa733"
+      "extra_hw09.py": "893510db684b28c77d44c7aaaaf33d68403fe6af8342e4166138dbba85f1e3fb",
+      "mograde_cases.py": "b830e26b0c9abb0327a5ed920d2edf8ec5d0700ba9a45de36d4da228f7b03483"
     },
     "courseVersion": "cs61a-fa26-hw09-course-f7b539f21c16",
     "extraVersion": "cs61a-fa26-hw09-extra-2cb7916ef844"

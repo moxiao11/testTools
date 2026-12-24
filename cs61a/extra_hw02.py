@@ -1,4 +1,4 @@
-"""HW02 · 高阶函数。使用非恒等变换、闭包、非数值参数和独立构造的丘奇数。"""
+"""HW02: Exercise closures, nonnumeric values and independently built Church numerals."""
 import math
 from operator import add, mul, xor
 from functools import reduce

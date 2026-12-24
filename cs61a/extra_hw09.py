@@ -1,4 +1,4 @@
-"""HW09 · 用内存数据库替换三张输入表，原始 SQL 文件和测试数据保持不变。"""
+"""HW09: Replace the input tables in memory and leave the original database files intact."""
 from collections import Counter, defaultdict
 from contextlib import closing
 from itertools import combinations
@@ -14,7 +14,7 @@ CUSTOM = [('xs',0,9),('s',9,20),('m',20,33),('l',33,50),('xl',50,100)]
 
 
 def run(tables, target, dogs, parents, sizes):
-    # 沿用原课的语句解析器。建好输入表后替换数据，再执行学生的建表语句。
+    # Load the original schema and substitute the input rows before executing the queries.
     with closing(sqlite3.connect(':memory:')) as db:
         replaced = False
         errors = []
@@ -76,7 +76,7 @@ def variance(tables,dogs,parents,sizes):
         groups[fur].append(h)
     expected = []
     for fur,values in groups.items():
-        # 整数交叉相乘，避免在 70% / 130% 边界提前舍入均值。
+        # Use integer products to avoid rounding at the 70% and 130% boundaries.
         if all(7*sum(values)<=10*len(values)*x<=13*sum(values) for x in values):
             expected.append((fur,max(values)-min(values)))
     assert Counter(rows)==Counter(expected)

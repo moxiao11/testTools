@@ -5,7 +5,9 @@ import { assignments, originalExtra } from '../worker/cs61a'
 
 const props=defineProps<{hw:string}>()
 const id=props.hw
-const hw=id.slice(-4)
+const hw=id.slice('cs61a-'.length)
+const isLab=hw.startsWith('lab')
+const siblings=Object.keys(assignments).filter(k=>k.startsWith(isLab?'cs61a-lab':'cs61a-hw'))
 const course=assignments[id]
 const extra=!!course.extra && new URLSearchParams(location.search).get('track')==='extra'
 const legacy=extra && hw==='hw01' && new URLSearchParams(location.search).get('legacy')==='1'
@@ -52,7 +54,7 @@ const checks=computed<boolean[]>(()=>last.value ? JSON.parse(last.value.checks) 
 const visible=computed(()=>(active.value?.tests||[]).map((name,i)=>({
   n:i+1, label:active.value?.labels?.[i] || testName(name), ok:checks.value[i]
 })).filter(item=>!last.value || !failedOnly.value || !item.ok))
-const testName=(name:string)=>name.split('::').at(-1)!.replace(/^hw\d+\./,'')
+const testName=(name:string)=>name.split('::').at(-1)!.replace(/^(?:hw|lab)\d+\./,'')
 const time=(ts:number)=>new Date(ts*1000).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
 async function request<T={key?:string}>(path:string,body?:object){
   const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})
@@ -118,10 +120,14 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
 </nav></header>
 <main class="berkeley">
   <div class="course-nav">
-    <div class="assignments" aria-label="切换作业">
-      <a v-for="(_,k) in assignments" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{String(k).slice(-4).toUpperCase()}}</a>
+    <div class="tracks" aria-label="切换作业类型">
+      <a :href="'/?hw=cs61a-hw01'+tabHash" :aria-current="!isLab?'true':undefined">HW</a>
+      <a :href="'/?hw=cs61a-lab00'+tabHash" :aria-current="isLab?'true':undefined">Lab</a>
     </div>
-    <div class="tracks" v-if="course.extra">
+    <div class="assignments" aria-label="切换作业">
+      <a v-for="k in siblings" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{k.slice(6).toUpperCase()}}</a>
+    </div>
+    <div class="tracks" v-if="course.extra" aria-label="切换测评类型">
       <a :href="'/?hw='+id+tabHash" :aria-current="!extra?'true':undefined">原题</a>
       <a :href="'/?hw='+id+'&track=extra'+tabHash" :aria-current="extra?'true':undefined">加测</a>
     </div>
@@ -150,14 +156,14 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <a v-if="extra && hw==='hw01'" class="inline" :href="'/'+query+'&legacy=1'">查看初版加测成绩</a></p>
   <p v-if="error" class="note" role="alert">{{error}}</p>
   <div class="tabs" id="history">
-    <button :class="{chosen:!historyTab}" @click="selectTab(false)"><ListChecks :size="18"/>作业题目</button>
+    <button :class="{chosen:!historyTab}" @click="selectTab(false)"><ListChecks :size="18"/>{{isLab?'实验题目':'作业题目'}}</button>
     <button :class="{chosen:historyTab}" @click="selectTab(true)"><History :size="17"/>提交记录</button>
     <button class="refresh" :disabled="busy" @click="refresh()"><RefreshCw :size="14"/>刷新</button>
   </div>
   <section class="panel" v-if="!historyTab">
     <div class="grid labels"><span>题目</span><span>最佳成绩</span><span>状态</span><span></span></div>
     <button v-for="r in rows" :key="r.q" class="grid item" :class="{complete:r.best===r.total}" @click="open(r.q)">
-      <span class="topic"><b>{{r.q.toUpperCase()}}</b><span>{{r.title}}{{r.optional?' · 选做':''}}<code>{{extra?course.course[r.q].selectors.join(' · '):r.selectors.join(' · ')}}</code></span></span>
+      <span class="topic"><b>{{r.q.toUpperCase()}}</b><span>{{r.title}}{{r.interactive?' · 交互题':''}}{{r.optional?' · 选做':''}}<code>{{extra?course.course[r.q].selectors.join(' · '):r.selectors.join(' · ')}}</code></span></span>
       <span class="points">{{r.attempts?r.best:'–'}} <em>/ {{r.total}}</em></span>
       <span class="badge" :class="{done:r.best===r.total,partial:r.attempts&&r.best<r.total}">
         <CircleCheck v-if="r.best===r.total" :size="14"/>{{r.best===r.total?'已通过':r.attempts?'未通过':'未提交'}}
@@ -189,13 +195,15 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
         <span v-if="last" :class="item.ok?'yes':'no'">{{item.ok?'通过':'未过'}}</span>
         {{item.label}}
       </li></ul>
+      <p v-if="active.interactive">先运行下面的命令，按提示逐个输入你预测的输出。完成后再测试或提交。</p>
+      <pre v-if="active.interactive">python3 mograde.py unlock {{active.q}}</pre>
       <pre v-if="!legacy">python3 mograde.py test {{active.q}}{{suffix}}
 python3 mograde.py submit {{active.q}}{{suffix}}</pre>
       <a class="btn" :href="guide">阅读中文题面 <ArrowUpRight :size="15"/></a>
     </template>
     <template v-else>
       <h2>连接命令行</h2>
-      <p>打开作业目录，在终端运行下方命令，按提示粘贴密钥。密钥仅用于 CS 61A 查分和提交，九份作业共用，30 天有效。</p>
+      <p>打开作业目录，在终端运行下方命令，按提示粘贴密钥。密钥仅用于 CS 61A 查分和提交，HW 和 Lab 共用，30 天有效。</p>
       <pre>python3 mograde.py login</pre>
       <a v-if="!data?.label" class="primary" :href="login">用 GitHub 登录</a>
       <template v-else>
@@ -213,7 +221,8 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 </template>
 
 <style scoped>
-.berkeley .assignments{flex-wrap:wrap}
+.berkeley .assignments{flex-wrap:wrap;justify-content:flex-start;min-width:0}
+.berkeley .tracks{flex-shrink:0}
 .berkeley .assignments a{padding:6px 10px;font-size:14px}
 .berkeley h1{flex-wrap:wrap;font-size:clamp(29px,4vw,43px)}
 .berkeley .topic code,.berkeley .log,.extra-cases{overflow-wrap:anywhere;white-space:normal}
@@ -227,7 +236,7 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 .extra-cases b{font:12px var(--mono);flex:none}
 @media(max-width:900px){
   .berkeley .course-nav{align-items:flex-start;flex-direction:column}
-  .berkeley .assignments{display:grid;grid-template-columns:repeat(5,1fr);width:100%}
-  .berkeley .assignments a{padding:5px}
+  .berkeley .assignments{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));width:100%}
+  .berkeley .assignments a{padding:5px;text-align:center}
 }
 </style>

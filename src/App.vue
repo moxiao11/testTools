@@ -104,7 +104,7 @@ async function autoRefresh(){
       data.value = current
     }
   } catch {
-    // 网络恢复后在下一次切回页面时重试，保留已显示的成绩。
+    // Keep the displayed scores and retry when the page regains focus.
   } finally { refreshing = false }
 }
 async function update(action=''){

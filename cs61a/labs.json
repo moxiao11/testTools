@@ -1,0 +1,860 @@
+{
+  "cs61a-lab00": {
+    "title": "环境配置与第一次测试",
+    "lang": "Python",
+    "zip": "a0d531d3c11679e2a15a851300e67c09d4c0dd9512bfa3a7f4cabc5ab78cf238",
+    "course": {
+      "q1": {
+        "title": "猜猜输出",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "python_basics"
+        ],
+        "tests": [
+          "tests/python_basics.py::tests.python_basics.python_basics"
+        ]
+      },
+      "q2": {
+        "title": "凑出2026",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "twenty_twenty_six"
+        ],
+        "tests": [
+          "lab00.py::lab00.twenty_twenty_six"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab00-course-d8938c289143"
+  },
+  "cs61a-lab01": {
+    "title": "函数与控制流",
+    "lang": "Python",
+    "zip": "9a8314e4fd82e41db2171bede4a06db4bb650099f81882388234ebc52d209163",
+    "course": {
+      "q1": {
+        "title": "返回值与打印",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "return_and_print"
+        ],
+        "tests": [
+          "tests/return_and_print.py::tests.return_and_print.return_and_print"
+        ]
+      },
+      "q2": {
+        "title": "条件分支",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "if_statements"
+        ],
+        "tests": [
+          "tests/if_statements.py::tests.if_statements.if_statements"
+        ]
+      },
+      "q3": {
+        "title": "取一位数字",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "pick_digit"
+        ],
+        "tests": [
+          "lab01.py::lab01.pick_digit"
+        ]
+      },
+      "q4": {
+        "title": "中间的数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "middle"
+        ],
+        "tests": [
+          "lab01.py::lab01.middle"
+        ]
+      },
+      "q5": {
+        "title": "下降阶乘",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "falling"
+        ],
+        "tests": [
+          "lab01.py::lab01.falling"
+        ]
+      },
+      "q6": {
+        "title": "找出倍数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "divisible_by_k"
+        ],
+        "tests": [
+          "lab01.py::lab01.divisible_by_k"
+        ]
+      },
+      "q7": {
+        "title": "相邻的两个8",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "double_eights"
+        ],
+        "tests": [
+          "lab01.py::lab01.double_eights"
+        ]
+      },
+      "q9": {
+        "title": "数位求和",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "sum_digits"
+        ],
+        "tests": [
+          "lab01.py::lab01.sum_digits"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab01-course-d5bfe27b05d3"
+  },
+  "cs61a-lab02": {
+    "title": "高阶函数",
+    "lang": "Python",
+    "zip": "dbb352e6b31be348a3cdba1dce029b80598170104be192deb050f43973a8c799",
+    "course": {
+      "q1": {
+        "title": "短路求值",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "short_circuit"
+        ],
+        "tests": [
+          "tests/short_circuit.py::tests.short_circuit.short_circuit"
+        ]
+      },
+      "q2": {
+        "title": "函数的返回值",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "hof_wwpd"
+        ],
+        "tests": [
+          "tests/hof_wwpd.py::tests.hof_wwpd.hof_wwpd"
+        ]
+      },
+      "q3": {
+        "title": "匿名函数",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "lambda_wwpd"
+        ],
+        "tests": [
+          "tests/lambda_wwpd.py::tests.lambda_wwpd.lambda_wwpd"
+        ]
+      },
+      "q4": {
+        "title": "分段函数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "piecewise"
+        ],
+        "tests": [
+          "lab02.py::lab02.piecewise"
+        ]
+      },
+      "q5": {
+        "title": "按条件计数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "count_cond"
+        ],
+        "tests": [
+          "lab02.py::lab02.count_cond"
+        ]
+      },
+      "q8": {
+        "title": "循环调用",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "cycle"
+        ],
+        "tests": [
+          "lab02.py::lab02.cycle"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab02-course-7c0e0ee4c92b"
+  },
+  "cs61a-lab03": {
+    "title": "列表与递归",
+    "lang": "Python",
+    "zip": "7bc1ef9d7033473b9927e7a6f8eee19b7e1a1879b124826fb5ec7f55bb9acb4f",
+    "course": {
+      "q1": {
+        "title": "列表和范围",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "lists_wwpd"
+        ],
+        "tests": [
+          "tests/lists_wwpd.py::tests.lists_wwpd.lists_wwpd"
+        ]
+      },
+      "q2": {
+        "title": "按条件打印",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "print_if"
+        ],
+        "tests": [
+          "lab03.py::lab03.print_if"
+        ]
+      },
+      "q3": {
+        "title": "离下标有多远",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "close"
+        ],
+        "tests": [
+          "lab03.py::lab03.close"
+        ]
+      },
+      "q4": {
+        "title": "列表推导式",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "list_comprehensions_wwpd"
+        ],
+        "tests": [
+          "tests/list_comprehensions_wwpd.py::tests.list_comprehensions_wwpd.list_comprehensions_wwpd"
+        ]
+      },
+      "q5": {
+        "title": "完全平方数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "squares"
+        ],
+        "tests": [
+          "lab03.py::lab03.squares"
+        ]
+      },
+      "q6": {
+        "title": "相邻的两个8",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "double_eights"
+        ],
+        "tests": [
+          "lab03.py::lab03.double_eights",
+          "tests/double_eights_syntax_check.py::tests.double_eights_syntax_check.double_eights_syntax_check"
+        ]
+      },
+      "q7": {
+        "title": "展开嵌套列表",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "flatten"
+        ],
+        "tests": [
+          "lab03.py::lab03.flatten"
+        ]
+      },
+      "q8": {
+        "title": "配成十",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "count_digit",
+          "ten_pairs"
+        ],
+        "tests": [
+          "lab03.py::lab03.count_digit",
+          "tests/count_digit_syntax_check.py::tests.count_digit_syntax_check.count_digit_syntax_check",
+          "lab03.py::lab03.ten_pairs",
+          "tests/ten_pairs_syntax_check.py::tests.ten_pairs_syntax_check.ten_pairs_syntax_check"
+        ]
+      },
+      "q9": {
+        "title": "层层调用",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "make_onion"
+        ],
+        "tests": [
+          "lab03.py::lab03.make_onion"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab03-course-afa95425665e"
+  },
+  "cs61a-lab04": {
+    "title": "链表",
+    "lang": "Python",
+    "zip": "9e693b96bd537cf3318b9cb4db0edf22a400440a014179f05c40dbe0c34f4830",
+    "course": {
+      "q1": {
+        "title": "读懂链表",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "link_wwpd"
+        ],
+        "tests": [
+          "tests/link_wwpd.py::tests.link_wwpd.link_wwpd"
+        ]
+      },
+      "q2": {
+        "title": "替换元素",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "change"
+        ],
+        "tests": [
+          "lab04.py::lab04.change"
+        ]
+      },
+      "q3": {
+        "title": "去掉一项",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "without"
+        ],
+        "tests": [
+          "lab04.py::lab04.without"
+        ]
+      },
+      "q4": {
+        "title": "隔项打印",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "print_every_other"
+        ],
+        "tests": [
+          "lab04.py::lab04.print_every_other"
+        ]
+      },
+      "q5": {
+        "title": "用链表存数字",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "store_digits"
+        ],
+        "tests": [
+          "lab04.py::lab04.store_digits"
+        ]
+      },
+      "q6": {
+        "title": "凑出总和",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "linked_sum"
+        ],
+        "tests": [
+          "lab04.py::lab04.linked_sum"
+        ]
+      },
+      "q7": {
+        "title": "最大配对和",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "max_pair_sum"
+        ],
+        "tests": [
+          "lab04.py::lab04.max_pair_sum"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab04-course-b74ee012e2ac"
+  },
+  "cs61a-lab05": {
+    "title": "树",
+    "lang": "Python",
+    "zip": "e139315fe9e48971977f5359d77bdf1a294029a3b938f528f37d86db864c3c34",
+    "course": {
+      "q1": {
+        "title": "给叶子添分支",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "sprout_leaves"
+        ],
+        "tests": [
+          "lab05.py::lab05.sprout_leaves"
+        ]
+      },
+      "q2": {
+        "title": "路径和",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "pathsum"
+        ],
+        "tests": [
+          "lab05.py::lab05.pathsum"
+        ]
+      },
+      "q3": {
+        "title": "剪掉叶子",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "prune_leaves"
+        ],
+        "tests": [
+          "lab05.py::lab05.prune_leaves"
+        ]
+      },
+      "q4": {
+        "title": "平衡树",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "sum_tree",
+          "balanced"
+        ],
+        "tests": [
+          "lab05.py::lab05.sum_tree",
+          "lab05.py::lab05.balanced"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab05-course-2a328bbc26d9"
+  },
+  "cs61a-lab06": {
+    "title": "可变数据与类",
+    "lang": "Python",
+    "zip": "303e0f3cbb460686aa2407335cda07ef2548c53d313148b2ce1d6c6e1183702a",
+    "course": {
+      "q1": {
+        "title": "列表的变化",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "list_mutation_wwpd"
+        ],
+        "tests": [
+          "tests/list_mutation_wwpd.py::tests.list_mutation_wwpd.list_mutation_wwpd"
+        ]
+      },
+      "q2": {
+        "title": "原地插入",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "insert_items"
+        ],
+        "tests": [
+          "lab06.py::lab06.insert_items"
+        ]
+      },
+      "q3": {
+        "title": "按键分组",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "group_by"
+        ],
+        "tests": [
+          "lab06.py::lab06.group_by"
+        ]
+      },
+      "q4": {
+        "title": "造币厂",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "Mint"
+        ],
+        "tests": [
+          "lab06.py::lab06.Mint"
+        ]
+      },
+      "q5": {
+        "title": "自动售货机",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "VendingMachine"
+        ],
+        "tests": [
+          "lab06.py::lab06.VendingMachine"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab06-course-b8dcb3de431c"
+  },
+  "cs61a-lab07": {
+    "title": "迭代器与生成器",
+    "lang": "Python",
+    "zip": "db4f2d4ccbfa1fcc8b9a77d27958877be7feb86e1d7dc1409037c129d195b19d",
+    "course": {
+      "q1": {
+        "title": "迭代器的状态",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "iterators_wwpd"
+        ],
+        "tests": [
+          "tests/iterators_wwpd.py::tests.iterators_wwpd.iterators_wwpd"
+        ]
+      },
+      "q2": {
+        "title": "统计出现次数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "count_occurrences"
+        ],
+        "tests": [
+          "lab07.py::lab07.count_occurrences"
+        ]
+      },
+      "q3": {
+        "title": "连续重复",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "repeated"
+        ],
+        "tests": [
+          "lab07.py::lab07.repeated"
+        ]
+      },
+      "q4": {
+        "title": "无限冰雹序列",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "hailstone"
+        ],
+        "tests": [
+          "lab07.py::lab07.hailstone"
+        ]
+      },
+      "q5": {
+        "title": "合并有序序列",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "merge"
+        ],
+        "tests": [
+          "lab07.py::lab07.merge"
+        ]
+      },
+      "q6": {
+        "title": "拆成平方数",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "squares"
+        ],
+        "tests": [
+          "lab07.py::lab07.squares"
+        ]
+      },
+      "q7": {
+        "title": "共享引用",
+        "optional": true,
+        "interactive": true,
+        "selectors": [
+          "mutation_wwpd"
+        ],
+        "tests": [
+          "tests/mutation_wwpd.py::tests.mutation_wwpd.mutation_wwpd"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab07-course-b48708e7cb27"
+  },
+  "cs61a-lab08": {
+    "title": "Gleam 列表",
+    "lang": "Gleam",
+    "zip": "0f952790eb76c77d013e94a9dca52c31b9218ec2cd007c72bb8f2596aca5f815",
+    "course": {
+      "q1": {
+        "title": "恰好凑齐",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "perfect_fit"
+        ],
+        "tests": [
+          "perfect_fit_examples_test",
+          "perfect_fit_different_squares_test",
+          "perfect_fit_more_squares_test",
+          "perfect_fit_zero_test"
+        ]
+      },
+      "q2": {
+        "title": "移除元素",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "remove"
+        ],
+        "tests": [
+          "remove_examples_test",
+          "remove_keeps_order_test",
+          "remove_nothing_test"
+        ]
+      },
+      "q3": {
+        "title": "两两分组",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "pair_up"
+        ],
+        "tests": [
+          "pair_up_examples_test",
+          "pair_up_short_test",
+          "pair_up_strings_test"
+        ]
+      },
+      "q4": {
+        "title": "递增分段",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "up"
+        ],
+        "tests": [
+          "up_examples_test",
+          "up_one_digit_test",
+          "up_equal_digits_test"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab08-course-211aa02c2834"
+  },
+  "cs61a-lab09": {
+    "title": "Web 应用 · 石头剪刀布",
+    "lang": "Gleam",
+    "zip": "2f8573b3171e687e57e3a4f3bd033ba4b5534e9b1f93a993a06c4953e9685ede",
+    "course": {
+      "q1": {
+        "title": "更新对局",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "update"
+        ],
+        "tests": [
+          "update_first_round_test",
+          "update_rounds_test",
+          "update_uses_agent_test",
+          "update_scores_test",
+          "update_reset_test"
+        ]
+      },
+      "q2": {
+        "title": "出拳按钮",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "view_buttons"
+        ],
+        "tests": [
+          "view_buttons_test",
+          "view_buttons_click_test"
+        ]
+      },
+      "q3": {
+        "title": "回看历史",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "history"
+        ],
+        "tests": [
+          "history_available_test",
+          "history_previous_next_test",
+          "history_new_round_test"
+        ]
+      },
+      "q4": {
+        "title": "从这里继续",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "continue"
+        ],
+        "tests": [
+          "continue_available_test",
+          "continue_from_here_test",
+          "continue_forgets_rounds_test"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab09-course-3e0c537c60f8"
+  },
+  "cs61a-lab10": {
+    "title": "SQL 查询",
+    "lang": "SQL",
+    "zip": "f7830b5994f1a245c006e40af2e93915aa37b53e9c84880b988be239cf07f537",
+    "course": {
+      "q1": {
+        "title": "早开门的披萨店",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "opening"
+        ],
+        "tests": [
+          "tests/opening.py::tests.opening.opening"
+        ]
+      },
+      "q2": {
+        "title": "能学多久",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "study"
+        ],
+        "tests": [
+          "tests/study.py::tests.study.study"
+        ]
+      },
+      "q3": {
+        "title": "最新的电影",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "newest"
+        ],
+        "tests": [
+          "tests/newest.py::tests.newest.newest"
+        ]
+      },
+      "q4": {
+        "title": "超长电影",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "long_movies"
+        ],
+        "tests": [
+          "tests/long_movies.py::tests.long_movies.long_movies"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab10-course-28f01c743aba"
+  },
+  "cs61a-lab11": {
+    "title": "SQL 聚合",
+    "lang": "SQL",
+    "zip": "a08ebd1955efe5fc366093b143af89e4b1167213729b9301c4bb3dcc1bacdca7",
+    "course": {
+      "q1": {
+        "title": "带狗的电影",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "dog_movies"
+        ],
+        "tests": [
+          "tests/dog_movies.py::tests.dog_movies.dog_movies"
+        ]
+      },
+      "q2": {
+        "title": "常演主角的演员",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "leads"
+        ],
+        "tests": [
+          "tests/leads.py::tests.leads.leads"
+        ]
+      },
+      "q3": {
+        "title": "按年代统计长片",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "long_movies"
+        ],
+        "tests": [
+          "tests/long_movies.py::tests.long_movies.long_movies"
+        ]
+      },
+      "q4": {
+        "title": "考场座位总数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "seats"
+        ],
+        "tests": [
+          "tests/seats.py::tests.seats.seats"
+        ]
+      },
+      "q5": {
+        "title": "共用考场",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "shared"
+        ],
+        "tests": [
+          "tests/shared.py::tests.shared.shared"
+        ]
+      },
+      "q6": {
+        "title": "秘密消息",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "decoded_once"
+        ],
+        "tests": [
+          "tests/decoded_once.py::tests.decoded_once.decoded_once"
+        ]
+      },
+      "q7": {
+        "title": "再解一次",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "decoded_twice"
+        ],
+        "tests": [
+          "tests/decoded_twice.py::tests.decoded_twice.decoded_twice"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-lab11-course-1d3125c9b007"
+  }
+}

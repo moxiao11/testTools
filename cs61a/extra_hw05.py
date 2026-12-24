@@ -1,4 +1,4 @@
-"""HW05 · 检查嵌套对象身份、重复值、负数、长进位和跨次调用。"""
+"""HW05: Check nested references, duplicates, negative numbers and long carries."""
 import itertools
 import random
 from copy import deepcopy
@@ -9,7 +9,7 @@ case = register(globals(), 'hw05')
 
 def nested(hw, original, op):
     data = deepcopy(original)
-    # 保存每一层的引用，包括空子列表。
+    # Remember all nested references, including empty lists.
     refs = []
     def expected(values):
         children = [(i,v) for i,v in enumerate(values) if isinstance(v,list)]

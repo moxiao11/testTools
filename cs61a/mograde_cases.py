@@ -1,10 +1,10 @@
-"""把表驱动的公开用例注册成独立的 pytest 测试，同时供发布脚本读取名称。"""
+"""Register each case as a pytest test and expose its label to the manifest builder."""
 from importlib import import_module
 
 
 def register(namespace, module):
     entries = namespace['CASES'] = {}
-    # 生成清单时不加载学生的作业。实际测评时在 pytest 收集阶段检查导入错误。
+    # Only import student code during pytest collection, never when building the manifest.
     target = None if namespace['__name__'] == 'manifest' else import_module(module)
 
     def add(question, label, check, *args):

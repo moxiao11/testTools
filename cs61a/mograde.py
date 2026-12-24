@@ -1,4 +1,4 @@
-"""CS 61A · 2026 秋季 · 本地公开测试与 MoGrade 自测。"""
+"""CS 61A Fall 2026: run public tests locally and record results on MoGrade."""
 import argparse
 import hashlib
 import getpass
@@ -41,11 +41,15 @@ def api(route, key, payload=None):
         raise ValueError(f'MoGrade 请求失败（HTTP {exc.code}），请检查版本或稍后重试。') from None
 
 
+def grader_env():
+    return {**os.environ, 'PYTHONPATH':str(ROOT/'.grader'), 'PYTEST_ADDOPTS':'',
+            'PYTEST_DISABLE_PLUGIN_AUTOLOAD':'1','PYTHONDONTWRITEBYTECODE':'1'}
+
+
 def run(cmd):
     p = subprocess.run(cmd, cwd=ROOT, timeout=120, text=True, errors='replace',
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        env={**os.environ, 'PYTHONPATH':str(ROOT/'.grader'), 'PYTEST_ADDOPTS':'',
-             'PYTEST_DISABLE_PLUGIN_AUTOLOAD':'1','PYTHONDONTWRITEBYTECODE':'1'})
+        env=grader_env())
     return p.returncode, p.stdout
 
 
@@ -55,6 +59,8 @@ def check(groups, track, verbose=False):
             raw = (ROOT/name).read_bytes().replace(b'\r\n', b'\n')
             if hashlib.sha256(raw).hexdigest() != expected:
                 raise ValueError(f'{name} 与版本不符，请从同版作业包恢复加测文件。')
+    pending = set()
+    interactive = {g['tests'][0]: q for q,g in groups.items() if g.get('interactive')}
     tests = [case for g in groups.values() for case in g['tests']]
     if SPEC['lang'] == 'Gleam':
         exe = shutil.which('gleam') or str(ROOT.parent/'.tools/gleam')
@@ -77,12 +83,20 @@ def check(groups, track, verbose=False):
                 raise ValueError('未能完整执行测试，请先修复语法或环境错误。')
             rows = []
             for node in ET.parse(path).iter('testcase'):
-                if node.find('error') is not None or node.find('skipped') is not None:
+                name = node.get('classname','').replace('.', '/')+'.py::'+node.get('name','')
+                skip = node.find('skipped')
+                if (name in interactive and skip is not None and node.find('error') is None
+                        and 'still has locked examples' in skip.get('message','')):
+                    q = interactive[name]
+                    pending.add(q)
+                    print(f'{q.upper()} 还没答完，本次不计分。先运行 python3 mograde.py unlock {q[1:]}')
+                    rows.append((name, None))
+                    continue
+                if node.find('error') is not None or skip is not None:
                     print(log)
                     raise ValueError('测试发生错误或被跳过，不记录本次成绩。')
-                name = node.get('classname','').replace('.', '/')+'.py::'+node.get('name','')
                 rows.append((name, node.find('failure') is None))
-    if sorted(name for name,_ in rows) != sorted(tests) or rc != int(any(not ok for _,ok in rows)):
+    if sorted(name for name,_ in rows) != sorted(tests) or rc != int(any(ok is False for _,ok in rows)):
         print(log.rstrip())
         raise ValueError('测试项或退出状态不符，未提交。请检查原始文件和测试环境。')
     if rc:
@@ -92,7 +106,7 @@ def check(groups, track, verbose=False):
             print('\n'.join(log.splitlines()[:18]))
             print('完整失败信息请加 --verbose。')
     scores = dict(rows)
-    return {q:[scores[name] for name in g['tests']] for q,g in groups.items()}
+    return {q:[scores[name] for name in g['tests']] for q,g in groups.items() if q not in pending}
 
 
 def report(groups, results, verbose=False):
@@ -112,7 +126,10 @@ def report(groups, results, verbose=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['login','logout','test','submit','status'])
+    actions = ['login','logout','test','submit','status']
+    if any(g.get('interactive') for g in SPEC['course'].values()):
+        actions.append('unlock')
+    parser.add_argument('action', choices=actions)
     parser.add_argument('question', nargs='?', help='题号，例如 1 或 q1。省略时测全部必做编程题。')
     parser.add_argument('--extra', action='store_true', help='独立加测')
     parser.add_argument('--all', action='store_true', help='包含选做题')
@@ -138,9 +155,9 @@ def main():
         with tempfile.NamedTemporaryFile(mode='w', dir=KEY.parent, delete=False) as tmp:
             tmp.write(key)
         os.replace(tmp.name, KEY)
-        print('登录成功，九份作业共用此密钥。')
+        print('登录成功，CS 61A 的 HW 和 Lab 共用此密钥。')
         return 0
-    if args.action != 'test':
+    if args.action in ('submit', 'status'):
         if not KEY.is_file() or KEY.is_symlink() or (os.name=='posix' and KEY.stat().st_mode & 0o077):
             raise ValueError('请先运行 python3 mograde.py login。')
         key = KEY.read_text().strip()
@@ -162,14 +179,25 @@ def main():
         groups = {q:groups[q]}
     elif not args.all:
         groups = {q:g for q,g in groups.items() if not g['optional']}
+    if args.action == 'unlock':
+        if not args.question or not groups[q].get('interactive'):
+            parser.error('请指定一道交互题的题号。')
+        if sys.version_info < (3, 12):
+            parser.error('请用 Python 3.12 或更新版本运行。')
+        # Let the original interactive grader read answers directly from the terminal.
+        return subprocess.run([sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider',
+                               '--unlock', *groups[q]['tests']], cwd=ROOT, env=grader_env()).returncode
     results = check(groups, track, args.verbose)
+    if not results:
+        print('没有可记录的结果。')
+        return 1
     report(groups, results, args.verbose)
     if args.action == 'submit':
         response = api('submit', key, dict(hw=HW,track=track,version=version,results=results))
-        if response.get('recorded') != len(groups):
+        if response.get('recorded') != len(results):
             raise ValueError('未确认写入，请用 status 核对。')
-        print('本次结果已保存到', SITE+'/'+page)
-    return int(not all(all(checks) for checks in results.values()))
+        print('本次结果已保存到', SITE+'/'+page+'#history')
+    return int(len(results) != len(groups) or not all(all(checks) for checks in results.values()))
 
 
 if __name__ == '__main__':

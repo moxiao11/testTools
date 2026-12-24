@@ -1,4 +1,4 @@
-"""HW01 · 函数。每组参数独立判定，输出和返回值分别核对。"""
+"""HW01: Check printed output and return values independently."""
 from contextlib import redirect_stdout
 from io import StringIO
 from itertools import product
@@ -30,7 +30,7 @@ for triple in [(0.5, 1.25, 3), (2**32, 2**32+1, 2**32-1)]:
 
 
 def factor(hw, n):
-    # 在小规模数据上直接枚举真因数，独立判断最大的一个。
+    # Enumerate proper factors on small inputs to derive the expected maximum.
     assert hw.largest_factor(n) == max(k for k in range(1, n) if n % k == 0)
 
 
