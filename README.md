@@ -197,9 +197,18 @@ python3 mograde.py submit --all
 
 交互题通过课程自带的 `pytest --unlock` 在本机作答。未答完的交互题不上传，其他已测试题照常记录。实验使用原课公开测试，`--extra` 仅用于 HW。
 
+### Project 和 Contest
+
+[项目目录](https://moxiao11.github.io/courses/cs61a/#project)提供 Hog、Cats、Ants 和 Animator 两种版本的指南。下载并解压原课项目，把[通用测评脚本](https://moxiao11.github.io/assets/downloads/CS61A-project.py)保存为 `mograde.py`，放到 `grader.json` 旁边。整套作业包里也有这份脚本，位置在 `Projects/mograde.py`。
+
+在项目目录运行 `python3 mograde.py test 1`，确认后用 `python3 mograde.py submit 1` 保存第一题的结果。遇到交互题先执行 `python3 mograde.py unlock 1`，把题号换成要作答的那一题。Cats 的各题都要先完成这一步。
+
+Animator 两个版本各自记录 Q1–Q12。Q9–Q11 只检查界面标识，Q12 检查扩展说明，部署和录像请参照原课要求。[Hog 策略赛](https://moxiao11.github.io/courses/cs61a/#contest)只记录策略格式检查结果，不计算胜率或提交排行榜。
+
 ### 扩展题目和用例
 
 - 在本地准备 `fa26/hw01.zip` 至 `hw09.zip`，另将 `lab00.zip` 至 `lab11.zip` 放进 `fa26/labs`。运行 `python3 cs61a/labs.py /path/to/fa26/labs` 生成 Lab 清单。
+- 将原版 `hog.zip`、`cats.zip`、`ants.zip`、`animator.zip`、`animator-ts.zip`、`hog_contest.zip` 放进 `fa26/projects`。运行 `python3 cs61a/projects.py /path/to/fa26/projects` 更新项目测试清单。
 - 博客仓库运行 `python3 scripts/build-cs61a.py /path/to/fa26 /path/to/testTools/cs61a` 生成单份和整套下载包。原课起始文件及英文注释原样打包，中文说明放在 README 里。
 
 - cs61a/catalog.py 定义原题映射。用 python3 cs61a/catalog.py /path/to/fa26 从 hw01.zip 到 hw09.zip 生成 catalog.json，检查上游版本及题名后提交清单。

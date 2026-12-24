@@ -259,7 +259,14 @@ test('CS61A 命令行按题保存，独立于加测、CMU、访客和其他 GitH
   assert.equal((await call('status?hw=hw0',key)).status,401)
   const labs=Object.keys(assignments).filter(k=>k.startsWith('cs61a-lab'))
   assert.equal(labs.length,12)
-  assert.equal(new Set(Object.values(assignments).map(g=>g.courseVersion)).size,21)
+  assert.equal(Object.values(assignments).filter(a=>a.directory).length,6)
+  assert.deepEqual(Object.keys(assignments['cs61a-hog-contest'].course),['q1'])
+  assert.ok(assignments['cs61a-ants'].course.q8a)
+  for(const id of ['cs61a-animator','cs61a-animator-ts']) {
+    assert.equal(Object.keys(assignments[id].course).length,12)
+    assert.equal(assignments[id].course.q13,undefined)
+  }
+  assert.equal(new Set(Object.values(assignments).map(g=>g.courseVersion)).size,27)
   assert.deepEqual(Object.keys(assignments['cs61a-lab02'].course),['q1','q2','q3','q4','q5','q8'])
   for(const [hw,entry] of Object.entries(assignments)){
     const results=Object.fromEntries(Object.entries(entry.course).map(([q,g])=>[q,g.tests.map(()=>true)]))
@@ -269,7 +276,7 @@ test('CS61A 命令行按题保存，独立于加测、CMU、访客和其他 GitH
     assert.equal((await post(data)).status,200)
     const grades=await get(call('61a/status?hw='+hw,key))
     assert.equal(grades.history.length,Object.keys(results).length)
-    if (hw.startsWith('cs61a-lab')) {
+    if (entry.directory || hw.startsWith('cs61a-lab')) {
       assert.equal(entry.extra,undefined)
       assert.equal((await call('61a/status?hw='+hw+'&track=extra',key)).status,404)
       assert.equal((await post({...data,version:assignments['cs61a-hw01'].courseVersion})).status,400)

@@ -2,15 +2,16 @@ import { Hono, type Context } from 'hono'
 import legacy from '../cs61a/legacy.json'
 import manifest from '../cs61a/catalog.json'
 import labs from '../cs61a/labs.json'
+import projects from '../cs61a/projects.json'
 import type { Env } from './index'
 
 type Question = { title:string, optional:boolean, tests:string[], selectors:string[], labels?:string[], interactive?:boolean }
 type Groups = Record<string,Question>
 export type Assignment = {
-  title:string, lang:string, course:Groups, courseVersion:string, extra?:Groups, extraVersion?:string
+  code?:string, directory?:string, title:string, lang:string, course:Groups, courseVersion:string, extra?:Groups, extraVersion?:string
 }
 export const originalExtra:Groups=legacy.groups
-export const assignments: Record<string,Assignment> = {...manifest, ...labs}
+export const assignments: Record<string,Assignment> = {...manifest, ...labs, ...projects}
 export function assignment(hw:unknown) {
   return typeof hw==='string' && Object.hasOwn(assignments,hw) ? assignments[hw] : undefined
 }

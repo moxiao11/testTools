@@ -1,0 +1,979 @@
+{
+  "cs61a-hog": {
+    "title": "Hog",
+    "code": "P1",
+    "directory": "hog",
+    "lang": "Python",
+    "course": {
+      "q0": {
+        "title": "熟悉骰子",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q00"
+        ],
+        "tests": [
+          "tests/q00.py::tests.q00.test_dice"
+        ]
+      },
+      "q1": {
+        "title": "掷骰子",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q01"
+        ],
+        "tests": [
+          "tests/q01.py::tests.q01.roll_dice_with_test_dice",
+          "tests/q01.py::tests.q01.roll_dice"
+        ]
+      },
+      "q2": {
+        "title": "零骰规则",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q02"
+        ],
+        "tests": [
+          "tests/q02.py::tests.q02.boar_brawl",
+          "tests/q02.py::tests.q02.boar_brawl_examples"
+        ]
+      },
+      "q3": {
+        "title": "一个回合",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q03"
+        ],
+        "tests": [
+          "tests/q03.py::tests.q03.take_turn",
+          "tests/q03.py::tests.q03.take_turn_examples"
+        ]
+      },
+      "q4": {
+        "title": "更新分数",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q04"
+        ],
+        "tests": [
+          "tests/q04.py::tests.q04.sus_fuss",
+          "tests/q04.py::tests.q04.sus_fuss_examples"
+        ]
+      },
+      "q5": {
+        "title": "模拟对局",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q05"
+        ],
+        "tests": [
+          "tests/q05.py::tests.q05.play",
+          "tests/q05.py::tests.q05.play_calls_each_strategy_once_per_turn"
+        ]
+      },
+      "q6": {
+        "title": "固定策略",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q06"
+        ],
+        "tests": [
+          "tests/q06.py::tests.q06.always_roll"
+        ]
+      },
+      "q7": {
+        "title": "判断固定策略",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q07"
+        ],
+        "tests": [
+          "tests/q07.py::tests.q07.is_always_roll",
+          "tests/q07.py::tests.q07.is_always_roll_examples"
+        ]
+      },
+      "q8": {
+        "title": "多次取平均",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q08"
+        ],
+        "tests": [
+          "tests/q08.py::tests.q08.make_averaged",
+          "tests/q08.py::tests.q08.make_averaged_examples"
+        ]
+      },
+      "q9": {
+        "title": "实验比较",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q09"
+        ],
+        "tests": [
+          "tests/q09.py::tests.q09.max_scoring_num_rolls",
+          "tests/q09.py::tests.q09.max_scoring_num_rolls_examples"
+        ]
+      },
+      "q10": {
+        "title": "零骰策略",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q10"
+        ],
+        "tests": [
+          "tests/q10.py::tests.q10.boar_strategy",
+          "tests/q10.py::tests.q10.boar_strategy_examples"
+        ]
+      },
+      "q11": {
+        "title": "综合策略",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q11"
+        ],
+        "tests": [
+          "tests/q11.py::tests.q11.sus_strategy",
+          "tests/q11.py::tests.q11.sus_strategy_examples"
+        ]
+      },
+      "q12": {
+        "title": "自选策略",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "q12"
+        ],
+        "tests": [
+          "tests/q12.py::tests.q12.final_strategy"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hog-course-cfe41411fc68"
+  },
+  "cs61a-cats": {
+    "title": "Cats",
+    "code": "P2",
+    "directory": "cats",
+    "lang": "Python",
+    "course": {
+      "q1": {
+        "title": "选择段落",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q01"
+        ],
+        "tests": [
+          "tests/q01.py::tests.q01.pick",
+          "tests/q01.py::tests.q01.pick_examples"
+        ]
+      },
+      "q2": {
+        "title": "匹配主题",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q02"
+        ],
+        "tests": [
+          "tests/q02.py::tests.q02.about",
+          "tests/q02.py::tests.q02.about_examples"
+        ]
+      },
+      "q3": {
+        "title": "准确率",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q03"
+        ],
+        "tests": [
+          "tests/q03.py::tests.q03.accuracy",
+          "tests/q03.py::tests.q03.accuracy_examples"
+        ]
+      },
+      "q4": {
+        "title": "打字速度",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q04"
+        ],
+        "tests": [
+          "tests/q04.py::tests.q04.wpm",
+          "tests/q04.py::tests.q04.wpm_examples"
+        ]
+      },
+      "q5": {
+        "title": "自动纠错",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q05"
+        ],
+        "tests": [
+          "tests/q05.py::tests.q05.autocorrect",
+          "tests/q05.py::tests.q05.autocorrect_examples"
+        ]
+      },
+      "q6": {
+        "title": "替换距离",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q06"
+        ],
+        "tests": [
+          "tests/q06.py::tests.q06.furry_fixes",
+          "tests/q06.py::tests.q06.furry_fixes_examples"
+        ]
+      },
+      "q7": {
+        "title": "编辑距离",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q07"
+        ],
+        "tests": [
+          "tests/q07.py::tests.q07.minimum_mewtations",
+          "tests/q07.py::tests.q07.minimum_mewtations_examples"
+        ]
+      },
+      "q8": {
+        "title": "报告进度",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q08"
+        ],
+        "tests": [
+          "tests/q08.py::tests.q08.report_progress",
+          "tests/q08.py::tests.q08.report_progress_examples"
+        ]
+      },
+      "q9": {
+        "title": "逐词用时",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q09"
+        ],
+        "tests": [
+          "tests/q09.py::tests.q09.time_per_word",
+          "tests/q09.py::tests.q09.time_per_word_examples"
+        ]
+      },
+      "q10": {
+        "title": "最快输入",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q10"
+        ],
+        "tests": [
+          "tests/q10.py::tests.q10.fastest_words",
+          "tests/q10.py::tests.q10.fastest_words_examples"
+        ]
+      },
+      "qec": {
+        "title": "缓存距离",
+        "optional": true,
+        "interactive": true,
+        "selectors": [
+          "qEC"
+        ],
+        "tests": [
+          "tests/qEC.py::tests.qEC.memo_diff",
+          "tests/qEC.py::tests.qEC.memo_diff_examples"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-cats-course-093483a5f3b9"
+  },
+  "cs61a-ants": {
+    "title": "Ants",
+    "code": "P3",
+    "directory": "ants",
+    "lang": "Python",
+    "course": {
+      "q1": {
+        "title": "资源与消耗",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q01"
+        ],
+        "tests": [
+          "tests/q01.py::tests.q01.problem_01_check",
+          "tests/q01.py::tests.q01.problem_01"
+        ]
+      },
+      "q2": {
+        "title": "连接位置",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q02"
+        ],
+        "tests": [
+          "tests/q02.py::tests.q02.problem_02_check",
+          "tests/q02.py::tests.q02.problem_02"
+        ]
+      },
+      "q3": {
+        "title": "搜索目标",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q03"
+        ],
+        "tests": [
+          "tests/q03.py::tests.q03.problem_03_check",
+          "tests/q03.py::tests.q03.problem_03"
+        ]
+      },
+      "q4": {
+        "title": "射程",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q04"
+        ],
+        "tests": [
+          "tests/q04.py::tests.q04.problem_04_check",
+          "tests/q04.py::tests.q04.problem_04"
+        ]
+      },
+      "q5": {
+        "title": "火蚁",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q05"
+        ],
+        "tests": [
+          "tests/q05.py::tests.q05.problem_05_check",
+          "tests/q05.py::tests.q05.problem_05"
+        ]
+      },
+      "q6": {
+        "title": "墙蚁",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q06"
+        ],
+        "tests": [
+          "tests/q06.py::tests.q06.problem_06"
+        ]
+      },
+      "q7": {
+        "title": "饥饿蚁",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q07"
+        ],
+        "tests": [
+          "tests/q07.py::tests.q07.problem_07_check",
+          "tests/q07.py::tests.q07.problem_07"
+        ]
+      },
+      "q8a": {
+        "title": "容器",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q08a"
+        ],
+        "tests": [
+          "tests/q08a.py::tests.q08a.problem_08a_check",
+          "tests/q08a.py::tests.q08a.problem_08a"
+        ]
+      },
+      "q8b": {
+        "title": "放置规则",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q08b"
+        ],
+        "tests": [
+          "tests/q08b.py::tests.q08b.problem_08b"
+        ]
+      },
+      "q8c": {
+        "title": "保护蚁",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q08c"
+        ],
+        "tests": [
+          "tests/q08c.py::tests.q08c.problem_08c_check",
+          "tests/q08c.py::tests.q08c.problem_08c"
+        ]
+      },
+      "q9": {
+        "title": "坦克蚁",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q09"
+        ],
+        "tests": [
+          "tests/q09.py::tests.q09.problem_09_check",
+          "tests/q09.py::tests.q09.problem_09"
+        ]
+      },
+      "q10": {
+        "title": "水域",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q10"
+        ],
+        "tests": [
+          "tests/q10.py::tests.q10.problem_10_check",
+          "tests/q10.py::tests.q10.problem_10"
+        ]
+      },
+      "q11": {
+        "title": "潜水蚁",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q11"
+        ],
+        "tests": [
+          "tests/q11.py::tests.q11.problem_11_check",
+          "tests/q11.py::tests.q11.problem_11"
+        ]
+      },
+      "q12": {
+        "title": "蚁后",
+        "optional": false,
+        "interactive": true,
+        "selectors": [
+          "q12"
+        ],
+        "tests": [
+          "tests/q12.py::tests.q12.problem_12_check",
+          "tests/q12.py::tests.q12.problem_12"
+        ]
+      },
+      "qec1": {
+        "title": "减速",
+        "optional": true,
+        "interactive": true,
+        "selectors": [
+          "qEC1"
+        ],
+        "tests": [
+          "tests/qEC1.py::tests.qEC1.problem_ec1_check",
+          "tests/qEC1.py::tests.qEC1.problem_ec1"
+        ]
+      },
+      "qec2": {
+        "title": "惊吓",
+        "optional": true,
+        "interactive": true,
+        "selectors": [
+          "qEC2"
+        ],
+        "tests": [
+          "tests/qEC2.py::tests.qEC2.problem_ec2_check",
+          "tests/qEC2.py::tests.qEC2.problem_ec2"
+        ]
+      },
+      "qec3": {
+        "title": "忍者",
+        "optional": true,
+        "interactive": true,
+        "selectors": [
+          "qEC3"
+        ],
+        "tests": [
+          "tests/qEC3.py::tests.qEC3.problem_ec3_check",
+          "tests/qEC3.py::tests.qEC3.problem_ec3"
+        ]
+      },
+      "qec4": {
+        "title": "激光",
+        "optional": true,
+        "interactive": false,
+        "selectors": [
+          "qEC4"
+        ],
+        "tests": [
+          "tests/qEC4.py::tests.qEC4.problem_ec4"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-ants-course-21f9ba4fb6f8"
+  },
+  "cs61a-animator": {
+    "title": "Animator",
+    "code": "P4",
+    "directory": "animator",
+    "lang": "Gleam",
+    "course": {
+      "q1": {
+        "title": "变量求值",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q1"
+        ],
+        "tests": [
+          "unbound_variable_test",
+          "bound_variable_test",
+          "lookup_finds_nearest_binding_test",
+          "lookup_unbound_name_test"
+        ]
+      },
+      "q2": {
+        "title": "调用表达式",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q2"
+        ],
+        "tests": [
+          "call_test",
+          "field_access_wrong_type_test",
+          "unsupported_list_function_test",
+          "builtin_step_limit_test",
+          "call_evaluates_once_in_order_test",
+          "call_reports_first_error_test",
+          "pipe_evaluates_once_test"
+        ]
+      },
+      "q3": {
+        "title": "列表字面量",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q3"
+        ],
+        "tests": [
+          "list_literal_test",
+          "builtin_as_value_test",
+          "list_prepend_test",
+          "list_and_field_evaluate_once_test",
+          "not_equal_test",
+          "list_length_test"
+        ]
+      },
+      "q4": {
+        "title": "局部绑定",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q4"
+        ],
+        "tests": [
+          "shape_slider_is_bound_test",
+          "field_access_test",
+          "field_access_nested_test",
+          "call_non_function_test",
+          "error_line_test",
+          "let_evaluates_once_test",
+          "let_keeps_earlier_bindings_test",
+          "let_rebinding_test",
+          "let_scope_test"
+        ]
+      },
+      "q5": {
+        "title": "分支匹配",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q5"
+        ],
+        "tests": [
+          "case_test",
+          "case_on_comparison_test",
+          "case_evaluates_subject_once_test",
+          "case_evaluates_matching_arm_once_test",
+          "variable_pattern_test",
+          "case_pattern_shadowing_test",
+          "case_int_pattern_test",
+          "short_circuit_test",
+          "boolean_operator_type_errors_test"
+        ]
+      },
+      "q6": {
+        "title": "列表模式",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q6"
+        ],
+        "tests": [
+          "list_pattern_test",
+          "list_pattern_rest_test",
+          "case_keeps_outer_bindings_test",
+          "case_scope_test"
+        ]
+      },
+      "q7": {
+        "title": "调用自定义函数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q7"
+        ],
+        "tests": [
+          "helper_recursion_test",
+          "error_line_in_helper_test",
+          "named_function_as_value_test",
+          "non_tail_recursion_limit_test",
+          "runaway_append_step_limit_test",
+          "runaway_flatten_step_limit_test",
+          "branching_recursion_step_limit_test",
+          "deep_equality_recursion_limit_test",
+          "user_function_evaluates_once_test",
+          "parameters_bind_in_order_test",
+          "each_call_has_its_own_frame_test",
+          "call_keeps_caller_bindings_test",
+          "function_cannot_see_caller_test",
+          "function_names_do_not_outlive_call_test",
+          "parameter_hides_global_test",
+          "mutual_recursion_test"
+        ]
+      },
+      "q8": {
+        "title": "匿名函数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q8"
+        ],
+        "tests": [
+          "lambda_map_test",
+          "closure_captures_locals_test",
+          "closure_captures_slider_test",
+          "function_in_let_test",
+          "function_capture_test",
+          "curried_call_test",
+          "discarded_lambda_param_test",
+          "list_builtins_test",
+          "list_builtin_type_errors_test",
+          "error_inside_list_function_test",
+          "error_line_in_lambda_test",
+          "error_message_line_test",
+          "lambda_body_evaluates_per_call_test",
+          "list_builtins_apply_once_per_element_test",
+          "sugar_evaluates_per_call_test",
+          "closure_uses_defining_frame_test",
+          "closure_cannot_see_caller_test",
+          "closure_sees_only_earlier_bindings_test",
+          "closures_are_independent_test",
+          "closure_sees_every_enclosing_frame_test",
+          "lambda_shadowing_test",
+          "lambda_recursion_has_own_frames_test",
+          "lambda_names_do_not_outlive_call_test",
+          "use_scope_test",
+          "capture_scope_test",
+          "lambda_name_in_errors_test",
+          "list_as_a_local_name_test"
+        ]
+      },
+      "q9": {
+        "title": "画布标识",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q9"
+        ],
+        "tests": [
+          "canvas_id_test",
+          "code_editor_id_test"
+        ]
+      },
+      "q10": {
+        "title": "控制面板标识",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q10"
+        ],
+        "tests": [
+          "shape_slider_id_test",
+          "speed_slider_id_test"
+        ]
+      },
+      "q11": {
+        "title": "绘图列表标识",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q11"
+        ],
+        "tests": [
+          "drawing_select_id_test"
+        ]
+      },
+      "q12": {
+        "title": "扩展说明",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q12"
+        ],
+        "tests": [
+          "extension_description_test"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-animator-course-34f8b4d1c328"
+  },
+  "cs61a-animator-ts": {
+    "title": "Animator · TypeScript",
+    "code": "P4 TS",
+    "directory": "animator-ts",
+    "lang": "Gleam",
+    "course": {
+      "q1": {
+        "title": "变量求值",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q1"
+        ],
+        "tests": [
+          "unbound_variable_test",
+          "bound_variable_test",
+          "lookup_finds_nearest_binding_test",
+          "lookup_unbound_name_test"
+        ]
+      },
+      "q2": {
+        "title": "调用表达式",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q2"
+        ],
+        "tests": [
+          "call_test",
+          "field_access_wrong_type_test",
+          "unsupported_list_function_test",
+          "builtin_step_limit_test",
+          "call_evaluates_once_in_order_test",
+          "call_reports_first_error_test",
+          "pipe_evaluates_once_test"
+        ]
+      },
+      "q3": {
+        "title": "列表字面量",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q3"
+        ],
+        "tests": [
+          "list_literal_test",
+          "builtin_as_value_test",
+          "list_prepend_test",
+          "list_and_field_evaluate_once_test",
+          "not_equal_test",
+          "list_length_test"
+        ]
+      },
+      "q4": {
+        "title": "局部绑定",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q4"
+        ],
+        "tests": [
+          "shape_slider_is_bound_test",
+          "field_access_test",
+          "field_access_nested_test",
+          "call_non_function_test",
+          "error_line_test",
+          "let_evaluates_once_test",
+          "let_keeps_earlier_bindings_test",
+          "let_rebinding_test",
+          "let_scope_test"
+        ]
+      },
+      "q5": {
+        "title": "分支匹配",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q5"
+        ],
+        "tests": [
+          "case_test",
+          "case_on_comparison_test",
+          "case_evaluates_subject_once_test",
+          "case_evaluates_matching_arm_once_test",
+          "variable_pattern_test",
+          "case_pattern_shadowing_test",
+          "case_int_pattern_test",
+          "short_circuit_test",
+          "boolean_operator_type_errors_test"
+        ]
+      },
+      "q6": {
+        "title": "列表模式",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q6"
+        ],
+        "tests": [
+          "list_pattern_test",
+          "list_pattern_rest_test",
+          "case_keeps_outer_bindings_test",
+          "case_scope_test"
+        ]
+      },
+      "q7": {
+        "title": "调用自定义函数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q7"
+        ],
+        "tests": [
+          "helper_recursion_test",
+          "error_line_in_helper_test",
+          "named_function_as_value_test",
+          "non_tail_recursion_limit_test",
+          "runaway_append_step_limit_test",
+          "runaway_flatten_step_limit_test",
+          "branching_recursion_step_limit_test",
+          "deep_equality_recursion_limit_test",
+          "user_function_evaluates_once_test",
+          "parameters_bind_in_order_test",
+          "each_call_has_its_own_frame_test",
+          "call_keeps_caller_bindings_test",
+          "function_cannot_see_caller_test",
+          "function_names_do_not_outlive_call_test",
+          "parameter_hides_global_test",
+          "mutual_recursion_test"
+        ]
+      },
+      "q8": {
+        "title": "匿名函数",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q8"
+        ],
+        "tests": [
+          "lambda_map_test",
+          "closure_captures_locals_test",
+          "closure_captures_slider_test",
+          "function_in_let_test",
+          "function_capture_test",
+          "curried_call_test",
+          "discarded_lambda_param_test",
+          "list_builtins_test",
+          "list_builtin_type_errors_test",
+          "error_inside_list_function_test",
+          "error_line_in_lambda_test",
+          "error_message_line_test",
+          "lambda_body_evaluates_per_call_test",
+          "list_builtins_apply_once_per_element_test",
+          "sugar_evaluates_per_call_test",
+          "closure_uses_defining_frame_test",
+          "closure_cannot_see_caller_test",
+          "closure_sees_only_earlier_bindings_test",
+          "closures_are_independent_test",
+          "closure_sees_every_enclosing_frame_test",
+          "lambda_shadowing_test",
+          "lambda_recursion_has_own_frames_test",
+          "lambda_names_do_not_outlive_call_test",
+          "use_scope_test",
+          "capture_scope_test",
+          "lambda_name_in_errors_test",
+          "list_as_a_local_name_test"
+        ]
+      },
+      "q9": {
+        "title": "画布标识",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q9"
+        ],
+        "tests": [
+          "animation_test"
+        ]
+      },
+      "q10": {
+        "title": "控制面板标识",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q10"
+        ],
+        "tests": [
+          "control_panel_test"
+        ]
+      },
+      "q11": {
+        "title": "绘图列表标识",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q11"
+        ],
+        "tests": [
+          "drawing_library_test"
+        ]
+      },
+      "q12": {
+        "title": "扩展说明",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "q12"
+        ],
+        "tests": [
+          "extension_description_test"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-animator-ts-course-af1c538e70e7"
+  },
+  "cs61a-hog-contest": {
+    "title": "Hog Strategy Contest",
+    "code": "Hog",
+    "directory": "hog_contest",
+    "lang": "Python",
+    "course": {
+      "q1": {
+        "title": "策略格式检查",
+        "optional": false,
+        "interactive": false,
+        "selectors": [
+          "validate"
+        ],
+        "tests": [
+          "tests/validate.py::tests.validate.validate"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hog_contest-course-0d88c948c892"
+  }
+}

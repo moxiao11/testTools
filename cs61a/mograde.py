@@ -60,11 +60,14 @@ def check(groups, track, verbose=False):
             if hashlib.sha256(raw).hexdigest() != expected:
                 raise ValueError(f'{name} 与版本不符，请从同版作业包恢复加测文件。')
     pending = set()
-    interactive = {g['tests'][0]: q for q,g in groups.items() if g.get('interactive')}
+    interactive = {test: q for q,g in groups.items() if g.get('interactive') for test in g['tests']}
     tests = [case for g in groups.values() for case in g['tests']]
     if SPEC['lang'] == 'Gleam':
         exe = shutil.which('gleam') or str(ROOT.parent/'.tools/gleam')
         selectors = [name for g in groups.values() for name in g['selectors']]
+        if HW == 'cs61a-animator-ts' and {'q9', 'q10', 'q11'}.intersection(groups):
+            if not (ROOT/'node_modules'/'vitest'/'package.json').is_file():
+                raise ValueError('请在 animator-ts 目录运行 npm ci 安装测试依赖。')
         mode = ['test'] if track == 'course' else ['run', '-m', 'mograde_extra']
         rc, log = run([exe, *mode, '--', *selectors])
         rows = [(name, result=='pass') for result, name in
@@ -155,7 +158,7 @@ def main():
         with tempfile.NamedTemporaryFile(mode='w', dir=KEY.parent, delete=False) as tmp:
             tmp.write(key)
         os.replace(tmp.name, KEY)
-        print('登录成功，CS 61A 的 HW 和 Lab 共用此密钥。')
+        print('登录成功，CS 61A 全部练习共用此密钥。')
         return 0
     if args.action in ('submit', 'status'):
         if not KEY.is_file() or KEY.is_symlink() or (os.name=='posix' and KEY.stat().st_mode & 0o077):
@@ -174,6 +177,8 @@ def main():
         q = args.question.lower()
         if q.isdigit():
             q = 'q'+str(int(q))
+        elif not q.startswith('q'):
+            q = 'q'+q
         if q not in groups or args.all:
             parser.error('请单独指定编程题号：'+', '.join(groups))
         groups = {q:groups[q]}

@@ -6,9 +6,18 @@ import { assignments, originalExtra } from '../worker/cs61a'
 const props=defineProps<{hw:string}>()
 const id=props.hw
 const hw=id.slice('cs61a-'.length)
-const isLab=hw.startsWith('lab')
-const siblings=Object.keys(assignments).filter(k=>k.startsWith(isLab?'cs61a-lab':'cs61a-hw'))
 const course=assignments[id]
+const sections=[
+  ['HW','hw01'], ['Lab','lab00'], ['Project','hog'], ['Contest','hog-contest']
+]
+const sectionOf=(key:string)=>key.startsWith('cs61a-lab')?'Lab':key.startsWith('cs61a-hw')?'HW':key==='cs61a-hog-contest'?'Contest':'Project'
+const section=sectionOf(id)
+const isLab=section==='Lab'
+const siblings=Object.keys(assignments).filter(k=>sectionOf(k)===section)
+const shortName=(key:string)=>assignments[key].code||key.slice(6).toUpperCase()
+const notice=section==='Contest'?'这里只检查策略文件的格式。胜率和名次以原课比赛结果为准。'
+  :hw.startsWith('animator')?'Q9–Q11 只检查界面标识，Q12 只检查扩展说明。部署和录像不计入本地记录。'
+  :course.directory?'记录公开测试结果。遇到交互题，先按题目提示运行 unlock。':''
 const extra=!!course.extra && new URLSearchParams(location.search).get('track')==='extra'
 const legacy=extra && hw==='hw01' && new URLSearchParams(location.search).get('legacy')==='1'
 const groups=legacy ? originalExtra : extra ? course.extra! : course.course
@@ -16,7 +25,8 @@ const query='?hw='+id+(extra?'&track=extra':'')+(legacy?'&legacy=1':'')
 const login='/api/github'+query+'&back=key'
 const blog='https://moxiao11.github.io'
 const guide=blog+'/courses/'+id+'/'
-const zip=blog+'/assets/downloads/CS61A-'+hw+'.zip'
+const zip=course.directory ? 'https://cs61a.org/fa26/projects/'+course.directory+'/'+course.directory+'.zip'
+                           : blog+'/assets/downloads/CS61A-'+hw+'.zip'
 const suffix=extra?' --extra':''
 document.title='CS 61A · '+hw.toUpperCase()+' · MoGrade'
 type Data={
@@ -121,11 +131,10 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
 <main class="berkeley">
   <div class="course-nav">
     <div class="tracks" aria-label="切换作业类型">
-      <a :href="'/?hw=cs61a-hw01'+tabHash" :aria-current="!isLab?'true':undefined">HW</a>
-      <a :href="'/?hw=cs61a-lab00'+tabHash" :aria-current="isLab?'true':undefined">Lab</a>
+      <a v-for="[name,first] in sections" :key="name" :href="'/?hw=cs61a-'+first+tabHash" :aria-current="section===name?'true':undefined">{{name}}</a>
     </div>
-    <div class="assignments" aria-label="切换作业">
-      <a v-for="k in siblings" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{k.slice(6).toUpperCase()}}</a>
+    <div v-if="siblings.length>1" class="assignments" aria-label="切换作业">
+      <a v-for="k in siblings" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{shortName(k)}}</a>
     </div>
     <div class="tracks" v-if="course.extra" aria-label="切换测评类型">
       <a :href="'/?hw='+id+tabHash" :aria-current="!extra?'true':undefined">原题</a>
@@ -135,11 +144,12 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   <section class="hero">
     <div class="intro">
       <div class="eyebrow">UC BERKELEY <span>✦</span> CS 61A · FALL 2026</div>
-      <h1>{{course.title}} <i>{{hw.toUpperCase()}}</i></h1>
-      <p>{{legacy?'初版加测 · 保留历史成绩，仅供查看。':extra?'本地加测 · '+rows.reduce((n,r)=>n+r.total,0)+' 个检查点，单独计分。':course.lang+' · 在本地写代码，按题提交自测结果。'}}</p>
+      <h1>{{course.title}} <i v-if="section!=='Contest'">{{shortName(id)}}</i></h1>
+      <p v-if="notice">{{notice}}</p>
+      <p v-else>{{legacy?'初版加测 · 保留历史成绩，仅供查看。':extra?'本地加测 · '+rows.reduce((n,r)=>n+r.total,0)+' 个检查点，单独计分。':course.lang+' · 在本地写代码，按题提交自测结果。'}}</p>
       <div class="flex actions">
         <a class="primary" :href="guide"><BookOpen :size="16"/>中文题面</a>
-        <a class="btn" :href="zip"><Download :size="16"/>作业包</a>
+        <a class="btn" :href="zip"><Download :size="16"/>{{course.directory?'原版下载':'作业包'}}</a>
         <button class="btn" @click="open()"><KeyRound :size="16"/>{{data?.active?'管理密钥':'获取密钥'}}</button>
       </div>
     </div>
@@ -152,11 +162,11 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <span>已通过 <strong>{{score}} / {{total}}</strong> 个检查点</span>
   </aside>
   <p v-if="legacy" class="caption">这里单独保留初版 8 个检查点的成绩，<a class="inline" :href="'/?hw='+id+'&track=extra'">返回新版加测</a>。</p>
-  <p v-else class="caption">在 {{hw}} 目录运行 <code>python3 mograde.py login</code>，再运行 <code>python3 mograde.py submit{{suffix}}</code>。{{rows.length>required.length?'加上 --all 可包含选做题，选做成绩不计入必做进度。':''}}
+  <p v-else class="caption"><template v-if="course.directory">把中文题面里的测评脚本放进 <code>{{course.directory}}</code>，</template><template v-else>在 {{hw}} 目录</template>运行 <code>python3 mograde.py login</code>，再运行 <code>python3 mograde.py submit{{suffix}}</code>。{{rows.length>required.length?'加上 --all 可包含选做题，选做成绩不计入必做进度。':''}}
     <a v-if="extra && hw==='hw01'" class="inline" :href="'/'+query+'&legacy=1'">查看初版加测成绩</a></p>
   <p v-if="error" class="note" role="alert">{{error}}</p>
   <div class="tabs" id="history">
-    <button :class="{chosen:!historyTab}" @click="selectTab(false)"><ListChecks :size="18"/>{{isLab?'实验题目':'作业题目'}}</button>
+    <button :class="{chosen:!historyTab}" @click="selectTab(false)"><ListChecks :size="18"/>{{course.directory?'测评项目':isLab?'实验题目':'作业题目'}}</button>
     <button :class="{chosen:historyTab}" @click="selectTab(true)"><History :size="17"/>提交记录</button>
     <button class="refresh" :disabled="busy" @click="refresh()"><RefreshCw :size="14"/>刷新</button>
   </div>
@@ -172,7 +182,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   </section>
   <section class="panel" v-else>
     <p class="empty" v-if="!data">{{busy?'正在读取提交记录…':'暂时无法读取提交记录。'}}</p>
-    <p class="empty" v-else-if="!data.label"><a class="inline" :href="historyLogin">用 GitHub 登录</a>，查看你在 {{hw.toUpperCase()}} 的{{extra?'加测':'原题'}}记录。</p>
+    <p class="empty" v-else-if="!data.label"><a class="inline" :href="historyLogin">用 GitHub 登录</a>，查看你在 {{course.directory?course.title:hw.toUpperCase()}} 的{{extra?'加测':'原题'}}记录。</p>
     <p class="empty" v-else-if="!data.history.length">还没有{{extra?'加测':'原题'}}记录。提交后，可以在这里查看每次的结果。</p>
     <button class="log entry" v-for="r in data?.history" :key="r.id" @click="open(r.problem,r.id)">
       <span>{{groups[r.problem].title}}<code>{{time(r.created)}}</code></span>
@@ -203,7 +213,7 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
     </template>
     <template v-else>
       <h2>连接命令行</h2>
-      <p>打开作业目录，在终端运行下方命令，按提示粘贴密钥。密钥仅用于 CS 61A 查分和提交，HW 和 Lab 共用，30 天有效。</p>
+      <p>打开作业目录，在终端运行下方命令，按提示粘贴密钥。密钥仅用于 CS 61A 查分和提交，整门课共用，30 天有效。</p>
       <pre>python3 mograde.py login</pre>
       <a v-if="!data?.label" class="primary" :href="login">用 GitHub 登录</a>
       <template v-else>
@@ -222,7 +232,8 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 
 <style scoped>
 .berkeley .assignments{flex-wrap:wrap;justify-content:flex-start;min-width:0}
-.berkeley .tracks{flex-shrink:0}
+.berkeley .tracks{flex-shrink:0;max-width:100%}
+.berkeley .course-nav{gap:12px}
 .berkeley .assignments a{padding:6px 10px;font-size:14px}
 .berkeley h1{flex-wrap:wrap;font-size:clamp(29px,4vw,43px)}
 .berkeley .topic code,.berkeley .log,.extra-cases{overflow-wrap:anywhere;white-space:normal}
@@ -234,9 +245,12 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 .filter{display:block;font-size:14px;margin-top:12px}
 .extra-cases{max-height:38vh;overflow:auto}
 .extra-cases b{font:12px var(--mono);flex:none}
-@media(max-width:900px){
+@media(max-width:1130px){
   .berkeley .course-nav{align-items:flex-start;flex-direction:column}
   .berkeley .assignments{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));width:100%}
   .berkeley .assignments a{padding:5px;text-align:center}
+}
+@media(max-width:420px){
+  .berkeley .tracks a{padding-inline:8px;font-size:13px}
 }
 </style>
