@@ -29,16 +29,22 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def api(route, key, payload=None):
     if not re.fullmatch(r'ma_[0-9a-f]{64}', key):
         raise ValueError('请使用 CS 61A 密钥。')
+    # Cloudflare rejects urllib's default User-Agent on workers.dev (error 1010).
     req = urllib.request.Request(SITE+'/api/61a/'+route,
         data=json.dumps(payload).encode() if payload else None,
-        headers={'Authorization':'Bearer '+key, 'Content-Type':'application/json'})
+        headers={'Authorization':'Bearer '+key, 'Content-Type':'application/json',
+                 'User-Agent':'MoGrade-CLI/1.0 (CS61A)'})
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=20) as res:
             return json.load(res)
     except urllib.error.HTTPError as exc:
         if exc.code == 401:
             raise ValueError('密钥已撤销或失效，运行 python3 mograde.py login 重新登录。') from None
+        if exc.code == 403 and b'error code: 1010' in exc.read(256):
+            raise ValueError('Cloudflare 拦截了客户端请求（HTTP 403，1010），密钥尚未校验。请更新 mograde.py 后重试。') from None
         raise ValueError(f'MoGrade 请求失败（HTTP {exc.code}），请检查版本或稍后重试。') from None
+    except (urllib.error.URLError, TimeoutError):
+        raise ValueError('无法连接 MoGrade，请检查网络连接后重试。') from None
 
 
 def grader_env():
