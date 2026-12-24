@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import re
+import runpy
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
@@ -18,11 +19,33 @@ SPEC = [
     ('解释器', ['表达式转字符串 to_string', '表达式求值 eval', '构造函数 make_fn', '应用函数 apply']),
     ('SQL 查询', ['按亲代身高排序 by_parent_height', '狗的体型 size_of_dogs', '同胞描述句 sentences', '身高波动范围 low_variance'])
 ]
-EXTRA = {'hw01': ['zero negative_sum', 'repeated_min repeated_max', 'smallest_prime square', 'even_start odd_start']}
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def extra(hw, lang, groups):
+    if lang=='Gleam':
+        file = HERE / f'extra_{hw}.gleam'
+        files = {'test/mograde_extra.gleam': sha(file.read_bytes())}
+        cases = {}
+        for q, block in re.findall(r'question\("(q[0-9]+)", 0, \[\n(.*?)^    \]\),',file.read_text(),re.M|re.S):
+            cases[q] = {name:label for label,name in re.findall(r'// (.+)\n +check\("(\w+)"',block)}
+        assert sum(map(len,cases.values())) == file.read_text().count('check("')
+    else:
+        file = HERE / f'extra_{hw}.py'
+        files = {name:sha((HERE/name).read_bytes()) for name in (file.name,'mograde_cases.py')}
+        entries = runpy.run_path(str(file),run_name='manifest')['CASES']
+        cases = {q:{file.name+'::'+name:label for name,label in tests.items()} for q,tests in entries.items()}
+    assert cases.keys()==groups.keys()
+    result = {}
+    for q, group in groups.items():
+        tests = cases[q]
+        assert tests and len(set(tests.values()))==len(tests)
+        result[q] = dict(title=group['title'],optional=group['optional'], selectors=[q] if lang=='Gleam' else [],
+                         tests=list(tests),labels=list(tests.values()))
+    return result,files
 
 
 def build(folder):
@@ -56,14 +79,10 @@ def build(folder):
                 assert tests
                 groups['q'+str(j)] = dict(title=label.rstrip('*'), optional=label.endswith('*'), tests=tests, selectors=selectors)
             entry = dict(title=title, lang=lang, zip=sha(path.read_bytes()), course=groups)
-            if hw in EXTRA:
-                entry['extra'] = {q: dict(title=g['title'], optional=False, selectors=[],
-                    tests=[f'extra_{hw}.py::test_{name}' for name in cases.split()])
-                    for (q, g), cases in zip(groups.items(), EXTRA[hw], strict=True)}
-                entry['extraHash'] = sha((HERE / f'extra_{hw}.py').read_bytes())
+            entry['extra'], entry['extraFiles'] = extra(hw, lang, groups)
             for track in ['course','extra']:
                 if track in entry:
-                    identity = entry[track], entry.get('extraHash') if track == 'extra' else entry['zip']
+                    identity = entry[track], entry['extraFiles'] if track == 'extra' else entry['zip']
                     entry[track+'Version'] = f'cs61a-fa26-{hw}-{track}-'+sha(json.dumps(identity).encode())[:12]
             catalog['cs61a-'+hw] = entry
     return catalog

@@ -1,12 +1,14 @@
 import { Hono, type Context } from 'hono'
+import legacy from '../cs61a/legacy.json'
 import manifest from '../cs61a/catalog.json'
 import type { Env } from './index'
 
-type Question = { title:string, optional:boolean, tests:string[], selectors:string[] }
+type Question = { title:string, optional:boolean, tests:string[], selectors:string[], labels?:string[] }
 type Groups = Record<string,Question>
 export type Assignment = {
   title:string, lang:string, course:Groups, courseVersion:string, extra?:Groups, extraVersion?:string
 }
+export const originalExtra:Groups=legacy.groups
 export const assignments: Record<string,Assignment> = manifest
 export function assignment(hw:unknown) {
   return typeof hw==='string' && Object.hasOwn(assignments,hw) ? assignments[hw] : undefined
@@ -44,7 +46,8 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
     const hw=assignment(c.req.query('hw'))
     const track=c.req.query('track')||'course'
     if(!hw || (track!=='course' && track!=='extra') || !hw[track])return c.json({error:'暂无这份作业或加测'},404)
-    const version=track==='extra'?hw.extraVersion!:hw.courseVersion
+    const previous=track==='extra' && c.req.query('hw')==='cs61a-hw01' && c.req.query('legacy')==='1'
+    const version=previous?legacy.version:track==='extra'?hw.extraVersion!:hw.courseVersion
     const browser=c.req.header('Authorization')===undefined
     const user=browser?await github(c):undefined
     const owner=browser?user?.owner:await cli(c)

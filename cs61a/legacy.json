@@ -1,0 +1,41 @@
+{
+  "version": "cs61a-fa26-hw01-extra-f4f14fcdcc28",
+  "groups": {
+    "q1": {
+      "title": "加上绝对值",
+      "optional": false,
+      "selectors": [],
+      "tests": [
+        "extra_hw01.py::test_zero",
+        "extra_hw01.py::test_negative_sum"
+      ]
+    },
+    "q2": {
+      "title": "三个数选两个",
+      "optional": false,
+      "selectors": [],
+      "tests": [
+        "extra_hw01.py::test_repeated_min",
+        "extra_hw01.py::test_repeated_max"
+      ]
+    },
+    "q3": {
+      "title": "最大真因数",
+      "optional": false,
+      "selectors": [],
+      "tests": [
+        "extra_hw01.py::test_smallest_prime",
+        "extra_hw01.py::test_square"
+      ]
+    },
+    "q4": {
+      "title": "冰雹序列",
+      "optional": false,
+      "selectors": [],
+      "tests": [
+        "extra_hw01.py::test_even_start",
+        "extra_hw01.py::test_odd_start"
+      ]
+    }
+  }
+}

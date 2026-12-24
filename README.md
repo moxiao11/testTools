@@ -170,15 +170,22 @@ python3 mograde.py test 1
 python3 mograde.py login
 python3 mograde.py submit 1
 python3 mograde.py status
-python3 mograde.py submit --extra
+python3 mograde.py test 1 --extra
+python3 mograde.py test --extra --all
+python3 mograde.py submit --extra --all
+python3 mograde.py status --extra
 ```
 
 test 在本机离线测评，Gleam 首次获取依赖需要网络。submit 会重跑测试，向 /api/61a/submit 发送题号、版本和检查点布尔值。原题与加测分别记录，选做题不进入必做分母。省略题号运行全部必做编程题，--all 包含选做。未通过项目也会上报。语法错误、测试收集不完整、超时或跳过不会提交。客户端可被修改，仅供自测。
 
 部署前应用 migrations/0003_cs61a.sql。通过 GitHub 登录后生成的 ma_ 密钥有效期为 30 天，仅允许查看和提交本人的 CS 61A 自测成绩。服务端只保存摘要。重新生成或撤销即停用旧密钥。该密钥无法读取源码、管理设备或提交其他课程成绩。
 
+HW01–HW09 的 40 道编程题共含 2,669 个公开加测点，其中选做 175 个。加测全部在本机执行，使用 `--verbose` 查看完整输出。网页可按次回看并筛选未通过项。HW01 的初版 8 项记录在加测页单独查看，`cs61a/legacy.json` 保留初版题名和版本。HW06 Q1 和 HW10 为问卷。
+
 ### 扩展题目和用例
 
 - cs61a/catalog.py 定义原题映射。用 python3 cs61a/catalog.py /path/to/fa26 从 hw01.zip 到 hw09.zip 生成 catalog.json，检查上游版本及题名后提交清单。
-- 参考 cs61a/extra_hw01.py 为各题编写独立的 pytest 测试，在 EXTRA 中按题号登记每项的测试函数名（省略 test_）。加测文件摘要参与加测版本号，原题成绩不受影响。修改后重新生成清单和下载包，同步更新 Worker。
+- Python 和 SQL 在 `cs61a/extra_hwNN.py` 中用 `register(globals(), 'hwNN')` 注册，通过 `case(题号, 中文名称, 检查函数, *参数)` 新增用例。每个检查函数的首个参数为被测模块。用例名在每道题中须唯一，示例见 `extra_hw01.py`。
+- Gleam 修改 `cs61a/generate_gleam.py` 后执行 `python3 cs61a/generate_gleam.py`，两份生成的测试文件也要提交。下载包中的运行入口为 `test/mograde_extra.gleam`。
+- 更新用例后重新生成清单和博客下载包，同步更新 Worker。加测文件摘要参与加测版本号，原题成绩不受影响。
 - npm test 使用临时数据库验证隔离、分数与请求校验。正式密钥、会话和学生源码不应放入仓库。

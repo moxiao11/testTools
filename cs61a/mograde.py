@@ -1,5 +1,6 @@
 """CS 61A · 2026 秋季 · 本地公开测试与 MoGrade 自测。"""
 import argparse
+import hashlib
 import getpass
 import json
 import os
@@ -48,12 +49,18 @@ def run(cmd):
     return p.returncode, p.stdout
 
 
-def check(groups, track):
+def check(groups, track, verbose=False):
+    if track == 'extra':
+        for name, expected in SPEC['extraFiles'].items():
+            raw = (ROOT/name).read_bytes().replace(b'\r\n', b'\n')
+            if hashlib.sha256(raw).hexdigest() != expected:
+                raise ValueError(f'{name} 与版本不符，请从同版作业包恢复加测文件。')
     tests = [case for g in groups.values() for case in g['tests']]
-    if SPEC['lang'] == 'Gleam' and track == 'course':
+    if SPEC['lang'] == 'Gleam':
         exe = shutil.which('gleam') or str(ROOT.parent/'.tools/gleam')
         selectors = [name for g in groups.values() for name in g['selectors']]
-        rc, log = run([exe, 'test', '--', *selectors])
+        mode = ['test'] if track == 'course' else ['run', '-m', 'mograde_extra']
+        rc, log = run([exe, *mode, '--', *selectors])
         rows = [(name, result=='pass') for result, name in
                 re.findall(r'^  (pass|FAIL)  (\w+)\s*$', log, re.M)]
         if '    Running ' in log:
@@ -75,20 +82,32 @@ def check(groups, track):
                     raise ValueError('测试发生错误或被跳过，不记录本次成绩。')
                 name = node.get('classname','').replace('.', '/')+'.py::'+node.get('name','')
                 rows.append((name, node.find('failure') is None))
-    if rc or sorted(name for name,_ in rows) != sorted(tests):
-        print(log.rstrip())
     if sorted(name for name,_ in rows) != sorted(tests) or rc != int(any(not ok for _,ok in rows)):
+        print(log.rstrip())
         raise ValueError('测试项或退出状态不符，未提交。请检查原始文件和测试环境。')
+    if rc:
+        if track == 'course' or verbose:
+            print(log.rstrip())
+        else:
+            print('\n'.join(log.splitlines()[:18]))
+            print('完整失败信息请加 --verbose。')
     scores = dict(rows)
     return {q:[scores[name] for name in g['tests']] for q,g in groups.items()}
 
 
-def report(groups, results):
+def report(groups, results, verbose=False):
     for q, values in results.items():
         g = groups[q]
         print(f"{q.upper()} · {g['title']}   {sum(values)}/{len(values)}")
-        for name, ok in zip(g['tests'], values):
-            print('  ✓ 通过' if ok else '  × 未通过', name.split('::')[-1])
+        labels = g.get('labels') or [x.split('::')[-1] for x in g['tests']]
+        details = [(i, name, ok) for i,(name,ok) in enumerate(zip(labels,values),1)
+                   if verbose or 'labels' not in g or not ok]
+        limit = len(details) if verbose else 8
+        for i,name,ok in details[:limit]:
+            print('  ✓ 通过' if ok else '  × 未通过', f'#{i:03}', name)
+        if len(details)>limit:
+            print(f'  另有 {len(details)-limit} 项未通过，追加 --verbose 查看全部。')
+    print('合计', sum(map(sum, results.values())), '/', sum(map(len, results.values())))
 
 
 def main():
@@ -97,6 +116,7 @@ def main():
     parser.add_argument('question', nargs='?', help='题号，例如 1 或 q1。省略时测全部必做编程题。')
     parser.add_argument('--extra', action='store_true', help='独立加测')
     parser.add_argument('--all', action='store_true', help='包含选做题')
+    parser.add_argument('--verbose', action='store_true', help='显示完整输出与所有检查点')
     args = parser.parse_args()
     track = 'extra' if args.extra else 'course'
     if track not in SPEC:
@@ -142,8 +162,8 @@ def main():
         groups = {q:groups[q]}
     elif not args.all:
         groups = {q:g for q,g in groups.items() if not g['optional']}
-    results = check(groups, track)
-    report(groups, results)
+    results = check(groups, track, args.verbose)
+    report(groups, results, args.verbose)
     if args.action == 'submit':
         response = api('submit', key, dict(hw=HW,track=track,version=version,results=results))
         if response.get('recorded') != len(groups):

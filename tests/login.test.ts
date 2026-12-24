@@ -265,16 +265,39 @@ test('CS61A 命令行按题保存，独立于加测、CMU、访客和其他 GitH
     assert.equal((await post(data)).status,200)
     const grades=await get(call('61a/status?hw='+hw,key))
     assert.equal(grades.history.length,Object.keys(results).length)
+    const extra=entry.extra!
+    const outcomes=Object.fromEntries(Object.entries(extra).map(([q,g])=>{
+      assert.equal(g.labels?.length,g.tests.length)
+      assert.equal(g.optional,entry.course[q].optional)
+      assert.ok(g.tests.length>=20)
+      return [q,g.tests.map((_,i)=>i%2===0)]
+    }))
+    const more={hw,track:'extra',version:entry.extraVersion,results:outcomes}
+    assert.ok(Buffer.byteLength(JSON.stringify(more)) < 8192)
+    assert.equal((await post(more)).status,200)
+    const page=await get(call('61a/status?hw='+hw+'&track=extra',key))
+    assert.equal(page.history.length,Object.keys(outcomes).length)
+    for(const row of page.history){
+      assert.deepEqual(JSON.parse(row.checks),outcomes[row.problem])
+      assert.equal(row.total,outcomes[row.problem].length)
+      assert.equal(row.passed,Math.ceil(row.total/2))
+    }
+    const q=Object.keys(extra)[0]
+    assert.equal((await post({...more,results:{[q]:[true]}})).status,400)
+    assert.equal((await post({...more,version:entry.courseVersion})).status,400)
   }
   const hw='cs61a-hw01', entry=assignments[hw]
   const record={hw,track:'course',version:entry.courseVersion,results:{q1:[false,true]}}
   assert.equal((await post(record)).status,200)
   assert.equal((await post({...record,track:'extra'})).status,400)
-  assert.equal((await post({...record,track:'extra',version:entry.extraVersion})).status,200)
+  assert.equal((await post({...record,track:'extra',version:entry.extraVersion})).status,400)
+  db.prepare('INSERT INTO attempts(owner,version,problem,checks,passed,total) VALUES (?,?,?,?,?,?)')
+    .run('github:1','cs61a-fa26-hw01-extra-f4f14fcdcc28','q1','[true,false]',1,2)
+  assert.equal((await get(call(status+'&track=extra&legacy=1',key))).history[0].total,2)
   const data=await view('github:1')
   assert.equal(data.history.length,5)
   assert.equal(data.scores.find((x:any)=>x.problem==='q1').best,2)
-  assert.equal((await view(key,true)).history.length,1)
+  assert.equal((await view(key,true)).history.length,4)
   assert.equal((await view('github:2')).history.length,0)
   assert.equal((await view('guest:1')).history.length,0)
   await issue('github:1')

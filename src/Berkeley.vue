@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ArrowUpRight, BookOpen, ChevronRight, CircleCheck, Copy, Download, History, KeyRound, ListChecks, LogOut, RefreshCw, X } from 'lucide-vue-next'
-import { assignments } from '../worker/cs61a'
+import { assignments, originalExtra } from '../worker/cs61a'
 
 const props=defineProps<{hw:string}>()
 const id=props.hw
 const hw=id.slice(-4)
 const course=assignments[id]
 const extra=!!course.extra && new URLSearchParams(location.search).get('track')==='extra'
-const groups=extra ? course.extra! : course.course
-const query='?hw='+id+(extra?'&track=extra':'')
+const legacy=extra && hw==='hw01' && new URLSearchParams(location.search).get('legacy')==='1'
+const groups=legacy ? originalExtra : extra ? course.extra! : course.course
+const query='?hw='+id+(extra?'&track=extra':'')+(legacy?'&legacy=1':'')
 const login='/api/github'+query+'&back=key'
 const blog='https://moxiao11.github.io'
 const guide=blog+'/courses/'+id+'/'
@@ -38,7 +39,13 @@ const passed=computed(()=>required.value.filter(r=>r.best===r.total).length)
 const total=computed(()=>required.value.reduce((sum,r)=>sum+r.total,0))
 const score=computed(()=>required.value.reduce((sum,r)=>sum+r.best,0))
 const active=computed(()=>rows.value.find(r=>r.q===selected.value))
-const last=computed(()=>data.value?.history.find(r=>r.problem===selected.value))
+const record=ref<number>()
+const failedOnly=ref(false)
+const last=computed(()=>data.value?.history.find(r=>r.problem===selected.value && (record.value===undefined || r.id===record.value)))
+const checks=computed<boolean[]>(()=>last.value ? JSON.parse(last.value.checks) : [])
+const visible=computed(()=>(active.value?.tests||[]).map((name,i)=>({
+  n:i+1, label:active.value?.labels?.[i] || testName(name), ok:checks.value[i]
+})).filter(item=>!last.value || !failedOnly.value || !item.ok))
 const testName=(name:string)=>name.split('::').at(-1)!.replace(/^hw\d+\./,'')
 const time=(ts:number)=>new Date(ts*1000).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
 async function request<T={key?:string}>(path:string,body?:object){
@@ -66,10 +73,13 @@ async function refresh(action?:'issue'|'revoke'|'logout'){
   }catch(e){error.value=e instanceof Error?e.message:'网络异常，请刷新'}
   finally{busy.value=false}
 }
-function open(q=''){
+function open(q='',attempt?:number){
   selected.value=q
+  record.value=attempt
+  failedOnly.value=!!extra && !!last.value && last.value.passed<last.value.total
   copied.value=false
   dialog.value?.showModal()
+  dialog.value?.scrollTo(0,0)
 }
 async function copy(){
   try{await navigator.clipboard.writeText(key.value);copied.value=true}
@@ -103,7 +113,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
 <main class="berkeley">
   <div class="course-nav">
     <div class="assignments" aria-label="切换作业">
-      <a v-for="(_,k) in assignments" :key="k" :href="'/?hw='+k" :aria-current="k===id?'page':undefined">{{String(k).slice(-4).toUpperCase()}}</a>
+      <a v-for="(_,k) in assignments" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')" :aria-current="k===id?'page':undefined">{{String(k).slice(-4).toUpperCase()}}</a>
     </div>
     <div class="tracks" v-if="course.extra">
       <a :href="'/?hw='+id" :aria-current="!extra?'true':undefined">原题</a>
@@ -114,7 +124,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <div class="intro">
       <div class="eyebrow">UC BERKELEY <span>✦</span> CS 61A · FALL 2026</div>
       <h1>{{course.title}} <i>{{hw.toUpperCase()}}</i></h1>
-      <p>{{extra?'MoGrade 加测 · 试一试容易遗漏的边界情况。':course.lang+' · 在本地写代码，按题提交自测结果。'}}</p>
+      <p>{{legacy?'初版加测 · 保留历史成绩，仅供查看。':extra?'本地加测 · '+rows.reduce((n,r)=>n+r.total,0)+' 个检查点，单独计分。':course.lang+' · 在本地写代码，按题提交自测结果。'}}</p>
       <div class="flex actions">
         <a class="primary" :href="guide"><BookOpen :size="16"/>中文题面</a>
         <a class="btn" :href="zip"><Download :size="16"/>作业包</a>
@@ -124,12 +134,14 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <img class="student" src="/after-class.webp" alt="" width="1536" height="1024"/>
   </section>
   <aside>
-    <strong>{{extra?'加测进度':'必做进度'}}</strong>
+    <strong>{{legacy?'初版成绩':extra?'加测必做':'必做进度'}}</strong>
     <span class="big">{{passed}} <small>/ {{required.length}} 题</small></span>
     <div class="bars"><div v-for="r in required" :key="r.q"><div :style="{width:r.best/r.total*100+'%'}"></div></div></div>
     <span>已通过 <strong>{{score}} / {{total}}</strong> 个检查点</span>
   </aside>
-  <p class="caption">在 {{hw}} 目录运行 <code>python3 mograde.py login</code>，再运行 <code>python3 mograde.py submit{{suffix}}</code>。{{extra?'加测独立计分。':'选做题和问卷不计入必做进度。'}}</p>
+  <p v-if="legacy" class="caption">这里单独保留初版 8 个检查点的成绩，<a class="inline" :href="'/?hw='+id+'&track=extra'">返回新版加测</a>。</p>
+  <p v-else class="caption">在 {{hw}} 目录运行 <code>python3 mograde.py login</code>，再运行 <code>python3 mograde.py submit{{suffix}}</code>。{{rows.length>required.length?'加上 --all 可包含选做题，选做成绩不计入必做进度。':''}}
+    <a v-if="extra && hw==='hw01'" class="inline" :href="'/'+query+'&legacy=1'">查看初版加测成绩</a></p>
   <p v-if="error" class="note" role="alert">{{error}}</p>
   <div class="tabs">
     <button :class="{chosen:!historyTab}" @click="historyTab=false"><ListChecks :size="18"/>作业题目</button>
@@ -139,7 +151,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   <section class="panel" v-if="!historyTab">
     <div class="grid labels"><span>题目</span><span>最佳成绩</span><span>状态</span><span></span></div>
     <button v-for="r in rows" :key="r.q" class="grid item" :class="{complete:r.best===r.total}" @click="open(r.q)">
-      <span class="topic"><b>{{r.q.toUpperCase()}}</b><span>{{r.title}}{{r.optional?' · 选做':''}}<code>{{r.selectors.join(' · ')||'MoGrade 加测'}}</code></span></span>
+      <span class="topic"><b>{{r.q.toUpperCase()}}</b><span>{{r.title}}{{r.optional?' · 选做':''}}<code>{{extra?course.course[r.q].selectors.join(' · '):r.selectors.join(' · ')}}</code></span></span>
       <span class="points">{{r.attempts?r.best:'–'}} <em>/ {{r.total}}</em></span>
       <span class="badge" :class="{done:r.best===r.total,partial:r.attempts&&r.best<r.total}">
         <CircleCheck v-if="r.best===r.total" :size="14"/>{{r.best===r.total?'已通过':r.attempts?'未通过':'未提交'}}
@@ -148,11 +160,11 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   </section>
   <section class="panel" v-else>
     <p class="empty" v-if="!data?.history.length">提交后可以在这里回看每次测试的结果。</p>
-    <div class="log" v-for="r in data?.history" :key="r.id">
+    <button class="log entry" v-for="r in data?.history" :key="r.id" @click="open(r.problem,r.id)">
       <span>{{groups[r.problem].title}}<code>{{time(r.created)}}</code></span>
-      <div><div v-for="(ok,i) in JSON.parse(r.checks)" :key="i" :class="ok?'yes':'no'">{{ok?'✓':'×'}} {{testName(groups[r.problem].tests[Number(i)])}}</div></div>
-      <span>{{r.passed}} / {{r.total}}</span>
-    </div>
+      <span :class="r.passed===r.total?'yes':'no'">{{r.passed}} / {{r.total}}</span>
+      <ChevronRight class="arrow" :size="17"/>
+    </button>
   </section>
   <footer>非官方自测 · 每题取单次最佳成绩 <a href="/">切换到 CMU 10-414/714</a></footer>
 </main>
@@ -162,12 +174,14 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <div class="eyebrow">CS 61A / {{hw.toUpperCase()}}</div>
     <template v-if="active">
       <h2>{{active.title}}</h2>
-      <p>检查点 · {{last?'最近一次提交':'尚未提交'}}</p>
-      <ul class="extra-cases"><li v-for="(name,i) in active.tests" :key="name">
-        <span v-if="last" :class="JSON.parse(last.checks)[i]?'yes':'no'">{{JSON.parse(last.checks)[i]?'通过':'未过'}}</span>
-        <b v-else>{{i+1}}</b> {{testName(name)}}
+      <p>检查点 · {{last?(record?time(last.created):'最近一次提交')+' · '+last.passed+' / '+last.total:'尚未提交'}}</p>
+      <label v-if="extra && last && last.passed<last.total" class="filter"><input type="checkbox" v-model="failedOnly"/> 只看未通过的 {{last.total-last.passed}} 项</label>
+      <ul class="extra-cases"><li v-for="item in visible" :key="item.n">
+        <b>#{{String(item.n).padStart(3,'0')}}</b>
+        <span v-if="last" :class="item.ok?'yes':'no'">{{item.ok?'通过':'未过'}}</span>
+        {{item.label}}
       </li></ul>
-      <pre>python3 mograde.py test {{active.q}}{{suffix}}
+      <pre v-if="!legacy">python3 mograde.py test {{active.q}}{{suffix}}
 python3 mograde.py submit {{active.q}}{{suffix}}</pre>
       <a class="btn" :href="guide">阅读中文题面 <ArrowUpRight :size="15"/></a>
     </template>
@@ -195,7 +209,13 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 .berkeley .assignments a{padding:6px 10px;font-size:14px}
 .berkeley h1{flex-wrap:wrap;font-size:clamp(29px,4vw,43px)}
 .berkeley .topic code,.berkeley .log,.extra-cases{overflow-wrap:anywhere;white-space:normal}
-.berkeley .log>div{font:12px/1.6 var(--mono)}
+.berkeley .inline{display:inline;color:var(--ink)}
+.entry{width:100%;text-align:left}
+.entry:hover{background:#f5f8ff}
+.entry code{display:block}
+.filter{display:block;font-size:14px;margin-top:12px}
+.extra-cases{max-height:38vh;overflow:auto}
+.extra-cases b{font:12px var(--mono);flex:none}
 @media(max-width:900px){
   .berkeley .course-nav{align-items:flex-start;flex-direction:column}
   .berkeley .assignments{display:grid;grid-template-columns:repeat(5,1fr);width:100%}
