@@ -1,0 +1,74 @@
+"""Generate the client and Worker manifest from the pinned Berkeley starter archives."""
+from pathlib import Path
+import hashlib
+import json
+import re
+from zipfile import ZipFile
+
+HERE = Path(__file__).resolve().parent
+# Each row keeps the official question number. A dash is a non-programming survey.
+SPEC = [
+    ('函数', ['加上绝对值 a_plus_abs_b', '三个数选两个 two_of_three', '最大真因数 largest_factor', '冰雹序列 hailstone']),
+    ('高阶函数', ['连乘 product', '累积 accumulate summation_using_accumulate product_using_accumulate', '重复调用 make_repeater', '复合顺序 composite_identity', '丘奇数* church_to_int add_church mul_church pow_church']),
+    ('递归', ['数一数有几个8 num_eights', '数位距离 digit_distance', '交错求和 interleaved_sum', '硬币找零 count_coins', '最大子序列 max_subseq', '汉诺塔* move_stack', '匿名阶乘* make_anonymous_factorial']),
+    ('递归数据', ['行星吊饰 total_mass balanced', '交织链表 interleave', '背包问题 knapsack', '寻找浆果 berry_finder', '最大路径和 max_path_sum']),
+    ('列表的原地修改', ['深层映射 deep_map', '所有奇数和 all_odd_sums', '逐位加法 adder']),
+    ('类与对象', ['-', '免费提现 Account FreeChecking', '黄瓜纸牌 Cucumber', '猫* Cat.__init__ Cat.talk Cat.get_hungry Cat.eat']),
+    ('Gleam 编程', ['快速乘方 pow', '最小因数 smallest_factor', '寻找最小值 min sqrt', '两两成对 pairs', '最长严格递增子序列 longest_increasing']),
+    ('解释器', ['表达式转字符串 to_string', '表达式求值 eval', '构造函数 make_fn', '应用函数 apply']),
+    ('SQL 查询', ['按亲代身高排序 by_parent_height', '狗的体型 size_of_dogs', '同胞描述句 sentences', '身高波动范围 low_variance'])
+]
+EXTRA = {'hw01': ['zero negative_sum', 'repeated_min repeated_max', 'smallest_prime square', 'even_start odd_start']}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def build(folder):
+    catalog = {}
+    for i, (title, questions) in enumerate(SPEC, 1):
+        hw = f'hw{i:02}'
+        path = folder / (hw + '.zip')
+        lang = 'Gleam' if i in (7, 8) else 'SQL' if i == 9 else 'Python'
+        with ZipFile(path) as archive:
+            assert json.loads(archive.read(hw+'/grader.json'))['offering'] == '61a-fa26'
+            groups = {}
+            if lang == 'Gleam':
+                grader = archive.read(f'{hw}/test/{hw}_test.gleam').decode()
+                gleam = {key: re.findall(r'check\(\s*"(\w+)"', body)
+                         for key, body in re.findall(r'question\("(\w+)", 0, \[(.*?)\]\)', grader, re.S)}
+            for j, question in enumerate(questions, 1):
+                if question == '-':
+                    continue
+                label, *selectors = question.split()
+                tests = []
+                for name in selectors:
+                    if lang == 'Gleam':
+                        tests.extend(gleam[name])
+                    elif lang == 'SQL':
+                        tests.append(f'tests/{name}.py::tests.{name}.{name}')
+                    else:
+                        tests.append(f'{hw}.py::{hw}.{name}')
+                        if i == 1 and j <= 2:
+                            stem = name + '_syntax_check'
+                            tests.append(f'tests/{stem}.py::tests.{stem}.{stem}')
+                assert tests
+                groups['q'+str(j)] = dict(title=label.rstrip('*'), optional=label.endswith('*'), tests=tests, selectors=selectors)
+            entry = dict(title=title, lang=lang, zip=sha(path.read_bytes()), course=groups)
+            if hw in EXTRA:
+                entry['extra'] = {q: dict(title=g['title'], optional=False, selectors=[],
+                    tests=[f'extra_{hw}.py::test_{name}' for name in cases.split()])
+                    for (q, g), cases in zip(groups.items(), EXTRA[hw], strict=True)}
+                entry['extraHash'] = sha((HERE / f'extra_{hw}.py').read_bytes())
+            for track in ['course','extra']:
+                if track in entry:
+                    identity = entry[track], entry.get('extraHash') if track == 'extra' else entry['zip']
+                    entry[track+'Version'] = f'cs61a-fa26-{hw}-{track}-'+sha(json.dumps(identity).encode())[:12]
+            catalog['cs61a-'+hw] = entry
+    return catalog
+
+
+if __name__ == '__main__':
+    import sys
+    (HERE/'catalog.json').write_text(json.dumps(build(Path(sys.argv[1])), ensure_ascii=False, indent=2)+'\n')

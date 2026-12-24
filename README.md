@@ -158,3 +158,27 @@ GitHub App 或 OAuth App 的回调地址为 `https://你的域名/api/callback`�
 npx wrangler secret put GITHUB_CLIENT_ID -c wrangler.prod.local.json
 npx wrangler secret put GITHUB_CLIENT_SECRET -c wrangler.prod.local.json
 ```
+
+## Berkeley CS 61A · 2026 秋季
+
+[中文作业包](https://moxiao11.github.io/courses/cs61a/) · [命令行密钥](https://mograde-hw0.mograde-hw0.workers.dev/?hw=cs61a-hw01#key)
+
+在解压后的 hw01 目录运行以下命令。CLI 需要 Python 3.12 或更高版本。Gleam 作业还需要 Gleam 和 Node.js。
+
+```bash
+python3 mograde.py test 1
+python3 mograde.py login
+python3 mograde.py submit 1
+python3 mograde.py status
+python3 mograde.py submit --extra
+```
+
+test 在本机离线测评，Gleam 首次获取依赖需要网络。submit 会重跑测试，向 /api/61a/submit 发送题号、版本和检查点布尔值。原题与加测分别记录，选做题不进入必做分母。省略题号运行全部必做编程题，--all 包含选做。未通过项目也会上报。语法错误、测试收集不完整、超时或跳过不会提交。客户端可被修改，仅供自测。
+
+部署前应用 migrations/0003_cs61a.sql。通过 GitHub 登录后生成的 ma_ 密钥有效期为 30 天，仅允许查看和提交本人的 CS 61A 自测成绩。服务端只保存摘要。重新生成或撤销即停用旧密钥。该密钥无法读取源码、管理设备或提交其他课程成绩。
+
+### 扩展题目和用例
+
+- cs61a/catalog.py 定义原题映射。用 python3 cs61a/catalog.py /path/to/fa26 从 hw01.zip 到 hw09.zip 生成 catalog.json，检查上游版本及题名后提交清单。
+- 参考 cs61a/extra_hw01.py 为各题编写独立的 pytest 测试，在 EXTRA 中按题号登记每项的测试函数名（省略 test_）。加测文件摘要参与加测版本号，原题成绩不受影响。修改后重新生成清单和下载包，同步更新 Worker。
+- npm test 使用临时数据库验证隔离、分数与请求校验。正式密钥、会话和学生源码不应放入仓库。

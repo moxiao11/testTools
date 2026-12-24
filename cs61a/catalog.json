@@ -1,0 +1,559 @@
+{
+  "cs61a-hw01": {
+    "title": "函数",
+    "lang": "Python",
+    "zip": "63c1176fc0fbb0eee1e10add1de2593abeddf5dd04d63e626817b30ac7d9d7bd",
+    "course": {
+      "q1": {
+        "title": "加上绝对值",
+        "optional": false,
+        "tests": [
+          "hw01.py::hw01.a_plus_abs_b",
+          "tests/a_plus_abs_b_syntax_check.py::tests.a_plus_abs_b_syntax_check.a_plus_abs_b_syntax_check"
+        ],
+        "selectors": [
+          "a_plus_abs_b"
+        ]
+      },
+      "q2": {
+        "title": "三个数选两个",
+        "optional": false,
+        "tests": [
+          "hw01.py::hw01.two_of_three",
+          "tests/two_of_three_syntax_check.py::tests.two_of_three_syntax_check.two_of_three_syntax_check"
+        ],
+        "selectors": [
+          "two_of_three"
+        ]
+      },
+      "q3": {
+        "title": "最大真因数",
+        "optional": false,
+        "tests": [
+          "hw01.py::hw01.largest_factor"
+        ],
+        "selectors": [
+          "largest_factor"
+        ]
+      },
+      "q4": {
+        "title": "冰雹序列",
+        "optional": false,
+        "tests": [
+          "hw01.py::hw01.hailstone"
+        ],
+        "selectors": [
+          "hailstone"
+        ]
+      }
+    },
+    "extra": {
+      "q1": {
+        "title": "加上绝对值",
+        "optional": false,
+        "selectors": [],
+        "tests": [
+          "extra_hw01.py::test_zero",
+          "extra_hw01.py::test_negative_sum"
+        ]
+      },
+      "q2": {
+        "title": "三个数选两个",
+        "optional": false,
+        "selectors": [],
+        "tests": [
+          "extra_hw01.py::test_repeated_min",
+          "extra_hw01.py::test_repeated_max"
+        ]
+      },
+      "q3": {
+        "title": "最大真因数",
+        "optional": false,
+        "selectors": [],
+        "tests": [
+          "extra_hw01.py::test_smallest_prime",
+          "extra_hw01.py::test_square"
+        ]
+      },
+      "q4": {
+        "title": "冰雹序列",
+        "optional": false,
+        "selectors": [],
+        "tests": [
+          "extra_hw01.py::test_even_start",
+          "extra_hw01.py::test_odd_start"
+        ]
+      }
+    },
+    "extraHash": "5a8358158382549a39ba8f3d5ef631c5b0df73afd9347a1b90a4d72fcb684a7f",
+    "courseVersion": "cs61a-fa26-hw01-course-acade808f33e",
+    "extraVersion": "cs61a-fa26-hw01-extra-f4f14fcdcc28"
+  },
+  "cs61a-hw02": {
+    "title": "高阶函数",
+    "lang": "Python",
+    "zip": "c607e5ae22fd474674ef401442ab3b2721a6c33fe61216fcba444e39b1e65d29",
+    "course": {
+      "q1": {
+        "title": "连乘",
+        "optional": false,
+        "tests": [
+          "hw02.py::hw02.product"
+        ],
+        "selectors": [
+          "product"
+        ]
+      },
+      "q2": {
+        "title": "累积",
+        "optional": false,
+        "tests": [
+          "hw02.py::hw02.accumulate",
+          "hw02.py::hw02.summation_using_accumulate",
+          "hw02.py::hw02.product_using_accumulate"
+        ],
+        "selectors": [
+          "accumulate",
+          "summation_using_accumulate",
+          "product_using_accumulate"
+        ]
+      },
+      "q3": {
+        "title": "重复调用",
+        "optional": false,
+        "tests": [
+          "hw02.py::hw02.make_repeater"
+        ],
+        "selectors": [
+          "make_repeater"
+        ]
+      },
+      "q4": {
+        "title": "复合顺序",
+        "optional": false,
+        "tests": [
+          "hw02.py::hw02.composite_identity"
+        ],
+        "selectors": [
+          "composite_identity"
+        ]
+      },
+      "q5": {
+        "title": "丘奇数",
+        "optional": true,
+        "tests": [
+          "hw02.py::hw02.church_to_int",
+          "hw02.py::hw02.add_church",
+          "hw02.py::hw02.mul_church",
+          "hw02.py::hw02.pow_church"
+        ],
+        "selectors": [
+          "church_to_int",
+          "add_church",
+          "mul_church",
+          "pow_church"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hw02-course-ac4c1d0f41e5"
+  },
+  "cs61a-hw03": {
+    "title": "递归",
+    "lang": "Python",
+    "zip": "24b43f53ea76e665253aeaf4b8f60d432d1acf2eb099dbfd7a7a1ae4fb5f517f",
+    "course": {
+      "q1": {
+        "title": "数一数有几个8",
+        "optional": false,
+        "tests": [
+          "hw03.py::hw03.num_eights"
+        ],
+        "selectors": [
+          "num_eights"
+        ]
+      },
+      "q2": {
+        "title": "数位距离",
+        "optional": false,
+        "tests": [
+          "hw03.py::hw03.digit_distance"
+        ],
+        "selectors": [
+          "digit_distance"
+        ]
+      },
+      "q3": {
+        "title": "交错求和",
+        "optional": false,
+        "tests": [
+          "hw03.py::hw03.interleaved_sum"
+        ],
+        "selectors": [
+          "interleaved_sum"
+        ]
+      },
+      "q4": {
+        "title": "硬币找零",
+        "optional": false,
+        "tests": [
+          "hw03.py::hw03.count_coins"
+        ],
+        "selectors": [
+          "count_coins"
+        ]
+      },
+      "q5": {
+        "title": "最大子序列",
+        "optional": false,
+        "tests": [
+          "hw03.py::hw03.max_subseq"
+        ],
+        "selectors": [
+          "max_subseq"
+        ]
+      },
+      "q6": {
+        "title": "汉诺塔",
+        "optional": true,
+        "tests": [
+          "hw03.py::hw03.move_stack"
+        ],
+        "selectors": [
+          "move_stack"
+        ]
+      },
+      "q7": {
+        "title": "匿名阶乘",
+        "optional": true,
+        "tests": [
+          "hw03.py::hw03.make_anonymous_factorial"
+        ],
+        "selectors": [
+          "make_anonymous_factorial"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hw03-course-0fe18de5dada"
+  },
+  "cs61a-hw04": {
+    "title": "递归数据",
+    "lang": "Python",
+    "zip": "618f8f318c77f36506004cbee301afe6f81f2c000a23ce83546baabd41ba94c2",
+    "course": {
+      "q1": {
+        "title": "行星吊饰",
+        "optional": false,
+        "tests": [
+          "hw04.py::hw04.total_mass",
+          "hw04.py::hw04.balanced"
+        ],
+        "selectors": [
+          "total_mass",
+          "balanced"
+        ]
+      },
+      "q2": {
+        "title": "交织链表",
+        "optional": false,
+        "tests": [
+          "hw04.py::hw04.interleave"
+        ],
+        "selectors": [
+          "interleave"
+        ]
+      },
+      "q3": {
+        "title": "背包问题",
+        "optional": false,
+        "tests": [
+          "hw04.py::hw04.knapsack"
+        ],
+        "selectors": [
+          "knapsack"
+        ]
+      },
+      "q4": {
+        "title": "寻找浆果",
+        "optional": false,
+        "tests": [
+          "hw04.py::hw04.berry_finder"
+        ],
+        "selectors": [
+          "berry_finder"
+        ]
+      },
+      "q5": {
+        "title": "最大路径和",
+        "optional": false,
+        "tests": [
+          "hw04.py::hw04.max_path_sum"
+        ],
+        "selectors": [
+          "max_path_sum"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hw04-course-c96fd42e9347"
+  },
+  "cs61a-hw05": {
+    "title": "列表的原地修改",
+    "lang": "Python",
+    "zip": "0cf22e7d2bb6088bd6ae0ce67f734f32188d527c7e99e4912adc5a150f9e84d8",
+    "course": {
+      "q1": {
+        "title": "深层映射",
+        "optional": false,
+        "tests": [
+          "hw05.py::hw05.deep_map"
+        ],
+        "selectors": [
+          "deep_map"
+        ]
+      },
+      "q2": {
+        "title": "所有奇数和",
+        "optional": false,
+        "tests": [
+          "hw05.py::hw05.all_odd_sums"
+        ],
+        "selectors": [
+          "all_odd_sums"
+        ]
+      },
+      "q3": {
+        "title": "逐位加法",
+        "optional": false,
+        "tests": [
+          "hw05.py::hw05.adder"
+        ],
+        "selectors": [
+          "adder"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hw05-course-680bad8e62cd"
+  },
+  "cs61a-hw06": {
+    "title": "类与对象",
+    "lang": "Python",
+    "zip": "fa6167ac59c1ddf5f4e9bf97cd6db73f2c384cf6813c6f957be85346aabfe17f",
+    "course": {
+      "q2": {
+        "title": "免费提现",
+        "optional": false,
+        "tests": [
+          "hw06.py::hw06.Account",
+          "hw06.py::hw06.FreeChecking"
+        ],
+        "selectors": [
+          "Account",
+          "FreeChecking"
+        ]
+      },
+      "q3": {
+        "title": "黄瓜纸牌",
+        "optional": false,
+        "tests": [
+          "hw06.py::hw06.Cucumber"
+        ],
+        "selectors": [
+          "Cucumber"
+        ]
+      },
+      "q4": {
+        "title": "猫",
+        "optional": true,
+        "tests": [
+          "hw06.py::hw06.Cat.__init__",
+          "hw06.py::hw06.Cat.talk",
+          "hw06.py::hw06.Cat.get_hungry",
+          "hw06.py::hw06.Cat.eat"
+        ],
+        "selectors": [
+          "Cat.__init__",
+          "Cat.talk",
+          "Cat.get_hungry",
+          "Cat.eat"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hw06-course-f4e416df93b7"
+  },
+  "cs61a-hw07": {
+    "title": "Gleam 编程",
+    "lang": "Gleam",
+    "zip": "979d5a3d2465563e2d75422130870c4dbfaf44f5d7e7cad8c9f58aefc20653bc",
+    "course": {
+      "q1": {
+        "title": "快速乘方",
+        "optional": false,
+        "tests": [
+          "pow_examples_test",
+          "pow_is_fast_test"
+        ],
+        "selectors": [
+          "pow"
+        ]
+      },
+      "q2": {
+        "title": "最小因数",
+        "optional": false,
+        "tests": [
+          "smallest_factor_examples_test",
+          "smallest_factor_even_test",
+          "smallest_factor_prime_test",
+          "smallest_factor_product_test"
+        ],
+        "selectors": [
+          "smallest_factor"
+        ]
+      },
+      "q3": {
+        "title": "寻找最小值",
+        "optional": false,
+        "tests": [
+          "min_examples_test",
+          "min_range_test",
+          "min_ties_test",
+          "sqrt_examples_test",
+          "sqrt_small_test"
+        ],
+        "selectors": [
+          "min",
+          "sqrt"
+        ]
+      },
+      "q4": {
+        "title": "两两成对",
+        "optional": false,
+        "tests": [
+          "pairs_true_test",
+          "pairs_false_test",
+          "pairs_alignment_test",
+          "pairs_short_test"
+        ],
+        "selectors": [
+          "pairs"
+        ]
+      },
+      "q5": {
+        "title": "最长严格递增子序列",
+        "optional": false,
+        "tests": [
+          "longest_increasing_examples_test",
+          "longest_increasing_strict_test",
+          "longest_increasing_skips_test",
+          "longest_increasing_short_test"
+        ],
+        "selectors": [
+          "longest_increasing"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hw07-course-a55a43e2d2e4"
+  },
+  "cs61a-hw08": {
+    "title": "解释器",
+    "lang": "Gleam",
+    "zip": "baec0f85ab8ccadcc60c633cb9e699c6e0eacb6582d562a74f9e293d27f104bf",
+    "course": {
+      "q1": {
+        "title": "表达式转字符串",
+        "optional": false,
+        "tests": [
+          "to_string_atoms_test",
+          "to_string_binary_test"
+        ],
+        "selectors": [
+          "to_string"
+        ]
+      },
+      "q2": {
+        "title": "表达式求值",
+        "optional": false,
+        "tests": [
+          "eval_integers_test",
+          "eval_variables_test",
+          "eval_name_not_found_test"
+        ],
+        "selectors": [
+          "eval"
+        ]
+      },
+      "q3": {
+        "title": "构造函数",
+        "optional": false,
+        "tests": [
+          "find_duplicates_test",
+          "find_unbound_test",
+          "make_fn_valid_test",
+          "make_fn_duplicates_test",
+          "make_fn_unbound_test"
+        ],
+        "selectors": [
+          "make_fn"
+        ]
+      },
+      "q4": {
+        "title": "应用函数",
+        "optional": false,
+        "tests": [
+          "apply_test",
+          "apply_errors_test"
+        ],
+        "selectors": [
+          "apply"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hw08-course-ded1e8d37182"
+  },
+  "cs61a-hw09": {
+    "title": "SQL 查询",
+    "lang": "SQL",
+    "zip": "4ea8e62e57ac8cdcd6db5f6c09df345f832205c56ca5d1bb0a92dce4a7e85cf7",
+    "course": {
+      "q1": {
+        "title": "按亲代身高排序",
+        "optional": false,
+        "tests": [
+          "tests/by_parent_height.py::tests.by_parent_height.by_parent_height"
+        ],
+        "selectors": [
+          "by_parent_height"
+        ]
+      },
+      "q2": {
+        "title": "狗的体型",
+        "optional": false,
+        "tests": [
+          "tests/size_of_dogs.py::tests.size_of_dogs.size_of_dogs"
+        ],
+        "selectors": [
+          "size_of_dogs"
+        ]
+      },
+      "q3": {
+        "title": "同胞描述句",
+        "optional": false,
+        "tests": [
+          "tests/sentences.py::tests.sentences.sentences"
+        ],
+        "selectors": [
+          "sentences"
+        ]
+      },
+      "q4": {
+        "title": "身高波动范围",
+        "optional": false,
+        "tests": [
+          "tests/low_variance.py::tests.low_variance.low_variance"
+        ],
+        "selectors": [
+          "low_variance"
+        ]
+      }
+    },
+    "courseVersion": "cs61a-fa26-hw09-course-f7b539f21c16"
+  }
+}

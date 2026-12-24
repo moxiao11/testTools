@@ -1,3 +1,4 @@
+import { assignment, berkeley } from './cs61a'
 import { Hono, type Context } from 'hono'
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
 import { bodyLimit } from 'hono/body-limit'
@@ -61,6 +62,7 @@ app.use('/api/*', async (c, next) => {
 const smallBody = bodyLimit({ maxSize: 8192, onError: c => c.json({error:'结果超出 8 KiB'}, 413) })
 app.use('/api/*', (c,next) => isUpload(c) ? next() : smallBody(c,next))
 app.route('/api/source', sources(async c=>(await session(c))?.owner,sha,random))
+app.route('/api/61a', berkeley(session,sha,random))
 app.onError((_, c) => c.json({error:'服务暂时不可用，请稍后重试'}, 500))
 
 app.post('/api/guest', async c => {
@@ -69,7 +71,7 @@ app.post('/api/guest', async c => {
 })
 function returnTo(hw?: string, keyDialog?: string, error = false, track?: string) {
   const params = new URLSearchParams()
-  if (courseFor(hw)) params.set('hw', hw!)
+  if (courseFor(hw) || assignment(hw)) params.set('hw', hw!)
   if (track === 'extra') params.set('track', 'extra')
   if (error) params.set('error', 'oauth')
   return '/' + (params.size ? '?' + params : '') + (keyDialog === 'key' ? '#key' : '')
@@ -82,7 +84,7 @@ app.get('/api/github', async c => {
   if (!oauth(c)) return c.redirect(returnTo(hw, back, true, track))
   const state = random()
   const verifier = random()
-  const context = [state, verifier, courseFor(hw) ? hw : 'hw0', back === 'key' ? 'key' : 'home', track]
+  const context = [state, verifier, courseFor(hw) || assignment(hw) ? hw : 'hw0', back === 'key' ? 'key' : 'home', track]
   setCookie(c, 'mg_state', context.join('.'), cookie(c, 600))
   const query = new URLSearchParams({
     client_id: c.env.GITHUB_CLIENT_ID!, state,

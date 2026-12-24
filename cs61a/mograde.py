@@ -1,0 +1,161 @@
+"""CS 61A · 2026 秋季 · 本地公开测试与 MoGrade 自测。"""
+import argparse
+import getpass
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent
+SITE = 'https://mograde-hw0.mograde-hw0.workers.dev'
+KEY = Path.home() / '.config/mograde/cs61a'
+SPEC = json.loads((ROOT / 'mograde.json').read_text(encoding='utf-8'))
+HW = SPEC['id']
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def api(route, key, payload=None):
+    if not re.fullmatch(r'ma_[0-9a-f]{64}', key):
+        raise ValueError('请使用 CS 61A 密钥。')
+    req = urllib.request.Request(SITE+'/api/61a/'+route,
+        data=json.dumps(payload).encode() if payload else None,
+        headers={'Authorization':'Bearer '+key, 'Content-Type':'application/json'})
+    try:
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=20) as res:
+            return json.load(res)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 401:
+            raise ValueError('密钥已撤销或失效，运行 python3 mograde.py login 重新登录。') from None
+        raise ValueError(f'MoGrade 请求失败（HTTP {exc.code}），请检查版本或稍后重试。') from None
+
+
+def run(cmd):
+    p = subprocess.run(cmd, cwd=ROOT, timeout=120, text=True, errors='replace',
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        env={**os.environ, 'PYTHONPATH':str(ROOT/'.grader'), 'PYTEST_ADDOPTS':'',
+             'PYTEST_DISABLE_PLUGIN_AUTOLOAD':'1','PYTHONDONTWRITEBYTECODE':'1'})
+    return p.returncode, p.stdout
+
+
+def check(groups, track):
+    tests = [case for g in groups.values() for case in g['tests']]
+    if SPEC['lang'] == 'Gleam' and track == 'course':
+        exe = shutil.which('gleam') or str(ROOT.parent/'.tools/gleam')
+        selectors = [name for g in groups.values() for name in g['selectors']]
+        rc, log = run([exe, 'test', '--', *selectors])
+        rows = [(name, result=='pass') for result, name in
+                re.findall(r'^  (pass|FAIL)  (\w+)\s*$', log, re.M)]
+        if '    Running ' in log:
+            log = log[log.rfind('    Running '):]
+    else:
+        if sys.version_info < (3, 12):
+            raise ValueError('请用 Python 3.12 或更新版本运行。')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'results.xml'
+            rc, log = run([sys.executable,'-m','pytest','-q','--tb=short','-p','no:cacheprovider',
+                           '--junitxml='+str(path), *tests])
+            if rc not in (0,1) or not path.exists():
+                print(log)
+                raise ValueError('未能完整执行测试，请先修复语法或环境错误。')
+            rows = []
+            for node in ET.parse(path).iter('testcase'):
+                if node.find('error') is not None or node.find('skipped') is not None:
+                    print(log)
+                    raise ValueError('测试发生错误或被跳过，不记录本次成绩。')
+                name = node.get('classname','').replace('.', '/')+'.py::'+node.get('name','')
+                rows.append((name, node.find('failure') is None))
+    if rc or sorted(name for name,_ in rows) != sorted(tests):
+        print(log.rstrip())
+    if sorted(name for name,_ in rows) != sorted(tests) or rc != int(any(not ok for _,ok in rows)):
+        raise ValueError('测试项或退出状态不符，未提交。请检查原始文件和测试环境。')
+    scores = dict(rows)
+    return {q:[scores[name] for name in g['tests']] for q,g in groups.items()}
+
+
+def report(groups, results):
+    for q, values in results.items():
+        g = groups[q]
+        print(f"{q.upper()} · {g['title']}   {sum(values)}/{len(values)}")
+        for name, ok in zip(g['tests'], values):
+            print('  ✓ 通过' if ok else '  × 未通过', name.split('::')[-1])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=['login','logout','test','submit','status'])
+    parser.add_argument('question', nargs='?', help='题号，例如 1 或 q1。省略时测全部必做编程题。')
+    parser.add_argument('--extra', action='store_true', help='独立加测')
+    parser.add_argument('--all', action='store_true', help='包含选做题')
+    args = parser.parse_args()
+    track = 'extra' if args.extra else 'course'
+    if track not in SPEC:
+        parser.error('本作业尚未发布加测。')
+    groups = SPEC[track]
+    version = SPEC[track+'Version']
+    page = '?hw='+HW+'&track='+track
+    if args.action == 'logout':
+        KEY.unlink(missing_ok=True)
+        print('已移除本地密钥。若需要停用所有副本，请在网页撤销。')
+        return 0
+    if args.action == 'login':
+        if not sys.stdin.isatty():
+            parser.error('请在交互式终端登录，勿在命令参数中填写密钥。')
+        print('请在浏览器用 GitHub 登录，生成 CS 61A 密钥：\n'+SITE+'/'+page+'#key')
+        key = getpass.getpass('粘贴密钥并回车（输入隐藏）：').strip()
+        api('status'+page, key)
+        KEY.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode='w', dir=KEY.parent, delete=False) as tmp:
+            tmp.write(key)
+        os.replace(tmp.name, KEY)
+        print('登录成功，九份作业共用此密钥。')
+        return 0
+    if args.action != 'test':
+        if not KEY.is_file() or KEY.is_symlink() or (os.name=='posix' and KEY.stat().st_mode & 0o077):
+            raise ValueError('请先运行 python3 mograde.py login。')
+        key = KEY.read_text().strip()
+        summary = api('status'+page, key)
+        if summary['version'] != version:
+            raise ValueError('作业版本不一致，请下载最新作业包并保留已写代码。')
+        if args.action == 'status':
+            best = {s['problem']:s['best'] for s in summary['scores']}
+            for q,g in groups.items():
+                print(q.upper(), g['title'], best.get(q,'–'), '/', len(g['tests']))
+            print(SITE+'/'+page)
+            return 0
+    if args.question:
+        q = args.question.lower()
+        if q.isdigit():
+            q = 'q'+str(int(q))
+        if q not in groups or args.all:
+            parser.error('请单独指定编程题号：'+', '.join(groups))
+        groups = {q:groups[q]}
+    elif not args.all:
+        groups = {q:g for q,g in groups.items() if not g['optional']}
+    results = check(groups, track)
+    report(groups, results)
+    if args.action == 'submit':
+        response = api('submit', key, dict(hw=HW,track=track,version=version,results=results))
+        if response.get('recorded') != len(groups):
+            raise ValueError('未确认写入，请用 status 核对。')
+        print('本次结果已保存到', SITE+'/'+page)
+    return int(not all(all(checks) for checks in results.values()))
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except subprocess.TimeoutExpired:
+        sys.exit('测试运行超过 120 秒，已停止。未提交。')
+    except (OSError, ValueError, ET.ParseError) as exc:
+        sys.exit('操作未完成：'+str(exc))

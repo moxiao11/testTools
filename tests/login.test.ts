@@ -236,3 +236,49 @@ test('私有同步限制设备写入、Colab 读取、保留十版，隔离账�
   await session('revoke','github:1',{})
   assert.equal((await get(read)).status,401)
 })
+
+test('CS61A 命令行按题保存，独立于加测、CMU、访客和其他 GitHub 账号',async t=>{
+  const {db,env}=fixture()
+  t.after(()=>db.close())
+  const {assignments}=await import('../worker/cs61a')
+  for(const user of ['guest:1','github:1','github:2']){
+    db.prepare('INSERT INTO sessions VALUES (?,?,?,unixepoch()+600)').run(sha(user),user,'test')
+  }
+  const call=(route:string, auth:string, body?:object)=>app.request(origin+'/api/'+route,{
+    method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+    headers:{...(auth.includes(':')?{Cookie:'mg_session='+auth}:{Authorization:'Bearer '+auth}),'Content-Type':'application/json'}
+  },env)
+  const issue=(user:string)=>call('61a/key',user,{action:'issue'})
+  const get=async(r:Promise<Response>)=>(await r).json() as Promise<any>
+  assert.equal((await issue('guest:1')).status,403)
+  const key=(await get(issue('github:1'))).key
+  const post=(body:object)=>call('61a/submit',key,body)
+  const status='61a/status?hw=cs61a-hw01'
+  const view=(auth=key,extra=false)=>get(call(status+(extra?'&track=extra':''),auth))
+  assert.equal((await call('source/hw0',key)).status,401)
+  assert.equal((await call('status?hw=hw0',key)).status,401)
+  for(const [hw,entry] of Object.entries(assignments)){
+    const results=Object.fromEntries(Object.entries(entry.course).map(([q,g])=>[q,g.tests.map(()=>true)]))
+    const data={hw,track:'course',version:entry.courseVersion,results}
+    assert.equal((await post({...data,results:{...results,q100:[true]}})).status,400)
+    assert.equal((await post({...data,results:{q1:[1]}})).status,400)
+    assert.equal((await post(data)).status,200)
+    const grades=await get(call('61a/status?hw='+hw,key))
+    assert.equal(grades.history.length,Object.keys(results).length)
+  }
+  const hw='cs61a-hw01', entry=assignments[hw]
+  const record={hw,track:'course',version:entry.courseVersion,results:{q1:[false,true]}}
+  assert.equal((await post(record)).status,200)
+  assert.equal((await post({...record,track:'extra'})).status,400)
+  assert.equal((await post({...record,track:'extra',version:entry.extraVersion})).status,200)
+  const data=await view('github:1')
+  assert.equal(data.history.length,5)
+  assert.equal(data.scores.find((x:any)=>x.problem==='q1').best,2)
+  assert.equal((await view(key,true)).history.length,1)
+  assert.equal((await view('github:2')).history.length,0)
+  assert.equal((await view('guest:1')).history.length,0)
+  await issue('github:1')
+  assert.equal((await post(record)).status,401)
+  await call('61a/key','github:1',{action:'revoke'})
+  assert.equal((await view('github:1')).active,false)
+})

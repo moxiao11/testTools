@@ -1,0 +1,86 @@
+import { Hono, type Context } from 'hono'
+import manifest from '../cs61a/catalog.json'
+import type { Env } from './index'
+
+type Question = { title:string, optional:boolean, tests:string[], selectors:string[] }
+type Groups = Record<string,Question>
+export type Assignment = {
+  title:string, lang:string, course:Groups, courseVersion:string, extra?:Groups, extraVersion?:string
+}
+export const assignments: Record<string,Assignment> = manifest
+export function assignment(hw:unknown) {
+  return typeof hw==='string' && Object.hasOwn(assignments,hw) ? assignments[hw] : undefined
+}
+type C = Context<Env>
+type User = {owner:string,label:string}
+
+export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>Promise<string>, random:()=>string) {
+  const api=new Hono<Env>()
+  const github=async (c:C)=>{
+    const user=await session(c)
+    if(user?.owner.startsWith('github:')) return user
+  }
+  const cli=async (c:C)=>{
+    const token=c.req.header('Authorization')?.match(/^Bearer (ma_[a-f0-9]{64})$/)?.[1]
+    if(token) return c.env.DB.prepare('SELECT owner FROM cs61a_keys WHERE digest=? AND expires>unixepoch()')
+      .bind(await digest(token)).first<string>('owner')
+  }
+  const unauthorized=(c:C)=>c.json({error:'CS 61A 密钥无效或已过期，请重新运行 python3 mograde.py login。'},401)
+  api.post('/key',async c=>{
+    const user=await github(c)
+    if(!user) return c.json({error:'请先通过 GitHub 登录'},403)
+    const body=await c.req.json<{action?:unknown}>().catch(()=>null)
+    if(body?.action==='revoke'){
+      await c.env.DB.prepare('DELETE FROM cs61a_keys WHERE owner=?').bind(user.owner).run()
+      return c.json({ok:true})
+    }
+    if(body?.action!=='issue')return c.json({error:'未知操作'},400)
+    const key='ma_'+random()
+    await c.env.DB.prepare('INSERT OR REPLACE INTO cs61a_keys VALUES(?,?,unixepoch()+2592000)')
+      .bind(user.owner,await digest(key)).run()
+    return c.json({key})
+  })
+  api.get('/status',async c=>{
+    const hw=assignment(c.req.query('hw'))
+    const track=c.req.query('track')||'course'
+    if(!hw || (track!=='course' && track!=='extra') || !hw[track])return c.json({error:'暂无这份作业或加测'},404)
+    const version=track==='extra'?hw.extraVersion!:hw.courseVersion
+    const browser=c.req.header('Authorization')===undefined
+    const user=browser?await github(c):undefined
+    const owner=browser?user?.owner:await cli(c)
+    if(!browser&&!owner)return unauthorized(c)
+    const base={label:user?.label??null,version}
+    if(!owner)return c.json({...base,scores:[],history:[],active:false})
+    const db=c.env.DB
+    const [scores,history,active]=await db.batch([
+      db.prepare('SELECT problem,max(passed) AS best,count(*) AS attempts FROM attempts WHERE owner=? AND version=? GROUP BY problem').bind(owner,version),
+      db.prepare('SELECT id,problem,passed,total,checks,created FROM attempts WHERE owner=? AND version=? ORDER BY id DESC LIMIT 40').bind(owner,version),
+      db.prepare('SELECT expires FROM cs61a_keys WHERE owner=? AND expires>unixepoch()').bind(owner)
+    ])
+    return c.json({...base,scores:scores.results,history:history.results,active:!!active.results.length})
+  })
+  api.post('/submit',async c=>{
+    const owner=await cli(c)
+    if(!owner)return unauthorized(c)
+    const body=await c.req.json<Record<string,unknown>>().catch(()=>null)
+    const hw=assignment(body?.hw)
+    const track=body?.track
+    const invalid=()=>c.json({error:'题号、版本或检查点与作业不一致，请检查作业包。'},400)
+    if(!hw||!body||(track!=='course'&&track!=='extra'))return invalid()
+    const groups=hw[track]
+    const version=track==='extra'?hw.extraVersion:hw.courseVersion
+    if(!groups||!version||body.version!==version||!body.results||typeof body.results!=='object'||Array.isArray(body.results))return invalid()
+    const db=c.env.DB
+    const statements=[]
+    for(const [problem,checks] of Object.entries(body.results)){
+      if(!Object.hasOwn(groups,problem)||!Array.isArray(checks)||checks.length!==groups[problem].tests.length||
+         !checks.every(x=>typeof x==='boolean'))return invalid()
+      statements.push(db.prepare('INSERT INTO attempts(owner,version,problem,checks,passed,total) VALUES(?,?,?,?,?,?)')
+        .bind(owner,version,problem,JSON.stringify(checks),checks.filter(Boolean).length,checks.length))
+    }
+    if(!statements.length)return invalid()
+    await db.batch(statements)
+    return c.json({ok:true,version,recorded:statements.length})
+  })
+  return api
+}
