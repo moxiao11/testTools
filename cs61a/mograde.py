@@ -1,5 +1,6 @@
 """CS 61A Fall 2026: run public tests locally and record results on MoGrade."""
 import argparse
+from contextlib import ExitStack
 import hashlib
 import getpass
 import json
@@ -19,6 +20,7 @@ SITE = 'https://mograde-hw0.mograde-hw0.workers.dev'
 KEY = Path.home() / '.config/mograde/cs61a'
 SPEC = json.loads((ROOT / 'mograde.json').read_text(encoding='utf-8'))
 HW = SPEC['id']
+EMBEDDED = {}
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -59,7 +61,29 @@ def run(cmd):
     return p.returncode, p.stdout
 
 
+def remove_generated(path, original):
+    # Keep any replacement or edits made while the tests were running.
+    if not path.is_symlink() and path.is_file() and path.read_bytes() == original:
+        path.unlink()
+
+
 def check(groups, track, verbose=False):
+    with ExitStack() as cleanup:
+        if track == 'extra' and EMBEDDED:
+            # The single project runner carries its tests. Never replace existing files.
+            for name, digest in SPEC['extraFiles'].items():
+                path = ROOT/name
+                if path.resolve() != path:
+                    raise ValueError(f'测试文件路径不是普通路径：{name}')
+                content = EMBEDDED[digest].encode('utf8')
+                if not path.exists():
+                    with path.open('xb') as out:
+                        out.write(content)
+                    cleanup.callback(remove_generated, path, content)
+        return run_checks(groups, track, verbose)
+
+
+def run_checks(groups, track, verbose):
     if track == 'extra':
         for name, expected in SPEC['extraFiles'].items():
             raw = (ROOT/name).read_bytes().replace(b'\r\n', b'\n')
@@ -191,6 +215,8 @@ def main():
     elif not args.all:
         groups = {q:g for q,g in groups.items() if not g['optional']}
     if args.action == 'unlock':
+        if track == 'extra':
+            parser.error('加测无需解锁，请直接运行 test --extra。')
         if not args.question or not groups[q].get('interactive'):
             parser.error('请指定一道交互题的题号。')
         if sys.version_info < (3, 12):

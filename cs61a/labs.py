@@ -74,6 +74,9 @@ def build(source):
         version = digest(json.dumps([groups, checksum]).encode())[:12]
         catalog['cs61a-'+lab] = dict(title=title, lang=lang, zip=checksum, course=groups,
                                      courseVersion=f'cs61a-fa26-{lab}-course-{version}')
+    from extended import attach
+    for key, entry in catalog.items():
+        attach(key[6:], entry)
     return catalog
 
 

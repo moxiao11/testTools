@@ -131,7 +131,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
 <main class="berkeley">
   <div class="course-nav">
     <div class="tracks" aria-label="切换作业类型">
-      <a v-for="[name,first] in sections" :key="name" :href="'/?hw=cs61a-'+first+tabHash" :aria-current="section===name?'true':undefined">{{name}}</a>
+      <a v-for="[name,first] in sections" :key="name" :href="'/?hw=cs61a-'+first+(extra && assignments['cs61a-'+first].extra?'&track=extra':'')+tabHash" :aria-current="section===name?'true':undefined">{{name}}</a>
     </div>
     <div v-if="siblings.length>1" class="assignments" aria-label="切换作业">
       <a v-for="k in siblings" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{shortName(k)}}</a>
@@ -145,8 +145,8 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <div class="intro">
       <div class="eyebrow">UC BERKELEY <span>✦</span> CS 61A · FALL 2026</div>
       <h1>{{course.title}} <i v-if="section!=='Contest'">{{shortName(id)}}</i></h1>
-      <p v-if="notice">{{notice}}</p>
-      <p v-else>{{legacy?'初版加测 · 保留历史成绩，仅供查看。':extra?'本地加测 · '+rows.reduce((n,r)=>n+r.total,0)+' 个检查点，单独计分。':course.lang+' · 在本地写代码，按题提交自测结果。'}}</p>
+      <p v-if="notice && !extra">{{notice}}</p>
+      <p v-else>{{legacy?'初版加测 · 保留历史成绩，仅供查看。':extra?'本地加测 · '+rows.reduce((n,r)=>n+r.total,0)+' 个检查点，单独计分。'+(hw.startsWith('animator')?'覆盖 Q1–Q8 解释器。':''):course.lang+' · 在本地写代码，按题提交自测结果。'}}</p>
       <div class="flex actions">
         <a class="primary" :href="guide"><BookOpen :size="16"/>中文题面</a>
         <a class="btn" :href="zip"><Download :size="16"/>{{course.directory?'原版下载':'作业包'}}</a>

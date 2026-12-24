@@ -66,6 +66,10 @@ def build(folder):
         digest = sha(json.dumps([groups, sha((folder/(slug+'.zip')).read_bytes())]).encode())[:12]
         catalog[key] = dict(title=title, code=short, directory=slug, lang=lang, course=groups,
                             courseVersion=f'cs61a-fa26-{slug}-course-{digest}')
+    from extended import attach
+    for entry in catalog.values():
+        if entry['directory'] != 'hog_contest':
+            attach(entry['directory'], entry)
     return catalog
 
 
@@ -75,6 +79,15 @@ def standalone(catalog):
     marker = next(line for line in cli.splitlines() if line.startswith('SPEC = '))
     entries = {g['directory']:dict(id=k,**g) for k,g in catalog.items()}
     data = json.dumps(entries,ensure_ascii=False,indent=2)
+    # Store shared files only once, addressed by the same hashes as the manifest.
+    sources = {}
+    for entry in catalog.values():
+        for path, digest in entry.get('extraFiles', {}).items():
+            local = 'extra_animator.gleam' if path == 'test/mograde_extra.gleam' else path
+            content = (HERE/local).read_bytes()
+            assert sha(content) == digest, 'Regenerate projects.json after editing extra tests'
+            sources[digest] = content.decode('utf8')
+    cli = cli.replace('EMBEDDED = {}', 'EMBEDDED = ' + repr(sources))
     preamble = '''PROJECTS = json.loads(r"""'''+data+'''""")
 try:
     info = json.loads((ROOT / 'grader.json').read_bytes())

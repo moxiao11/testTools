@@ -195,7 +195,7 @@ python3 mograde.py test --all
 python3 mograde.py submit --all
 ```
 
-交互题通过课程自带的 `pytest --unlock` 在本机作答。未答完的交互题不上传，其他已测试题照常记录。实验使用原课公开测试，`--extra` 仅用于 HW。
+交互题通过课程自带的 `pytest --unlock` 在本机作答。未答完的交互题不上传，其他已测试题照常记录。实验的加测覆盖 55 道编程题。
 
 ### Project 和 Contest
 
@@ -205,7 +205,16 @@ python3 mograde.py submit --all
 
 Animator 两个版本各自记录 Q1–Q12。Q9–Q11 只检查界面标识，Q12 检查扩展说明，部署和录像请参照原课要求。[Hog 策略赛](https://moxiao11.github.io/courses/cs61a/#contest)只记录策略格式检查结果，不计算胜率或提交排行榜。
 
+### Lab 和 Project 加测
+
+`python3 mograde.py test --extra --all` 会在本机运行本次实验或项目的全部加测。把 `test` 换成 `submit` 可保存结果，`python3 mograde.py status --extra` 查看最佳成绩。只测某题时用题号替换 `--all`，例如 `python3 mograde.py test q8a --extra`。
+
+Lab 00–11 共 1,848 个检查点，跳过交互问答。Hog 从 Q1 开始，Cats 和 Ants 包含选做题，Animator 两个版本分别记录解释器 Q1–Q8。项目脚本已内嵌加测，运行时按需写入临时测试文件，退出时清理本次生成的文件。旧项目直接更新脚本即可。策略赛仍只检查格式。
+
 ### 扩展题目和用例
+
+- 修改 Lab 或项目的 Python、SQL 用例后重建对应清单。Gleam 用例先运行 `python3 cs61a/generate_more.py`。Lab、Project 和 HW 的原题版本号都不依赖加测内容。
+
 
 - 在本地准备 `fa26/hw01.zip` 至 `hw09.zip`，另将 `lab00.zip` 至 `lab11.zip` 放进 `fa26/labs`。运行 `python3 cs61a/labs.py /path/to/fa26/labs` 生成 Lab 清单。
 - 将原版 `hog.zip`、`cats.zip`、`ants.zip`、`animator.zip`、`animator-ts.zip`、`hog_contest.zip` 放进 `fa26/projects`。运行 `python3 cs61a/projects.py /path/to/fa26/projects` 更新项目测试清单。
