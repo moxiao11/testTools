@@ -1,0 +1,262 @@
+import { Hono, type Context } from 'hono'
+import { getCookie } from 'hono/cookie'
+import { html } from 'hono/html'
+import type { Env } from './index'
+import { assignments } from './cs61a'
+import { courses, totals } from './course'
+import { problems, version } from './grade'
+
+type Unit = {
+  id: string
+  group: 'homework' | 'lab' | 'project' | 'cmu'
+  version: string
+  required: Record<string, number>
+}
+const units: Unit[] = [{ id: 'hw0', group: 'cmu', version, required: problems }]
+for (const [id, course] of Object.entries(courses))
+  units.push({ id, group: 'cmu', version: course.version, required: totals(course) })
+for (const [id, item] of Object.entries(assignments)) {
+  if (id.endsWith('-contest')) continue
+  const group = id.startsWith('cs61a-hw') ? 'homework' : id.startsWith('cs61a-lab') ? 'lab' : 'project'
+  const required = Object.fromEntries(
+    Object.entries(item.course)
+      .filter(([, q]) => !q.optional)
+      .map(([name, q]) => [name, q.tests.length]),
+  )
+  if (Object.keys(required).length) units.push({ id, group, version: item.courseVersion, required })
+}
+
+type Score = { version: string; problem: string; best: number; latest: number; created: number }
+async function summarize(db: D1Database, owner: string) {
+  const scores = await db
+    .prepare(
+      `SELECT version, problem, MAX(passed) AS best,
+    MAX(id) AS latest, MAX(created) AS created FROM attempts
+    WHERE owner=? AND version IN (${units.map(() => '?').join(',')}) GROUP BY version, problem`,
+    )
+    .bind(owner, ...units.map((u) => u.version))
+    .all<Score>()
+  const groups = new Map<string, { done: number; total: number }>()
+  const finished = new Set<string>()
+  const canonical = (id: string) => (id === 'cs61a-animator-ts' ? 'cs61a-animator' : id)
+  const started: { id: string; latest: number; created: number }[] = []
+  const counted = new Set<string>()
+  for (const unit of units) {
+    const key = canonical(unit.id)
+    const stats = groups.get(unit.group) || { done: 0, total: 0 }
+    groups.set(unit.group, stats)
+    if (!counted.has(key)) stats.total++
+    counted.add(key)
+    const rows = scores.results.filter(
+      (r) => r.version === unit.version && Object.hasOwn(unit.required, r.problem),
+    )
+    if (!rows.length) continue
+    const last = rows.reduce((a, b) => (a.latest > b.latest ? a : b))
+    started.push({ id: unit.id, latest: last.latest, created: last.created })
+    // Each variant must pass on its own. Never combine checks across languages.
+    if (
+      !finished.has(key) &&
+      Object.entries(unit.required).every(([name, n]) => rows.some((r) => r.problem === name && r.best === n))
+    ) {
+      finished.add(key)
+      stats.done++
+    }
+  }
+  started.sort((a, b) => b.latest - a.latest)
+  const last = started[0]
+  const lastGroup = units.find((u) => u.id === last?.id)?.group
+  const next =
+    started.find((s) => !finished.has(canonical(s.id))) ??
+    units.find((u) => u.group === lastGroup && !finished.has(canonical(u.id))) ??
+    units.find((u) => u.group === 'lab' && !finished.has(canonical(u.id))) ??
+    units.find((u) => !finished.has(canonical(u.id)))
+  return {
+    groups: Object.fromEntries(groups),
+    last: last ? { id: last.id, created: last.created } : null,
+    next: next?.id ?? null,
+  }
+}
+
+type C = Context<Env>
+type User = { owner: string; label: string }
+const blog = (c: C) =>
+  new URL(c.req.url).origin === 'http://127.0.0.1:8797'
+    ? 'http://127.0.0.1:4378'
+    : 'https://moxiao11.github.io'
+
+export function progress(
+  session: (c: C) => Promise<User | null>,
+  digest: (s: string) => Promise<string>,
+  random: () => string,
+) {
+  const api = new Hono<Env>()
+  api.get('/connect', async (c) => {
+    const account = await session(c)
+    const signedIn = account?.owner.startsWith('github:')
+    const nonce = random()
+    c.header(
+      'Content-Security-Policy',
+      `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; form-action 'none'`,
+    )
+    c.header('X-Frame-Options', 'DENY')
+    return c.html(
+      html`<!doctype html>
+        <html lang="zh-CN">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width,initial-scale=1" />
+            <title>连接学习进度 · MoGrade</title>
+            <style nonce="${nonce}">
+              body {
+                margin: 0;
+                background: #f4f8ff;
+                color: #172239;
+                font:
+                  16px/1.8 system-ui,
+                  sans-serif;
+              }
+              main {
+                max-width: 24rem;
+                margin: 9vh auto;
+                padding: 2rem;
+              }
+              b {
+                color: #2764ed;
+              }
+              h1 {
+                font-size: 1.55rem;
+              }
+              p {
+                color: #46546a;
+              }
+              small {
+                display: block;
+                margin: 1rem 0;
+              }
+              a,
+              button {
+                display: inline-block;
+                padding: 0.6rem 1.15rem;
+                border: 0;
+                border-radius: 0.8rem;
+                color: white;
+                background: #2764ed;
+                text-decoration: none;
+                cursor: pointer;
+                font: inherit;
+              }
+              #cancel {
+                color: #526181;
+                background: none;
+              }
+              [hidden] {
+                display: none;
+              }
+            </style>
+          </head>
+          <body>
+            <main>
+              <b>MoGrade × Moxiao</b>
+              <h1>在手记里查看学习进度</h1>
+              ${signedIn ? html`<p>当前账号 <strong>@${account!.label}</strong></p>` : ''}
+              <p>连接后，${blog(c)} 可以显示你的 CS 61A 和 CMU 作业完成数、最近提交时间和下次要做的作业。</p>
+              <small
+                >授权只读，最长 12 小时。源码、单题成绩和提交密钥都留在 MoGrade。退出登录后连接失效。</small
+              >
+              <p role="status">${c.req.query('error') ? 'GitHub 登录未完成，请重试。' : ''}</p>
+              ${
+                signedIn
+                  ? html`<button id="connect">允许查看进度</button>`
+                  : html`<a href="/api/github?back=blog">用 GitHub 登录</a>`
+              }
+              <button id="cancel">取消</button>
+              <script nonce="${nonce}">
+                const statusLine = document.querySelector('[role=status]')
+                const button = document.querySelector('#connect')
+                const cancel = document.querySelector('#cancel')
+                cancel.onclick = () => window.close()
+                if (button) {
+                  const origin = '${blog(c)}'
+                  button.disabled = true
+                  const timer = setTimeout(() => {
+                    statusLine.textContent = '已登录。请关闭本页，回到博客再次点击「连接 MoGrade」。'
+                    cancel.textContent = '关闭'
+                  }, 2500)
+                  window.addEventListener('message', (event) => {
+                    if (event.origin !== origin || event.source !== opener || event.data !== 'blog:ready')
+                      return
+                    clearTimeout(timer)
+                    statusLine.textContent = ''
+                    button.disabled = false
+                  })
+                  if (opener) opener.postMessage('mograde:ready', origin)
+                  button.onclick = async () => {
+                    button.disabled = true
+                    try {
+                      const reply = await fetch('/api/blog/grant', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: '{}',
+                      })
+                      if (!reply.ok) throw Error()
+                      const { key } = await reply.json()
+                      opener.postMessage({ type: 'mograde:connected', key }, origin)
+                      window.close()
+                    } catch {
+                      statusLine.textContent = '连接失败，请刷新本页后再试。'
+                      button.disabled = false
+                    }
+                  }
+                }
+              </script>
+            </main>
+          </body>
+        </html>`,
+    )
+  })
+
+  api.post('/grant', async (c) => {
+    const account = await session(c)
+    if (!account?.owner.startsWith('github:')) return c.json({ error: '请登录 GitHub' }, 403)
+    const key = 'mp_' + random()
+    const sid = await digest(getCookie(c, 'mg_session')!)
+    await c.env.DB.batch([
+      c.env.DB.prepare('DELETE FROM blog_progress WHERE expires<=unixepoch()'),
+      c.env.DB.prepare('INSERT INTO blog_progress VALUES(?,?,unixepoch()+43200)').bind(
+        await digest(key),
+        sid,
+      ),
+    ])
+    return c.json({ key })
+  })
+
+  api.use('/progress', async (c, next) => {
+    c.header('Vary', 'Origin')
+    if (c.req.header('Origin') !== blog(c)) return c.json({ error: '来源不符' }, 403)
+    c.header('Access-Control-Allow-Origin', blog(c))
+    if (c.req.method === 'OPTIONS') {
+      c.header('Access-Control-Allow-Headers', 'Authorization')
+      c.header('Access-Control-Allow-Methods', 'GET, DELETE')
+      return c.body(null, 204)
+    }
+    await next()
+  })
+  api.on(['GET', 'DELETE'], '/progress', async (c) => {
+    const key = c.req.header('Authorization')?.match(/^Bearer (mp_[0-9a-f]{64})$/)?.[1]
+    if (!key) return c.json({ error: '请先连接 MoGrade' }, 401)
+    const hash = await digest(key)
+    if (c.req.method === 'DELETE') {
+      await c.env.DB.prepare('DELETE FROM blog_progress WHERE digest=?').bind(hash).run()
+      return c.body(null, 204)
+    }
+    const owner = await c.env.DB.prepare(
+      `SELECT s.owner FROM blog_progress g JOIN sessions s ON g.session_digest=s.digest
+      WHERE g.digest=? AND g.expires>unixepoch() AND s.expires>unixepoch()`,
+    )
+      .bind(hash)
+      .first<string>('owner')
+    if (!owner?.startsWith('github:')) return c.json({ error: '连接已过期' }, 401)
+    return c.json(await summarize(c.env.DB, owner))
+  })
+  return api
+}

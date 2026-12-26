@@ -109,6 +109,7 @@ test('同一 GitHub 用户跨浏览器访问成绩，访客历史与密钥保持
     assert.match(complete.headers.getSetCookie().find(c=>c.startsWith('mg_session='))!, /Secure.*HttpOnly|HttpOnly.*Secure/i)
   }
   await signIn(a)
+  await signIn(browser(),'back=blog','/api/blog/connect')
   assert.notEqual(a.cookies.get('mg_session'),sid)
   assert.equal((await a.view()).label,login)
   assert.equal((await a.view()).active,false)
@@ -123,7 +124,7 @@ test('同一 GitHub 用户跨浏览器访问成绩，访客历史与密钥保持
   const other = browser()
   await signIn(other,'hw=cs61a-hw09&track=extra&back=history','/?hw=cs61a-hw09&track=extra#history')
   assert.equal((await other.view()).history.length,0)
-  assert.equal(fetch.mock.calls.length,6)
+  assert.equal(fetch.mock.calls.length,8)
   await a.call('logout',true)
   assert.equal((await a.view()).guest,true)
   assert.equal((await a.view()).active,true)
@@ -331,4 +332,72 @@ test('CS61A 命令行按题保存，独立于加测、CMU、访客和其他 GitH
   assert.equal((await post(record)).status,401)
   await call('61a/key','github:1',{action:'revoke'})
   assert.equal((await view('github:1')).active,false)
+})
+
+test('博客进度只读，隔离账号、访客、密钥与过期会话', async t=>{
+  const {env,db,browser}=fixture()
+  t.after(()=>db.close())
+  const blog='https://moxiao11.github.io'
+  const client=browser()
+  const read=(key:string,source=blog,method='GET')=>app.request(origin+'/api/blog/progress',{
+    method,headers:{Origin:source,Authorization:'Bearer '+key}
+  },env)
+  const preflight=await read('',blog,'OPTIONS')
+  assert.equal(preflight.status,204)
+  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),blog)
+  assert.equal((await read('','https://unrelated.example','OPTIONS')).status,403)
+  const landing=await client.call('blog/connect')
+  assert.match(landing.headers.get('Content-Security-Policy')!,/frame-ancestors 'none'/)
+  assert.match(await landing.text(),/github\?back=blog/)
+  assert.equal((await client.call('blog/grant',true)).status,403)
+  await client.call('guest',true)
+  assert.equal((await client.call('blog/grant',true)).status,403)
+  const sid=client.cookies.get('mg_session')!
+  db.prepare("UPDATE sessions SET owner='github:2',label='<script>bad</script>' WHERE digest=?").run(sha(sid))
+  const prompt=await (await client.call('blog/connect')).text()
+  assert.match(prompt,/允许查看进度/)
+  assert.doesNotMatch(prompt,/<script>bad/)
+  const grant=async()=>((await (await client.call('blog/grant',true)).json()) as any).key
+  const key=await grant()
+  assert.match(key,/^mp_[a-f0-9]{64}$/)
+  assert.equal((await read(key,'https://other.github.io')).status,403)
+  assert.equal((await read(sid)).status,401)
+  assert.equal((await read('ma_'+key.slice(3))).status,401)
+  assert.equal((await read(key)).headers.get('Cache-Control'),'no-store')
+  const report=async()=>await (await read(key)).json() as any
+  const empty=await report()
+  assert.deepEqual(empty,{groups:{cmu:{done:0,total:5},homework:{done:0,total:9},
+    lab:{done:0,total:12},project:{done:0,total:4}},last:null,next:'cs61a-lab00'})
+  const { assignments }=await import('../worker/cs61a')
+  const { version,problems }=await import('../worker/grade')
+  const record=db.prepare('INSERT INTO attempts(owner,version,problem,checks,passed,total) VALUES(?,?,?, ?,?,?)')
+  for(const [id,n] of Object.entries(problems))record.run('github:2',version,id,'[]',n,n)
+  const pass=(id:string,owner='github:2')=>{
+    const item=assignments['cs61a-'+id]
+    for(const [name,q] of Object.entries(item.course)){
+      if(!q.optional)record.run(owner,item.courseVersion,name,'[]',q.tests.length,q.tests.length)
+    }
+  }
+  pass('animator')
+  pass('animator-ts')
+  pass('hw02')
+  pass('lab01','github:3')
+  record.run('github:2',assignments['cs61a-hw01'].courseVersion,'q1','[]',0,2)
+  pass('hog-contest')
+  record.run('github:2',assignments['cs61a-hw01'].extraVersion!,'q1','[]',3,3)
+  const state=await report()
+  assert.deepEqual(state.groups,{cmu:{done:1,total:5},homework:{done:1,total:9},
+    lab:{done:0,total:12},project:{done:1,total:4}})
+  assert.equal(state.last.id,'cs61a-hw01')
+  assert.equal(state.next,'cs61a-hw01')
+  assert.doesNotMatch(JSON.stringify(state),/github:|checks|session|digest/)
+  assert.equal((await read(key,blog,'DELETE')).status,204)
+  assert.equal((await read(key)).status,401)
+  const expired=await grant()
+  db.prepare('UPDATE blog_progress SET expires=0').run()
+  assert.equal((await read(expired)).status,401)
+  const signedOut=await grant()
+  await client.call('logout',true)
+  assert.equal((await read(signedOut)).status,401)
+  assert.equal(db.prepare('SELECT count(*) n FROM blog_progress').get()!.n,0)
 })

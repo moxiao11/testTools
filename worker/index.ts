@@ -1,3 +1,4 @@
+import { progress } from './progress'
 import { assignment, berkeley } from './cs61a'
 import { Hono, type Context } from 'hono'
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
@@ -63,6 +64,7 @@ const smallBody = bodyLimit({ maxSize: 8192, onError: c => c.json({error:'结果
 app.use('/api/*', (c,next) => isUpload(c) ? next() : smallBody(c,next))
 app.route('/api/source', sources(async c=>(await session(c))?.owner,sha,random))
 app.route('/api/61a', berkeley(session,sha,random))
+app.route('/api/blog', progress(session,sha,random))
 app.onError((_, c) => c.json({error:'服务暂时不可用，请稍后重试'}, 500))
 
 app.post('/api/guest', async c => {
@@ -70,11 +72,13 @@ app.post('/api/guest', async c => {
   return c.json({ok:true})
 })
 function returnTab(hw?: string, back?: string) {
+  if (back === 'blog') return 'blog'
   if (back === 'key') return 'key'
   if (back === 'history' && assignment(hw)) return 'history'
   return 'home'
 }
 function returnTo(hw?: string, back?: string, error = false, track?: string) {
+  if (back === 'blog') return '/api/blog/connect' + (error ? '?error=oauth' : '')
   const params = new URLSearchParams()
   if (courseFor(hw) || assignment(hw)) params.set('hw', hw!)
   if (track === 'extra') params.set('track', 'extra')

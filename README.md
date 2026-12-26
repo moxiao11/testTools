@@ -225,3 +225,14 @@ Lab 00–11 共 1,848 个检查点，跳过交互问答。Hog 从 Q1 开始，Ca
 - Gleam 修改 `cs61a/generate_gleam.py` 后执行 `python3 cs61a/generate_gleam.py`，两份生成的测试文件也要提交。下载包中的运行入口为 `test/mograde_extra.gleam`。
 - 更新用例后重新生成清单和博客下载包，同步更新 Worker。加测文件摘要参与加测版本号，原题成绩不受影响。
 - npm test 使用临时数据库验证隔离、分数与请求校验。正式密钥、会话和学生源码不应放入仓库。
+
+## 博客学习进度
+
+在 [手记首页](https://moxiao11.github.io/#progress) 点「连接 MoGrade」，登录 GitHub 后确认账号，再点「允许查看进度」。没有测评记录时从 Lab 00 开始。提交后回到博客会刷新，也可以手动点「刷新」。
+
+- CS 61A 按 HW、Lab 和 Project 分开计数。Animator 完成任一语言版本就算一项，两种语言的测试不能拼在一起算。问卷、竞赛、选做和加测不影响完成数。
+- CMU 按 HW0 到 HW4 统计。每份作业取当前版本各必做题的最好成绩，全部通过才记作完成。
+- 博客只获取完成数、最近提交的作业和时间，以及接着做哪一份。页面不会接收 GitHub 登录凭据、单题结果、源码或命令行密钥。
+- 浏览器把只读授权保存在当前标签页的 sessionStorage。授权最长有效 12 小时，断开连接或退出对应的 MoGrade 会话会使它失效。公开仓库不保存个人进度。
+
+本地联调时，在博客目录用 `PORT=4378 npm run dev` 启动网站，再在本仓库运行 `npm run build`、`npm run db` 和 `npx wrangler dev --local --ip 127.0.0.1 --port 8797`。部署前先应用 `0004_blog_progress.sql`。线上进度接口只对 `https://moxiao11.github.io` 允许跨域读取。
