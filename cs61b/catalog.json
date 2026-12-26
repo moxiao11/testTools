@@ -1,0 +1,1835 @@
+{
+  "cs61b-hw01": {
+    "title": "环境配置与算术",
+    "lang": "Java 25",
+    "folder": "hw01",
+    "course": {
+      "q1": {
+        "title": "修复加法，保留乘法",
+        "optional": false,
+        "selectors": [
+          "Arithmetic"
+        ],
+        "tests": [
+          "ArithmeticTest#testProduct",
+          "ArithmeticTest#testSum"
+        ],
+        "labels": [
+          "testProduct",
+          "testSum"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-hw01-course-2b915e3bd0d5",
+    "extra": {
+      "q1": {
+        "title": "修复加法，保留乘法",
+        "optional": false,
+        "selectors": [
+          "Arithmetic"
+        ],
+        "tests": [
+          "MoChecks#q1_零乘负数",
+          "MoChecks#q1_异号",
+          "MoChecks#q1_加法单位元",
+          "MoChecks#q1_加法抵消",
+          "MoChecks#q1_负数相加",
+          "MoChecks#q1_整数边界"
+        ],
+        "labels": [
+          "零乘负数",
+          "异号",
+          "加法单位元",
+          "加法抵消",
+          "负数相加",
+          "整数边界"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-hw01-extra-e32788bb674a"
+  },
+  "cs61b-hw02": {
+    "title": "Java 入门",
+    "lang": "Java 25",
+    "folder": "hw02",
+    "course": {
+      "q1": {
+        "title": "五行星号",
+        "optional": false,
+        "selectors": [
+          "starTriangle5"
+        ],
+        "tests": [
+          "MoChecks#q1_右对齐"
+        ],
+        "labels": [
+          "右对齐"
+        ]
+      },
+      "q2": {
+        "title": "任意行三角形",
+        "optional": false,
+        "selectors": [
+          "starTriangle"
+        ],
+        "tests": [
+          "MoChecks#q2_六行"
+        ],
+        "labels": [
+          "六行"
+        ]
+      },
+      "q3": {
+        "title": "逆序下标",
+        "optional": false,
+        "selectors": [
+          "printIndexed"
+        ],
+        "tests": [
+          "MoChecks#q3_英文单词"
+        ],
+        "labels": [
+          "英文单词"
+        ]
+      },
+      "q4": {
+        "title": "字符翻倍",
+        "optional": false,
+        "selectors": [
+          "doubleUp"
+        ],
+        "tests": [
+          "MoChecks#q4_返回新字符串"
+        ],
+        "labels": [
+          "返回新字符串"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-hw02-course-8bc9866bf397",
+    "extra": {
+      "q1": {
+        "title": "五行星号",
+        "optional": false,
+        "selectors": [
+          "starTriangle5"
+        ],
+        "tests": [
+          "MoChecks#q1_重复调用没有状态残留"
+        ],
+        "labels": [
+          "重复调用没有状态残留"
+        ]
+      },
+      "q2": {
+        "title": "任意行三角形",
+        "optional": false,
+        "selectors": [
+          "starTriangle"
+        ],
+        "tests": [
+          "MoChecks#q2_一行",
+          "MoChecks#q2_十五行逐行检查"
+        ],
+        "labels": [
+          "一行",
+          "十五行逐行检查"
+        ]
+      },
+      "q3": {
+        "title": "逆序下标",
+        "optional": false,
+        "selectors": [
+          "printIndexed"
+        ],
+        "tests": [
+          "MoChecks#q3_空字符串",
+          "MoChecks#q3_两位数下标",
+          "MoChecks#q3_空格与符号"
+        ],
+        "labels": [
+          "空字符串",
+          "两位数下标",
+          "空格与符号"
+        ]
+      },
+      "q4": {
+        "title": "字符翻倍",
+        "optional": false,
+        "selectors": [
+          "doubleUp"
+        ],
+        "tests": [
+          "MoChecks#q4_空串",
+          "MoChecks#q4_数字和空格",
+          "MoChecks#q4_不向终端输出"
+        ],
+        "labels": [
+          "空串",
+          "数字和空格",
+          "不向终端输出"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-hw02-extra-73b2572a808f"
+  },
+  "cs61b-hw03": {
+    "title": "整数链表与断点",
+    "lang": "Java 25",
+    "folder": "hw03",
+    "course": {
+      "q1": {
+        "title": "原地递归",
+        "optional": false,
+        "selectors": [
+          "incrRecursiveDestructive"
+        ],
+        "tests": [
+          "IntListRequiredTests#testIncrRecursiveDestructive"
+        ],
+        "labels": [
+          "testIncrRecursiveDestructive"
+        ]
+      },
+      "q2": {
+        "title": "前五项",
+        "optional": false,
+        "selectors": [
+          "firstFiveNumbers"
+        ],
+        "tests": [
+          "IntListRequiredTests#testFirstFiveNumbers"
+        ],
+        "labels": [
+          "testFirstFiveNumbers"
+        ]
+      },
+      "q3": {
+        "title": "条件断点",
+        "optional": false,
+        "selectors": [
+          "middleNumber"
+        ],
+        "tests": [
+          "IntListRequiredTests#testMiddleNumber"
+        ],
+        "labels": [
+          "testMiddleNumber"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-hw03-course-ea90f2f76d88",
+    "extra": {
+      "q1": {
+        "title": "原地递归",
+        "optional": false,
+        "selectors": [
+          "incrRecursiveDestructive"
+        ],
+        "tests": [
+          "MoChecks#q1_节点身份不变",
+          "MoChecks#q1_单节点",
+          "MoChecks#q1_增量为零"
+        ],
+        "labels": [
+          "节点身份不变",
+          "单节点",
+          "增量为零"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-hw03-extra-77357bbb4992"
+  },
+  "cs61b-hw05": {
+    "title": "二叉搜索树映射",
+    "lang": "Java 25",
+    "folder": "hw05",
+    "course": {
+      "q1": {
+        "title": "映射接口",
+        "optional": false,
+        "selectors": [
+          "BSTMap"
+        ],
+        "tests": [
+          "TestBSTMap#sanityGenericsTest",
+          "TestBSTMap#sanityClearTest",
+          "TestBSTMap#sanityContainsKeyTest",
+          "TestBSTMap#sanityGetTest",
+          "TestBSTMap#sanitySizeTest",
+          "TestBSTMap#sanityPutTest",
+          "TestBSTMap#containsKeyNullTest",
+          "TestBSTMap#treeTest"
+        ],
+        "labels": [
+          "sanityGenericsTest",
+          "sanityClearTest",
+          "sanityContainsKeyTest",
+          "sanityGetTest",
+          "sanitySizeTest",
+          "sanityPutTest",
+          "containsKeyNullTest",
+          "treeTest"
+        ]
+      },
+      "q2": {
+        "title": "键集与删除",
+        "optional": true,
+        "selectors": [
+          "keySet / remove"
+        ],
+        "tests": [
+          "TestBSTMapExtra#sanityKeySetTest",
+          "TestBSTMapExtra#testRemoveRoot",
+          "TestBSTMapExtra#testRemoveThreeCases",
+          "TestBSTMapExtra#testRemoveRootEdge"
+        ],
+        "labels": [
+          "sanityKeySetTest",
+          "testRemoveRoot",
+          "testRemoveThreeCases",
+          "testRemoveRootEdge"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-hw05-course-f5debfefc023",
+    "extra": {
+      "q1": {
+        "title": "映射接口",
+        "optional": false,
+        "selectors": [
+          "BSTMap"
+        ],
+        "tests": [
+          "MoChecks#q1_覆写相等的不同对象",
+          "MoChecks#q1_清空后重新插入",
+          "MoChecks#q1_随机操作与标准容器对照",
+          "MoChecks#q1_空值仍有对应键"
+        ],
+        "labels": [
+          "覆写相等的不同对象",
+          "清空后重新插入",
+          "随机操作与标准容器对照",
+          "空值仍有对应键"
+        ]
+      },
+      "q2": {
+        "title": "键集与删除",
+        "optional": true,
+        "selectors": [
+          "keySet / remove"
+        ],
+        "tests": [
+          "MoChecks#q2_删除不存在的键",
+          "MoChecks#q2_迭代器不漏键"
+        ],
+        "labels": [
+          "删除不存在的键",
+          "迭代器不漏键"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-hw05-extra-37f39b741274"
+  },
+  "cs61b-hw07": {
+    "title": "哈希表",
+    "lang": "Java 25",
+    "folder": "hw07",
+    "course": {
+      "q1": {
+        "title": "分桶与扩容",
+        "optional": false,
+        "selectors": [
+          "MyHashMap"
+        ],
+        "tests": [
+          "hashmap.TestMyHashMap#testGenerics",
+          "hashmap.TestMyHashMap#testClear",
+          "hashmap.TestMyHashMap#testContainsKey",
+          "hashmap.TestMyHashMap#testGet",
+          "hashmap.TestMyHashMap#testSize",
+          "hashmap.TestMyHashMap#testPut",
+          "hashmap.TestMyHashMap#testFunctionality",
+          "hashmap.TestMyHashMap#testResize",
+          "hashmap.TestMyHashMap#testEdgeCases"
+        ],
+        "labels": [
+          "testGenerics",
+          "testClear",
+          "testContainsKey",
+          "testGet",
+          "testSize",
+          "testPut",
+          "testFunctionality",
+          "testResize",
+          "testEdgeCases"
+        ]
+      },
+      "q2": {
+        "title": "键集与删除",
+        "optional": true,
+        "selectors": [
+          "keySet / remove"
+        ],
+        "tests": [
+          "hashmap.TestMyHashMapExtra#testRemove",
+          "hashmap.TestMyHashMapExtra#testRemoveThreeCases",
+          "hashmap.TestMyHashMapExtra#sanityKeySetTest"
+        ],
+        "labels": [
+          "testRemove",
+          "testRemoveThreeCases",
+          "sanityKeySetTest"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-hw07-course-3d78ecba001d",
+    "extra": {
+      "q1": {
+        "title": "分桶与扩容",
+        "optional": false,
+        "selectors": [
+          "MyHashMap"
+        ],
+        "tests": [
+          "MoChecks#q1_覆写相等的不同对象",
+          "MoChecks#q1_清空后重新插入",
+          "MoChecks#q1_随机操作与标准容器对照",
+          "MoChecks#q1_同桶冲突与负哈希值"
+        ],
+        "labels": [
+          "覆写相等的不同对象",
+          "清空后重新插入",
+          "随机操作与标准容器对照",
+          "同桶冲突与负哈希值"
+        ]
+      },
+      "q2": {
+        "title": "键集与删除",
+        "optional": true,
+        "selectors": [
+          "keySet / remove"
+        ],
+        "tests": [
+          "MoChecks#q2_删除不存在的键",
+          "MoChecks#q2_迭代器不漏键"
+        ],
+        "labels": [
+          "删除不存在的键",
+          "迭代器不漏键"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-hw07-extra-2fd7652d0c94"
+  },
+  "cs61b-lab02": {
+    "title": "语法与调试器",
+    "lang": "Java 25",
+    "folder": "lab02",
+    "course": {
+      "q1": {
+        "title": "猫的重量",
+        "optional": false,
+        "selectors": [
+          "Cat"
+        ],
+        "tests": [
+          "syntaxexercises.CatTest#testIsHeavierThan",
+          "syntaxexercises.CatTest#testTotalWeight",
+          "syntaxexercises.CatTest#testMain"
+        ],
+        "labels": [
+          "testIsHeavierThan",
+          "testTotalWeight",
+          "testMain"
+        ]
+      },
+      "q2": {
+        "title": "列表",
+        "optional": false,
+        "selectors": [
+          "ListExercises"
+        ],
+        "tests": [
+          "syntaxexercises.ListExercisesTest#testEvens",
+          "syntaxexercises.ListExercisesTest#testDoubleAll"
+        ],
+        "labels": [
+          "testEvens",
+          "testDoubleAll"
+        ]
+      },
+      "q3": {
+        "title": "词频",
+        "optional": false,
+        "selectors": [
+          "MapExercises"
+        ],
+        "tests": [
+          "syntaxexercises.MapExercisesTest#testCountWords",
+          "syntaxexercises.MapExercisesTest#testCountWordsEmpty",
+          "syntaxexercises.MapExercisesTest#testCountWordsAllSame"
+        ],
+        "labels": [
+          "testCountWords",
+          "testCountWordsEmpty",
+          "testCountWordsAllSame"
+        ]
+      },
+      "q4": {
+        "title": "三轮断点调试",
+        "optional": false,
+        "selectors": [
+          "BombMain"
+        ],
+        "tests": [
+          "bomb.BombTest#testBombPhase0",
+          "bomb.BombTest#testBombPhase1",
+          "bomb.BombTest#testBombPhase2"
+        ],
+        "labels": [
+          "testBombPhase0",
+          "testBombPhase1",
+          "testBombPhase2"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-lab02-course-fe2afa54bdfe",
+    "extra": {
+      "q1": {
+        "title": "猫的重量",
+        "optional": false,
+        "selectors": [
+          "Cat"
+        ],
+        "tests": [
+          "MoChecks#q1_相同重量",
+          "MoChecks#q1_两只猫互换"
+        ],
+        "labels": [
+          "相同重量",
+          "两只猫互换"
+        ]
+      },
+      "q2": {
+        "title": "列表",
+        "optional": false,
+        "selectors": [
+          "ListExercises"
+        ],
+        "tests": [
+          "MoChecks#q2_负偶数与重复项",
+          "MoChecks#q2_原地更新"
+        ],
+        "labels": [
+          "负偶数与重复项",
+          "原地更新"
+        ]
+      },
+      "q3": {
+        "title": "词频",
+        "optional": false,
+        "selectors": [
+          "MapExercises"
+        ],
+        "tests": [
+          "MoChecks#q3_大小写分开",
+          "MoChecks#q3_重复调用互不影响"
+        ],
+        "labels": [
+          "大小写分开",
+          "重复调用互不影响"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-lab02-extra-c518b81cf1d9"
+  },
+  "cs61b-lab03": {
+    "title": "链表与引用",
+    "lang": "Java 25",
+    "folder": "lab03",
+    "course": {
+      "q1": {
+        "title": "替换节点值",
+        "optional": false,
+        "selectors": [
+          "IntList"
+        ],
+        "tests": [
+          "intlist.IntListTest#testReplace",
+          "intlist.IntListTest#testReplaceAbsentValue",
+          "intlist.IntListTest#testReplaceNonDestructive",
+          "intlist.IntListTest#testReplaceNonDestructiveIsNonDestructive",
+          "intlist.IntListTest#testReplaceRecursive"
+        ],
+        "labels": [
+          "testReplace",
+          "testReplaceAbsentValue",
+          "testReplaceNonDestructive",
+          "testReplaceNonDestructiveIsNonDestructive",
+          "testReplaceRecursive"
+        ]
+      },
+      "q2": {
+        "title": "按位置插入",
+        "optional": false,
+        "selectors": [
+          "SLList"
+        ],
+        "tests": [
+          "sllist.SLListTest#testInsertMiddle",
+          "sllist.SLListTest#testInsertFront",
+          "sllist.SLListTest#testInsertPastEnd",
+          "sllist.SLListTest#testInsertEmpty",
+          "sllist.SLListTest#testInsertUpdatesSize"
+        ],
+        "labels": [
+          "testInsertMiddle",
+          "testInsertFront",
+          "testInsertPastEnd",
+          "testInsertEmpty",
+          "testInsertUpdatesSize"
+        ]
+      },
+      "q3": {
+        "title": "修复台阶",
+        "optional": true,
+        "selectors": [
+          "stairify"
+        ],
+        "tests": [
+          "intlist.IntListTest#testStairifyBrokenStair",
+          "intlist.IntListTest#testStairifyPartiallyBroken",
+          "intlist.IntListTest#testStairifyAlreadyStair",
+          "intlist.IntListTest#testStairifyNegatives"
+        ],
+        "labels": [
+          "testStairifyBrokenStair",
+          "testStairifyPartiallyBroken",
+          "testStairifyAlreadyStair",
+          "testStairifyNegatives"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-lab03-course-04a4b08d8601",
+    "extra": {
+      "q1": {
+        "title": "替换节点值",
+        "optional": false,
+        "selectors": [
+          "IntList"
+        ],
+        "tests": [
+          "MoChecks#q1_连续匹配",
+          "MoChecks#q1_返回完整副本",
+          "MoChecks#q1_递归保留尾节点"
+        ],
+        "labels": [
+          "连续匹配",
+          "返回完整副本",
+          "递归保留尾节点"
+        ]
+      },
+      "q2": {
+        "title": "按位置插入",
+        "optional": false,
+        "selectors": [
+          "SLList"
+        ],
+        "tests": [
+          "MoChecks#q2_连续插入"
+        ],
+        "labels": [
+          "连续插入"
+        ]
+      },
+      "q3": {
+        "title": "修复台阶",
+        "optional": true,
+        "selectors": [
+          "stairify"
+        ],
+        "tests": [
+          "MoChecks#q3_先降后升"
+        ],
+        "labels": [
+          "先降后升"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-lab03-extra-fbad86fbae86"
+  },
+  "cs61b-lab05": {
+    "title": "自然顺序与比较器",
+    "lang": "Java 25",
+    "folder": "lab05",
+    "course": {
+      "q1": {
+        "title": "恒星质量",
+        "optional": false,
+        "selectors": [
+          "Star.compareTo"
+        ],
+        "tests": [
+          "MoChecks#q1_按质量比较",
+          "MoChecks#q1_同质量"
+        ],
+        "labels": [
+          "按质量比较",
+          "同质量"
+        ]
+      },
+      "q2": {
+        "title": "字符计数",
+        "optional": false,
+        "selectors": [
+          "WordComparators"
+        ],
+        "tests": [
+          "TestWordComparators#testGetXEqualCounts",
+          "TestWordComparators#testGetXMoreInFirst",
+          "TestWordComparators#testGetXFewerInFirst",
+          "TestWordComparators#testGetXCaseSensitive",
+          "TestWordComparators#testGetXEmptyVsSome",
+          "TestWordComparators#testGetCharMoreInFirst",
+          "TestWordComparators#testGetCharTieIsZero",
+          "TestWordComparators#testGetCharZeroVsSome",
+          "TestWordComparators#testGetCharNeitherHasChar",
+          "TestWordComparators#testGetCharListMoreInFirstVowels",
+          "TestWordComparators#testGetCharListTieIsZeroVowels",
+          "TestWordComparators#testGetCharListZeroVsSomeVowels",
+          "TestWordComparators#testGetCharListNeitherHasChars",
+          "TestWordComparators#testGetCharListEmptyListAlwaysTie"
+        ],
+        "labels": [
+          "testGetXEqualCounts",
+          "testGetXMoreInFirst",
+          "testGetXFewerInFirst",
+          "testGetXCaseSensitive",
+          "testGetXEmptyVsSome",
+          "testGetCharMoreInFirst",
+          "testGetCharTieIsZero",
+          "testGetCharZeroVsSome",
+          "testGetCharNeitherHasChar",
+          "testGetCharListMoreInFirstVowels",
+          "testGetCharListTieIsZeroVowels",
+          "testGetCharListZeroVsSomeVowels",
+          "testGetCharListNeitherHasChars",
+          "testGetCharListEmptyListAlwaysTie"
+        ]
+      },
+      "q3": {
+        "title": "找出最大值",
+        "optional": false,
+        "selectors": [
+          "WordFinder"
+        ],
+        "tests": [
+          "TestWordFinder#testFindMaxOnMComparator",
+          "TestWordFinder#testFindMaxOnGetCharListComparator"
+        ],
+        "labels": [
+          "testFindMaxOnMComparator",
+          "testFindMaxOnGetCharListComparator"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-lab05-course-e90a57322376",
+    "extra": {
+      "q1": {
+        "title": "恒星质量",
+        "optional": false,
+        "selectors": [
+          "Star.compareTo"
+        ],
+        "tests": [
+          "MoChecks#q1_接近的小数质量"
+        ],
+        "labels": [
+          "接近的小数质量"
+        ]
+      },
+      "q2": {
+        "title": "字符计数",
+        "optional": false,
+        "selectors": [
+          "WordComparators"
+        ],
+        "tests": [
+          "MoChecks#q2_字符在首尾重复",
+          "MoChecks#q2_元音并列"
+        ],
+        "labels": [
+          "字符在首尾重复",
+          "元音并列"
+        ]
+      },
+      "q3": {
+        "title": "找出最大值",
+        "optional": false,
+        "selectors": [
+          "WordFinder"
+        ],
+        "tests": [
+          "MoChecks#q3_并列保留首次出现"
+        ],
+        "labels": [
+          "并列保留首次出现"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-lab05-extra-e25a44786fc3"
+  },
+  "cs61b-lab06": {
+    "title": "并查集",
+    "lang": "Java 25",
+    "folder": "lab06",
+    "course": {
+      "q1": {
+        "title": "合并与路径压缩",
+        "optional": false,
+        "selectors": [
+          "UnionFind"
+        ],
+        "tests": [
+          "UnionFindTest#initialStateTest",
+          "UnionFindTest#illegalFindTest",
+          "UnionFindTest#basicUnionTest",
+          "UnionFindTest#sameUnionTest",
+          "UnionFindTest#pathCompressionTest",
+          "UnionFindTest#unionPathCompressionTest",
+          "UnionFindTest#completeMethodTest"
+        ],
+        "labels": [
+          "initialStateTest",
+          "illegalFindTest",
+          "basicUnionTest",
+          "sameUnionTest",
+          "pathCompressionTest",
+          "unionPathCompressionTest",
+          "completeMethodTest"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-lab06-course-c93079957c0b",
+    "extra": {
+      "q1": {
+        "title": "合并与路径压缩",
+        "optional": false,
+        "selectors": [
+          "UnionFind"
+        ],
+        "tests": [
+          "MoChecks#q1_等大时方向正确",
+          "MoChecks#q1_重复合并大小不变",
+          "MoChecks#q1_越界",
+          "MoChecks#q1_较小的树挂到大树"
+        ],
+        "labels": [
+          "等大时方向正确",
+          "重复合并大小不变",
+          "越界",
+          "较小的树挂到大树"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-lab06-extra-66920d1828a6"
+  },
+  "cs61b-lab07": {
+    "title": "计时实验",
+    "lang": "Java 25",
+    "folder": "lab07",
+    "course": {
+      "q1": {
+        "title": "计时表",
+        "optional": false,
+        "selectors": [
+          "Experiments"
+        ],
+        "tests": [
+          "MoChecks#q1_第一组倍增",
+          "MoChecks#q1_第二组倍增",
+          "MoChecks#q1_递归",
+          "MoChecks#q1_嵌套循环"
+        ],
+        "labels": [
+          "第一组倍增",
+          "第二组倍增",
+          "递归",
+          "嵌套循环"
+        ]
+      },
+      "q2": {
+        "title": "动态数组",
+        "optional": false,
+        "selectors": [
+          "AList"
+        ],
+        "tests": [
+          "MoChecks#q2_每次追加计一次操作"
+        ],
+        "labels": [
+          "每次追加计一次操作"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-lab07-course-1e4e26ca46d1",
+    "extra": {
+      "q2": {
+        "title": "动态数组",
+        "optional": false,
+        "selectors": [
+          "AList"
+        ],
+        "tests": [
+          "MoChecks#q2_不再每次只扩一个位置",
+          "MoChecks#q2_扩容后保持顺序",
+          "MoChecks#q2_移除后再添加"
+        ],
+        "labels": [
+          "不再每次只扩一个位置",
+          "扩容后保持顺序",
+          "移除后再添加"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-lab07-extra-356d97b87153"
+  },
+  "cs61b-lab09": {
+    "title": "图的遍历",
+    "lang": "Java 25",
+    "folder": "lab09",
+    "course": {
+      "q1": {
+        "title": "深度优先",
+        "optional": false,
+        "selectors": [
+          "Lab9DFS"
+        ],
+        "tests": [
+          "lab9algorithms.Lab9DFSTest#tiny",
+          "lab9algorithms.Lab9DFSTest#pathBothEnds",
+          "lab9algorithms.Lab9DFSTest#lectureTreeOrders",
+          "lab9algorithms.Lab9DFSTest#cycleOrders",
+          "lab9algorithms.Lab9DFSTest#disconnectedOrders",
+          "lab9algorithms.Lab9DFSTest#city",
+          "lab9algorithms.Lab9DFSTest#badArguments"
+        ],
+        "labels": [
+          "tiny",
+          "pathBothEnds",
+          "lectureTreeOrders",
+          "cycleOrders",
+          "disconnectedOrders",
+          "city",
+          "badArguments"
+        ]
+      },
+      "q2": {
+        "title": "广度优先",
+        "optional": false,
+        "selectors": [
+          "Lab9BFS"
+        ],
+        "tests": [
+          "lab9algorithms.Lab9BFSTest#tiny",
+          "lab9algorithms.Lab9BFSTest#lectureTreeOrders",
+          "lab9algorithms.Lab9BFSTest#lectureTreeDistances",
+          "lab9algorithms.Lab9BFSTest#cycleOrder",
+          "lab9algorithms.Lab9BFSTest#disconnectedOrder",
+          "lab9algorithms.Lab9BFSTest#city",
+          "lab9algorithms.Lab9BFSTest#everyNodeOnce",
+          "lab9algorithms.Lab9BFSTest#badArguments"
+        ],
+        "labels": [
+          "tiny",
+          "lectureTreeOrders",
+          "lectureTreeDistances",
+          "cycleOrder",
+          "disconnectedOrder",
+          "city",
+          "everyNodeOnce",
+          "badArguments"
+        ]
+      },
+      "q3": {
+        "title": "最短路径",
+        "optional": true,
+        "selectors": [
+          "Lab9Dijkstras"
+        ],
+        "tests": [
+          "lab9algorithms.Lab9DijkstrasTest#source",
+          "lab9algorithms.Lab9DijkstrasTest#weightsMatter",
+          "lab9algorithms.Lab9DijkstrasTest#unreachable",
+          "lab9algorithms.Lab9DijkstrasTest#otherSource",
+          "lab9algorithms.Lab9DijkstrasTest#badSource",
+          "lab9algorithms.Lab9DijkstrasTest#cityGraph"
+        ],
+        "labels": [
+          "source",
+          "weightsMatter",
+          "unreachable",
+          "otherSource",
+          "badSource",
+          "cityGraph"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-lab09-course-4deecf3813f2",
+    "extra": {
+      "q1": {
+        "title": "深度优先",
+        "optional": false,
+        "selectors": [
+          "Lab9DFS"
+        ],
+        "tests": [
+          "MoChecks#q1_有环图不重复访问"
+        ],
+        "labels": [
+          "有环图不重复访问"
+        ]
+      },
+      "q2": {
+        "title": "广度优先",
+        "optional": false,
+        "selectors": [
+          "Lab9BFS"
+        ],
+        "tests": [
+          "MoChecks#q2_按边数而非权重"
+        ],
+        "labels": [
+          "按边数而非权重"
+        ]
+      },
+      "q3": {
+        "title": "最短路径",
+        "optional": true,
+        "selectors": [
+          "Lab9Dijkstras"
+        ],
+        "tests": [
+          "MoChecks#q3_更新优先级",
+          "MoChecks#q3_孤立源点"
+        ],
+        "labels": [
+          "更新优先级",
+          "孤立源点"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-lab09-extra-d0ac1c749e03"
+  },
+  "cs61b-lab10": {
+    "title": "最短路径与哈希分布",
+    "lang": "Java 25",
+    "folder": "lab10",
+    "course": {
+      "q1": {
+        "title": "最短路径",
+        "optional": false,
+        "selectors": [
+          "Lab10Dijkstras"
+        ],
+        "tests": [
+          "lab10algorithms.Lab10DijkstrasTest#source",
+          "lab10algorithms.Lab10DijkstrasTest#weightsMatter",
+          "lab10algorithms.Lab10DijkstrasTest#unreachable",
+          "lab10algorithms.Lab10DijkstrasTest#otherSource",
+          "lab10algorithms.Lab10DijkstrasTest#badSource",
+          "lab10algorithms.Lab10DijkstrasTest#cityGraph"
+        ],
+        "labels": [
+          "source",
+          "weightsMatter",
+          "unreachable",
+          "otherSource",
+          "badSource",
+          "cityGraph"
+        ]
+      },
+      "q2": {
+        "title": "相等性与完美散列",
+        "optional": false,
+        "selectors": [
+          "SimpleOomage"
+        ],
+        "tests": [
+          "TestSimpleOomage#testEquals",
+          "TestSimpleOomage#testHashCodeDeterministic"
+        ],
+        "labels": [
+          "testEquals",
+          "testHashCodeDeterministic"
+        ]
+      },
+      "q3": {
+        "title": "分桶是否均匀",
+        "optional": false,
+        "selectors": [
+          "haveNiceHashCodeSpread"
+        ],
+        "tests": [
+          "MoChecks#q3_均匀覆盖十个桶",
+          "MoChecks#q3_集中到同一个桶"
+        ],
+        "labels": [
+          "均匀覆盖十个桶",
+          "集中到同一个桶"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-lab10-course-99e9bc4adab7",
+    "extra": {
+      "q1": {
+        "title": "最短路径",
+        "optional": false,
+        "selectors": [
+          "Lab10Dijkstras"
+        ],
+        "tests": [
+          "MoChecks#q1_更新优先级",
+          "MoChecks#q1_孤立源点"
+        ],
+        "labels": [
+          "更新优先级",
+          "孤立源点"
+        ]
+      },
+      "q2": {
+        "title": "相等性与完美散列",
+        "optional": false,
+        "selectors": [
+          "SimpleOomage"
+        ],
+        "tests": [
+          "MoChecks#q2_相等对象的散列值",
+          "MoChecks#q2_遍历所有合法颜色"
+        ],
+        "labels": [
+          "相等对象的散列值",
+          "遍历所有合法颜色"
+        ]
+      },
+      "q3": {
+        "title": "分桶是否均匀",
+        "optional": false,
+        "selectors": [
+          "haveNiceHashCodeSpread"
+        ],
+        "tests": [
+          "MoChecks#q3_恰在上下界",
+          "MoChecks#q3_低于下界",
+          "MoChecks#q3_高于上界"
+        ],
+        "labels": [
+          "恰在上下界",
+          "低于下界",
+          "高于上界"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-lab10-extra-bcd7529ce658"
+  },
+  "cs61b-lab11": {
+    "title": "图像接缝裁剪",
+    "lang": "Java 25",
+    "folder": "lab11",
+    "course": {
+      "q1": {
+        "title": "累计能量",
+        "optional": false,
+        "selectors": [
+          "computeM"
+        ],
+        "tests": [
+          "SeamCarverTest#testComputeMOnSpecGrid"
+        ],
+        "labels": [
+          "testComputeMOnSpecGrid"
+        ]
+      },
+      "q2": {
+        "title": "最优接缝",
+        "optional": false,
+        "selectors": [
+          "findSeamFromM"
+        ],
+        "tests": [
+          "SeamCarverTest#testFindSeamFromMOnSpecGrid",
+          "SeamCarverTest#testFindVerticalSeamIsSeamFromM",
+          "SeamCarverTest#testVerticalSeam6x5",
+          "SeamCarverTest#testHorizontalSeam6x5",
+          "SeamCarverTest#testRemoveVerticalSeam",
+          "SeamCarverTest#testRemoveHorizontalSeam",
+          "SeamCarverTest#testAllReferenceImages"
+        ],
+        "labels": [
+          "testFindSeamFromMOnSpecGrid",
+          "testFindVerticalSeamIsSeamFromM",
+          "testVerticalSeam6x5",
+          "testHorizontalSeam6x5",
+          "testRemoveVerticalSeam",
+          "testRemoveHorizontalSeam",
+          "testAllReferenceImages"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-lab11-course-9d0026882906",
+    "extra": {
+      "q1": {
+        "title": "累计能量",
+        "optional": false,
+        "selectors": [
+          "computeM"
+        ],
+        "tests": [
+          "MoChecks#q1_单列累计",
+          "MoChecks#q1_不允许左右穿越"
+        ],
+        "labels": [
+          "单列累计",
+          "不允许左右穿越"
+        ]
+      },
+      "q2": {
+        "title": "最优接缝",
+        "optional": false,
+        "selectors": [
+          "findSeamFromM"
+        ],
+        "tests": [
+          "MoChecks#q2_单行",
+          "MoChecks#q2_非方阵回溯"
+        ],
+        "labels": [
+          "单行",
+          "非方阵回溯"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-lab11-extra-e99ad1bd6dc0"
+  },
+  "cs61b-proj0": {
+    "title": "粒子模拟器",
+    "lang": "Java 25",
+    "folder": "proj0",
+    "code": "P0",
+    "course": {
+      "q1": {
+        "title": "颜色与移动",
+        "optional": false,
+        "selectors": [
+          "Particle"
+        ],
+        "tests": [
+          "TestParticle#testColor",
+          "TestParticle#testMoveInto"
+        ],
+        "labels": [
+          "testColor",
+          "testMoveInto"
+        ]
+      },
+      "q2": {
+        "title": "坠落与水流",
+        "optional": false,
+        "selectors": [
+          "fall / flow"
+        ],
+        "tests": [
+          "TestParticle#testFall",
+          "TestParticle#testFlow",
+          "TestParticleSimulator#testFallVisual",
+          "TestParticleSimulator#testBarrierDoesntFall",
+          "TestParticleSimulator#testTickWithFlow",
+          "TestParticleSimulator#testFallingWaterDoesNotFlow"
+        ],
+        "labels": [
+          "testFall",
+          "testFlow",
+          "testFallVisual",
+          "testBarrierDoesntFall",
+          "testTickWithFlow",
+          "testFallingWaterDoesNotFlow"
+        ]
+      },
+      "q3": {
+        "title": "生长、寿命与燃烧",
+        "optional": false,
+        "selectors": [
+          "grow / burn"
+        ],
+        "tests": [
+          "TestParticleSimulator#testGrow",
+          "TestParticleSimulator#testLifeSpan",
+          "TestParticleSimulator#testBurn",
+          "TestParticleSimulator#testGrowFlower",
+          "TestParticleSimulator#testGrowDoesNotOverwriteOccupiedNeighbors",
+          "TestParticleSimulator#testGrowGivesFreshLifespan"
+        ],
+        "labels": [
+          "testGrow",
+          "testLifeSpan",
+          "testBurn",
+          "testGrowFlower",
+          "testGrowDoesNotOverwriteOccupiedNeighbors",
+          "testGrowGivesFreshLifespan"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-proj0-course-1e11c59f50bd",
+    "extra": {
+      "q1": {
+        "title": "颜色与移动",
+        "optional": false,
+        "selectors": [
+          "Particle"
+        ],
+        "tests": [
+          "MoChecks#q1_移动保留寿命"
+        ],
+        "labels": [
+          "移动保留寿命"
+        ]
+      },
+      "q2": {
+        "title": "坠落与水流",
+        "optional": false,
+        "selectors": [
+          "fall / flow"
+        ],
+        "tests": [
+          "MoChecks#q2_沙子不穿墙",
+          "MoChecks#q2_正下方为空"
+        ],
+        "labels": [
+          "沙子不穿墙",
+          "正下方为空"
+        ]
+      },
+      "q3": {
+        "title": "生长、寿命与燃烧",
+        "optional": false,
+        "selectors": [
+          "grow / burn"
+        ],
+        "tests": [
+          "MoChecks#q3_新粒子初始寿命"
+        ],
+        "labels": [
+          "新粒子初始寿命"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-proj0-extra-b7cb6f0d6d9f"
+  },
+  "cs61b-proj1a": {
+    "title": "给双端队列写测试",
+    "lang": "Java 25",
+    "folder": "proj1",
+    "code": "P1A",
+    "course": {
+      "q1": {
+        "title": "测试有效性",
+        "optional": false,
+        "selectors": [
+          "LinkedListDeque61BTest"
+        ],
+        "tests": [
+          "MoChecks#q1_基准实现通过",
+          "MoChecks#q1_发现队尾插到了队首"
+        ],
+        "labels": [
+          "基准实现通过",
+          "发现队尾插到了队首"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-proj1a-course-bc5346177e16",
+    "extra": {
+      "q1": {
+        "title": "测试有效性",
+        "optional": false,
+        "selectors": [
+          "LinkedListDeque61BTest"
+        ],
+        "tests": [
+          "MoChecks#q1_发现移除方向错误",
+          "MoChecks#q1_发现非法下标异常",
+          "MoChecks#q1_发现递归取值总为空"
+        ],
+        "labels": [
+          "发现移除方向错误",
+          "发现非法下标异常",
+          "发现递归取值总为空"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-proj1a-extra-aad52871b835"
+  },
+  "cs61b-proj1b": {
+    "title": "链表双端队列",
+    "lang": "Java 25",
+    "folder": "proj1",
+    "code": "P1B",
+    "course": {
+      "q1": {
+        "title": "两端操作与快照",
+        "optional": false,
+        "selectors": [
+          "LinkedListDeque61B"
+        ],
+        "tests": [
+          "MoChecks#q1_空队列",
+          "MoChecks#q1_首尾交错",
+          "MoChecks#q1_超出范围"
+        ],
+        "labels": [
+          "空队列",
+          "首尾交错",
+          "超出范围"
+        ]
+      },
+      "q2": {
+        "title": "随机访问与递归",
+        "optional": false,
+        "selectors": [
+          "get / getRecursive"
+        ],
+        "tests": [
+          "MoChecks#q2_递归边界"
+        ],
+        "labels": [
+          "递归边界"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-proj1b-course-a4178fcd894e",
+    "extra": {
+      "q1": {
+        "title": "两端操作与快照",
+        "optional": false,
+        "selectors": [
+          "LinkedListDeque61B"
+        ],
+        "tests": [
+          "MoChecks#q1_快照独立",
+          "MoChecks#q1_清空后反复扩容",
+          "MoChecks#q1_混合操作与标准库对照"
+        ],
+        "labels": [
+          "快照独立",
+          "清空后反复扩容",
+          "混合操作与标准库对照"
+        ]
+      },
+      "q2": {
+        "title": "随机访问与递归",
+        "optional": false,
+        "selectors": [
+          "get / getRecursive"
+        ],
+        "tests": [
+          "MoChecks#q2_递归与迭代一致"
+        ],
+        "labels": [
+          "递归与迭代一致"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-proj1b-extra-92b50d4950b5"
+  },
+  "cs61b-proj2": {
+    "title": "循环数组双端队列",
+    "lang": "Java 25",
+    "folder": "proj2",
+    "code": "P2",
+    "course": {
+      "q1": {
+        "title": "两端操作与扩缩容",
+        "optional": false,
+        "selectors": [
+          "ArrayDeque61B"
+        ],
+        "tests": [
+          "MoChecks#q1_空队列",
+          "MoChecks#q1_首尾交错",
+          "MoChecks#q1_超出范围"
+        ],
+        "labels": [
+          "空队列",
+          "首尾交错",
+          "超出范围"
+        ]
+      },
+      "q2": {
+        "title": "迭代与对象方法",
+        "optional": false,
+        "selectors": [
+          "iterator / equals / toString"
+        ],
+        "tests": [
+          "MoChecks#q2_字符串与相等性",
+          "MoChecks#q2_遍历顺序"
+        ],
+        "labels": [
+          "字符串与相等性",
+          "遍历顺序"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-proj2-course-8897ec8ce230",
+    "extra": {
+      "q1": {
+        "title": "两端操作与扩缩容",
+        "optional": false,
+        "selectors": [
+          "ArrayDeque61B"
+        ],
+        "tests": [
+          "MoChecks#q1_快照独立",
+          "MoChecks#q1_清空后反复扩容",
+          "MoChecks#q1_混合操作与标准库对照"
+        ],
+        "labels": [
+          "快照独立",
+          "清空后反复扩容",
+          "混合操作与标准库对照"
+        ]
+      },
+      "q2": {
+        "title": "迭代与对象方法",
+        "optional": false,
+        "selectors": [
+          "iterator / equals / toString"
+        ],
+        "tests": [
+          "MoChecks#q2_空队列文本",
+          "MoChecks#q2_逻辑顺序相同而底层位置不同"
+        ],
+        "labels": [
+          "空队列文本",
+          "逻辑顺序相同而底层位置不同"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-proj2-extra-6d0579fcdebb"
+  },
+  "cs61b-proj2-extra": {
+    "title": "声音合成（选做）",
+    "lang": "Java 25",
+    "folder": "proj2-extra",
+    "code": "P2+",
+    "course": {
+      "q1": {
+        "title": "弦的采样与更新",
+        "optional": false,
+        "selectors": [
+          "GuitarString"
+        ],
+        "tests": [
+          "GuitarStringTest#testSample",
+          "GuitarStringTest#testTic",
+          "GuitarStringTest#testTicCalculations",
+          "GuitarStringTest#testBufferLength"
+        ],
+        "labels": [
+          "testSample",
+          "testTic",
+          "testTicCalculations",
+          "testBufferLength"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-proj2-extra-course-1108748cd5fe",
+    "extra": {
+      "q1": {
+        "title": "弦的采样与更新",
+        "optional": false,
+        "selectors": [
+          "GuitarString"
+        ],
+        "tests": [
+          "MoChecks#q1_静音保持",
+          "MoChecks#q1_非整数周期与振幅"
+        ],
+        "labels": [
+          "静音保持",
+          "非整数周期与振幅"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-proj2-extra-extra-eed26b16b35b"
+  },
+  "cs61b-proj3": {
+    "title": "渗流模型",
+    "lang": "Java 25",
+    "folder": "proj3",
+    "code": "P3",
+    "course": {
+      "q1": {
+        "title": "开放与连通",
+        "optional": false,
+        "selectors": [
+          "Percolation"
+        ],
+        "tests": [
+          "PercolationTest#basicTest",
+          "PercolationTest#oneByOneTest"
+        ],
+        "labels": [
+          "basicTest",
+          "oneByOneTest"
+        ]
+      },
+      "q2": {
+        "title": "回流与边界",
+        "optional": false,
+        "selectors": [
+          "isFull"
+        ],
+        "tests": [
+          "MoChecks#q2_拒绝非法网格",
+          "MoChecks#q2_底边孤点不会回流"
+        ],
+        "labels": [
+          "拒绝非法网格",
+          "底边孤点不会回流"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-proj3-course-8519dfee7f82",
+    "extra": {
+      "q1": {
+        "title": "开放与连通",
+        "optional": false,
+        "selectors": [
+          "Percolation"
+        ],
+        "tests": [
+          "MoChecks#q1_重复开放只数一次",
+          "MoChecks#q1_对角线不算连通"
+        ],
+        "labels": [
+          "重复开放只数一次",
+          "对角线不算连通"
+        ]
+      },
+      "q2": {
+        "title": "回流与边界",
+        "optional": false,
+        "selectors": [
+          "isFull"
+        ],
+        "tests": [
+          "MoChecks#q2_先开底边后连通",
+          "MoChecks#q2_越界访问不改计数"
+        ],
+        "labels": [
+          "先开底边后连通",
+          "越界访问不改计数"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-proj3-extra-6799ba0892c0"
+  },
+  "cs61b-proj4a": {
+    "title": "历年词频",
+    "lang": "Java 25",
+    "folder": "proj4a",
+    "code": "P4A",
+    "course": {
+      "q1": {
+        "title": "时间序列",
+        "optional": false,
+        "selectors": [
+          "TimeSeries"
+        ],
+        "tests": [
+          "TimeSeriesTest#testFromSpec",
+          "TimeSeriesTest#testEmptyBasic"
+        ],
+        "labels": [
+          "testFromSpec",
+          "testEmptyBasic"
+        ]
+      },
+      "q2": {
+        "title": "词频索引",
+        "optional": false,
+        "selectors": [
+          "NGramMap"
+        ],
+        "tests": [
+          "MoChecks#q2_完整次数",
+          "MoChecks#q2_年份区间",
+          "MoChecks#q2_相对频率"
+        ],
+        "labels": [
+          "完整次数",
+          "年份区间",
+          "相对频率"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-proj4a-course-decf27b2c618",
+    "extra": {
+      "q1": {
+        "title": "时间序列",
+        "optional": false,
+        "selectors": [
+          "TimeSeries"
+        ],
+        "tests": [
+          "MoChecks#q1_年份升序与闭区间",
+          "MoChecks#q1_缺少分母",
+          "MoChecks#q1_合并不修改原表"
+        ],
+        "labels": [
+          "年份升序与闭区间",
+          "缺少分母",
+          "合并不修改原表"
+        ]
+      },
+      "q2": {
+        "title": "词频索引",
+        "optional": false,
+        "selectors": [
+          "NGramMap"
+        ],
+        "tests": [
+          "MoChecks#q2_未知词",
+          "MoChecks#q2_副本",
+          "MoChecks#q2_多词相加"
+        ],
+        "labels": [
+          "未知词",
+          "副本",
+          "多词相加"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-proj4a-extra-2c69bf5a4a57"
+  },
+  "cs61b-proj4c": {
+    "title": "WordNet 下位词",
+    "lang": "Java 25",
+    "folder": "proj4cd",
+    "code": "P4C",
+    "course": {
+      "q1": {
+        "title": "单词查询",
+        "optional": false,
+        "selectors": [
+          "HyponymsHandler"
+        ],
+        "tests": [
+          "MoChecks#q1_同义词",
+          "MoChecks#q1_多层下位词"
+        ],
+        "labels": [
+          "同义词",
+          "多层下位词"
+        ]
+      },
+      "q2": {
+        "title": "多词交集",
+        "optional": false,
+        "selectors": [
+          "AutograderBuddy"
+        ],
+        "tests": [
+          "MoChecks#q2_多词交集"
+        ],
+        "labels": [
+          "多词交集"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-proj4c-course-c86ffa1c9e3f",
+    "extra": {
+      "q1": {
+        "title": "单词查询",
+        "optional": false,
+        "selectors": [
+          "HyponymsHandler"
+        ],
+        "tests": [
+          "MoChecks#q1_合并重复起点行",
+          "MoChecks#q1_同形词不带入无关上位词"
+        ],
+        "labels": [
+          "合并重复起点行",
+          "同形词不带入无关上位词"
+        ]
+      },
+      "q2": {
+        "title": "多词交集",
+        "optional": false,
+        "selectors": [
+          "AutograderBuddy"
+        ],
+        "tests": [
+          "MoChecks#q2_按词取交集而非节点",
+          "MoChecks#q2_交集为空"
+        ],
+        "labels": [
+          "按词取交集而非节点",
+          "交集为空"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-proj4c-extra-0f244f6d2fc4"
+  },
+  "cs61b-proj4d": {
+    "title": "按词频筛选下位词",
+    "lang": "Java 25",
+    "folder": "proj4cd",
+    "code": "P4D",
+    "course": {
+      "q1": {
+        "title": "按区间总次数选词",
+        "optional": false,
+        "selectors": [
+          "AutograderBuddy"
+        ],
+        "tests": [
+          "MoChecks#q1_先按次数选再按字母排序",
+          "MoChecks#q1_累计原始次数",
+          "MoChecks#q1_先取交集"
+        ],
+        "labels": [
+          "先按次数选再按字母排序",
+          "累计原始次数",
+          "先取交集"
+        ]
+      }
+    },
+    "courseVersion": "cs61b-fa26-proj4d-course-29be65049142",
+    "extra": {
+      "q1": {
+        "title": "按区间总次数选词",
+        "optional": false,
+        "selectors": [
+          "AutograderBuddy"
+        ],
+        "tests": [
+          "MoChecks#q1_忽略零次的词",
+          "MoChecks#q1_区间无数据",
+          "MoChecks#q1_零时忽略年份",
+          "MoChecks#q1_合并多个年份"
+        ],
+        "labels": [
+          "忽略零次的词",
+          "区间无数据",
+          "零时忽略年份",
+          "合并多个年份"
+        ]
+      }
+    },
+    "extraVersion": "cs61b-fa26-proj4d-extra-90227695113d"
+  }
+}

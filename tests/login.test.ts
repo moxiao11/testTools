@@ -487,3 +487,60 @@ test('手记写入只授权作者的 GitHub ID，独立于测评与访客身份'
   assert.equal((await request('editor','GET',signedOut)).status,401)
   assert.equal(db.prepare('SELECT count(*) n FROM blog_editors').get()!.n,0)
 })
+
+test('CS 61B 按课程、轨道、版本与账号隔离，旧博客授权不扩权', async t => {
+  const {db,env}=fixture()
+  t.after(()=>db.close())
+  const {javaAssignments}=await import('../worker/cs61a')
+  for (const user of ['guest:1','github:1','github:2'])
+    db.prepare('INSERT INTO sessions VALUES (?,?,?,unixepoch()+600)').run(sha(user),user,'test')
+  const call=(path:string,auth:string,body?:object)=>app.request(origin+'/api/'+path,{
+    method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+    headers:{...(auth.includes(':')?{Cookie:'mg_session='+auth}:{Authorization:'Bearer '+auth}),
+      'Content-Type':'application/json',Origin:path==='blog/progress'?'https://moxiao11.github.io':origin}
+  },env)
+  const get=async(r:Promise<Response>)=>(await r).json() as Promise<any>
+  const issue=(course:string)=>get(call(course+'/key','github:1',{action:'issue'}))
+  assert.equal((await call('61b/key','guest:1',{action:'issue'})).status,403)
+  const a=(await issue('61a')).key, b=(await issue('61b')).key
+  assert.match(b,/^mb_[0-9a-f]{64}$/)
+  const status='61b/status?hw=cs61b-hw01'
+  assert.equal((await call(status,a)).status,401)
+  assert.equal((await call('61a/status?hw=cs61a-hw01',b)).status,401)
+  assert.equal((await call('61a/status?hw=cs61b-hw01',a)).status,404)
+  assert.equal((await call('61b/status?hw=cs61a-hw01',b)).status,404)
+  assert.equal((await call('source/hw0',b)).status,401)
+  const post=(body:object)=>call('61b/submit',b,body)
+  assert.equal(Object.keys(javaAssignments).length,22)
+  const versions=new Set<string>()
+  for(const [hw,item] of Object.entries(javaAssignments)) {
+    for(const track of ['course','extra'] as const) {
+      const version=track==='course'?item.courseVersion:item.extraVersion!
+      assert(!versions.has(version))
+      versions.add(version)
+      const results=Object.fromEntries(Object.entries(item[track]!).map(([q,g])=>[q,g.tests.map(()=>true)]))
+      const body={hw,track,version,results}
+      assert.equal((await post({...body,version:'outdated'})).status,400)
+      assert.equal((await post({...body,results:{q1:[1]}})).status,400)
+      assert.equal((await post(body)).status,200)
+      const page=await get(call('61b/status?hw='+hw+'&track='+track,b))
+      assert.equal(page.history.length,Object.keys(results).length)
+      assert(page.scores.every((s:any)=>s.best===results[s.problem].length))
+    }
+  }
+  const item=javaAssignments['cs61b-hw01']
+  await post({hw:'cs61b-hw01',track:'course',version:item.courseVersion,results:{q1:[false,false]}})
+  const state=await get(call(status,'github:1'))
+  assert.equal(state.scores[0].best,2)
+  assert.equal(state.history[0].passed,0)
+  assert.deepEqual((await get(call(status,'github:2'))).scores,[])
+  for(const optIn of [false,true]) {
+    const grant=await get(call('blog/grant','github:1',{cs61b:optIn}))
+    const summary=await get(call('blog/progress',grant.key))
+    assert.deepEqual(summary.groups.cs61b,optIn?{done:21,total:21}:undefined)
+    assert.equal(summary.last?.id,optIn?'cs61b-hw01':undefined)
+  }
+  await call('61b/key','github:1',{action:'revoke'})
+  assert.equal((await call(status,b)).status,401)
+  assert.equal((await call('61a/status?hw=cs61a-hw01',a)).status,200)
+})

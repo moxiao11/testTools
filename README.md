@@ -242,3 +242,11 @@ Lab 00–11 共 1,848 个检查点，跳过交互问答。Hog 从 Q1 开始，Ca
 手记通过 `/api/blog/connect?mode=editor` 使用现有 GitHub 登录。编辑权限绑定作者的 GitHub 数字 ID。展示名、访客会话、学习进度授权和作业提交密钥都不能换取编辑权限。编辑授权最多保留 12 小时，退出编辑只撤销当前编辑授权，退出对应的 MoGrade 会话会撤销其关联授权。
 
 `0005_blog_editor.sql` 创建独立的编辑授权、碎碎念和近况表。公开的 `GET /api/blog/desk` 返回近况和已发布的文字，首页只取最新三条，归档按编号翻页。配图通过 `GET /api/blog/photo/:id` 读取。浏览器只在作者点发布时提交内容，写入时检查版本号。新部署的空库可以直接在编辑器里填写第一条近况。
+
+## CS 61B 自测
+
+2026 秋季版使用 JDK 25 和 Python 3.11+。学生在解压后的每份作业目录运行 `python3 mograde.py setup`，再运行 `python3 mograde.py test` 或 `python3 mograde.py test --extra`。首次准备按指定提交获取并校验 Berkeley 的两个公开归档，已存在的文件保持原样。JDK 依次查找 `JAVA_HOME`、`PATH`、`~/.local/share/mograde/jdk-25`。
+
+`cs61b/catalog.py` 列出公开 JUnit 方法和题号，`cs61b/cases/` 存放逐题自编用例。修改后运行 `python3 cs61b/catalog.py`，再到博客仓库运行 `python3 scripts/build-cs61b.py ../testTools/cs61b`，一起发布清单和作业包。运行 `npm test`、`npm run build` 与 `python3 -m unittest discover -s tests -p 'test_cs61*_cli.py'` 检查服务、界面和客户端。
+
+`/api/61b` 只保存客户端回报的检查结果，适合个人自测。基础和加测分别计分，按题保留单次最佳。密钥单独签发和撤销。迁移 `0006_cs61b.sql` 新增专用密钥和进度授权表。旧的博客授权保持原有范围，重新连接后才包含 21 份必做编程练习的汇总。选做项目、加测及人工检查不计入这项进度。

@@ -3,32 +3,39 @@ import { Hono, type Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { html } from 'hono/html'
 import type { Env } from './index'
-import { assignments } from './cs61a'
+import { assignments, javaAssignments } from './cs61a'
 import { courses, totals } from './course'
 import { problems, version } from './grade'
 
 type Unit = {
   id: string
-  group: 'homework' | 'lab' | 'project' | 'cmu'
+  group: 'homework' | 'lab' | 'project' | 'cmu' | 'cs61b'
   version: string
   required: Record<string, number>
 }
-const units: Unit[] = [{ id: 'hw0', group: 'cmu', version, required: problems }]
+const allUnits: Unit[] = [{ id: 'hw0', group: 'cmu', version, required: problems }]
 for (const [id, course] of Object.entries(courses))
-  units.push({ id, group: 'cmu', version: course.version, required: totals(course) })
-for (const [id, item] of Object.entries(assignments)) {
-  if (id.endsWith('-contest')) continue
-  const group = id.startsWith('cs61a-hw') ? 'homework' : id.startsWith('cs61a-lab') ? 'lab' : 'project'
+  allUnits.push({ id, group: 'cmu', version: course.version, required: totals(course) })
+for (const [id, item] of Object.entries({ ...assignments, ...javaAssignments })) {
+  if (id.endsWith('-contest') || id === 'cs61b-proj2-extra') continue
+  const group = id.startsWith('cs61b-')
+    ? 'cs61b'
+    : id.startsWith('cs61a-hw')
+      ? 'homework'
+      : id.startsWith('cs61a-lab')
+        ? 'lab'
+        : 'project'
   const required = Object.fromEntries(
     Object.entries(item.course)
       .filter(([, q]) => !q.optional)
       .map(([name, q]) => [name, q.tests.length]),
   )
-  if (Object.keys(required).length) units.push({ id, group, version: item.courseVersion, required })
+  if (Object.keys(required).length) allUnits.push({ id, group, version: item.courseVersion, required })
 }
 
 type Score = { version: string; problem: string; best: number; latest: number; created: number }
-async function summarize(db: D1Database, owner: string) {
+async function summarize(db: D1Database, owner: string, includeJava: boolean) {
+  const units = includeJava ? allUnits : allUnits.filter((u) => u.group !== 'cs61b')
   const scores = await db
     .prepare(
       `SELECT version, problem, MAX(passed) AS best,
@@ -169,7 +176,7 @@ export function progress(
                       </p>
                       <small>仅限 @moxiao11，授权仅对手记编辑有效，最长 12 小时。可随时退出编辑。</small>`
                   : html`<p>
-                        连接后，${blog(c)} 可以显示你的 CS 61A 和 CMU
+                        连接后，${blog(c)} 可以显示你的 CS 61A、CS 61B 和 CMU
                         作业完成数、最近提交时间和下次要做的作业。
                       </p>
                       <small
@@ -213,7 +220,7 @@ export function progress(
                       const reply = await fetch('/api/blog/${editing ? 'editor' : 'grant'}', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: '{}',
+                        body: JSON.stringify(${editing ? '{}' : '{cs61b:true}'}),
                       })
                       if (!reply.ok) throw Error()
                       const { key } = await reply.json()
@@ -238,14 +245,14 @@ export function progress(
   api.post('/grant', async (c) => {
     const account = await session(c)
     if (!account?.owner.startsWith('github:')) return c.json({ error: '请登录 GitHub' }, 403)
+    const includeJava = (await c.req.json<{ cs61b?: boolean }>().catch(() => null))?.cs61b === true
     const key = 'mp_' + random()
+    const hash = await digest(key)
     const sid = await digest(getCookie(c, 'mg_session')!)
     await c.env.DB.batch([
       c.env.DB.prepare('DELETE FROM blog_progress WHERE expires<=unixepoch()'),
-      c.env.DB.prepare('INSERT INTO blog_progress VALUES(?,?,unixepoch()+43200)').bind(
-        await digest(key),
-        sid,
-      ),
+      c.env.DB.prepare('INSERT INTO blog_progress VALUES(?,?,unixepoch()+43200)').bind(hash, sid),
+      ...(includeJava ? [c.env.DB.prepare('INSERT INTO blog_cs61b VALUES(?)').bind(hash)] : []),
     ])
     return c.json({ key })
   })
@@ -269,14 +276,15 @@ export function progress(
       await c.env.DB.prepare('DELETE FROM blog_progress WHERE digest=?').bind(hash).run()
       return c.body(null, 204)
     }
-    const owner = await c.env.DB.prepare(
-      `SELECT s.owner FROM blog_progress g JOIN sessions s ON g.session_digest=s.digest
+    const grant = await c.env.DB.prepare(
+      `SELECT s.owner, b.digest IS NOT NULL AS cs61b FROM blog_progress g JOIN sessions s ON g.session_digest=s.digest
+      LEFT JOIN blog_cs61b b ON b.digest=g.digest
       WHERE g.digest=? AND g.expires>unixepoch() AND s.expires>unixepoch()`,
     )
       .bind(hash)
-      .first<string>('owner')
-    if (!owner?.startsWith('github:')) return c.json({ error: '连接已过期' }, 401)
-    return c.json(await summarize(c.env.DB, owner))
+      .first<{ owner: string; cs61b: number }>()
+    if (!grant?.owner.startsWith('github:')) return c.json({ error: '连接已过期' }, 401)
+    return c.json(await summarize(c.env.DB, grant.owner, !!grant.cs61b))
   })
   return api
 }

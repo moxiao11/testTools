@@ -70,6 +70,7 @@ app.use('/api/*', (c,next) => {
 })
 app.route('/api/source', sources(async c=>(await session(c))?.owner,sha,random))
 app.route('/api/61a', berkeley(session,sha,random))
+app.route('/api/61b', berkeley(session,sha,random,'61b'))
 app.route('/api/blog', progress(session,sha,random))
 app.route('/api/blog', publishing(session,sha,random))
 app.onError((_, c) => c.json({error:'服务暂时不可用，请稍后重试'}, 500))

@@ -199,3 +199,7 @@ nav .user{max-width:min(24vw,24ch);overflow:hidden;text-overflow:ellipsis;white-
 }
 @media(max-width:540px){.assignments a{padding-inline:0}}
 @media(max-width:360px){.tracks a{padding-inline:7px}.assignments a{font-size:12px}}
+@media(max-width:720px){
+  header nav{height:auto;min-height:60px;flex-wrap:wrap;gap:8px;padding:10px 0}
+  header nav .flex{flex-wrap:wrap;gap:6px}
+}

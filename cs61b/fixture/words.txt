@@ -1,0 +1,6 @@
+apple	2000	3	1
+apple	2001	9	1
+lime	2000	8	1
+pear	2000	2	1
+pear	2001	4	1
+plum	2001	1	1

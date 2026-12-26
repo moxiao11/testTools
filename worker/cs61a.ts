@@ -3,6 +3,7 @@ import legacy from '../cs61a/legacy.json'
 import manifest from '../cs61a/catalog.json'
 import labs from '../cs61a/labs.json'
 import projects from '../cs61a/projects.json'
+import java from '../cs61b/catalog.json'
 import type { Env } from './index'
 
 type Question = { title:string, optional:boolean, tests:string[], selectors:string[], labels?:string[], interactive?:boolean }
@@ -12,40 +13,47 @@ export type Assignment = {
 }
 export const originalExtra:Groups=legacy.groups
 export const assignments: Record<string,Assignment> = {...manifest, ...labs, ...projects}
-export function assignment(hw:unknown) {
-  return typeof hw==='string' && Object.hasOwn(assignments,hw) ? assignments[hw] : undefined
+export const javaAssignments:Record<string,Assignment> = java
+export function assignment(hw:unknown, course?:'61a'|'61b') {
+  if (typeof hw !== 'string') return
+  if (course !== '61b' && Object.hasOwn(assignments,hw)) return assignments[hw]
+  if (course !== '61a' && Object.hasOwn(javaAssignments,hw)) return javaAssignments[hw]
 }
 type C = Context<Env>
 type User = {owner:string,label:string}
 
-export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>Promise<string>, random:()=>string) {
+export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>Promise<string>, random:()=>string, course:'61a'|'61b'='61a') {
+  const isJava = course === '61b'
+  const table = isJava ? 'cs61b_keys' : 'cs61a_keys'
+  const prefix = isJava ? 'mb_' : 'ma_'
+  const name = isJava ? 'CS 61B' : 'CS 61A'
   const api=new Hono<Env>()
   const github=async (c:C)=>{
     const user=await session(c)
     if(user?.owner.startsWith('github:')) return user
   }
   const cli=async (c:C)=>{
-    const token=c.req.header('Authorization')?.match(/^Bearer (ma_[a-f0-9]{64})$/)?.[1]
-    if(token) return c.env.DB.prepare('SELECT owner FROM cs61a_keys WHERE digest=? AND expires>unixepoch()')
+    const token=c.req.header('Authorization')?.match(/^Bearer (m[ab]_[a-f0-9]{64})$/)?.[1]
+    if(token?.startsWith(prefix)) return c.env.DB.prepare(`SELECT owner FROM ${table} WHERE digest=? AND expires>unixepoch()`)
       .bind(await digest(token)).first<string>('owner')
   }
-  const unauthorized=(c:C)=>c.json({error:'CS 61A 密钥无效或已过期，请重新运行 python3 mograde.py login。'},401)
+  const unauthorized=(c:C)=>c.json({error:name+' 密钥无效或已过期，请重新运行 python3 mograde.py login。'},401)
   api.post('/key',async c=>{
     const user=await github(c)
     if(!user) return c.json({error:'请先通过 GitHub 登录'},403)
     const body=await c.req.json<{action?:unknown}>().catch(()=>null)
     if(body?.action==='revoke'){
-      await c.env.DB.prepare('DELETE FROM cs61a_keys WHERE owner=?').bind(user.owner).run()
+      await c.env.DB.prepare(`DELETE FROM ${table} WHERE owner=?`).bind(user.owner).run()
       return c.json({ok:true})
     }
     if(body?.action!=='issue')return c.json({error:'未知操作'},400)
-    const key='ma_'+random()
-    await c.env.DB.prepare('INSERT OR REPLACE INTO cs61a_keys VALUES(?,?,unixepoch()+2592000)')
+    const key=prefix+random()
+    await c.env.DB.prepare(`INSERT OR REPLACE INTO ${table} VALUES(?,?,unixepoch()+2592000)`)
       .bind(user.owner,await digest(key)).run()
     return c.json({key})
   })
   api.get('/status',async c=>{
-    const hw=assignment(c.req.query('hw'))
+    const hw=assignment(c.req.query('hw'),course)
     const track=c.req.query('track')||'course'
     if(!hw || (track!=='course' && track!=='extra') || !hw[track])return c.json({error:'暂无这份作业或加测'},404)
     const previous=track==='extra' && c.req.query('hw')==='cs61a-hw01' && c.req.query('legacy')==='1'
@@ -60,7 +68,7 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
     const [scores,history,active]=await db.batch([
       db.prepare('SELECT problem,max(passed) AS best,count(*) AS attempts FROM attempts WHERE owner=? AND version=? GROUP BY problem').bind(owner,version),
       db.prepare('SELECT id,problem,passed,total,checks,created FROM attempts WHERE owner=? AND version=? ORDER BY id DESC LIMIT 40').bind(owner,version),
-      db.prepare('SELECT expires FROM cs61a_keys WHERE owner=? AND expires>unixepoch()').bind(owner)
+      db.prepare(`SELECT expires FROM ${table} WHERE owner=? AND expires>unixepoch()`).bind(owner)
     ])
     return c.json({...base,scores:scores.results,history:history.results,active:!!active.results.length})
   })
@@ -68,7 +76,7 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
     const owner=await cli(c)
     if(!owner)return unauthorized(c)
     const body=await c.req.json<Record<string,unknown>>().catch(()=>null)
-    const hw=assignment(body?.hw)
+    const hw=assignment(body?.hw,course)
     const track=body?.track
     const invalid=()=>c.json({error:'题号、版本或检查点与作业不一致，请检查作业包。'},400)
     if(!hw||!body||(track!=='course'&&track!=='extra'))return invalid()

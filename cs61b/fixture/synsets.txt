@@ -1,0 +1,9 @@
+0,fruit,edible plant part
+1,apple pome,a fruit
+2,pear,a fruit
+3,plum,a stone fruit
+4,lime,a citrus fruit
+5,green,a color
+6,lime,a shade
+7,orchard,a place
+8,wild_pear,another pear
