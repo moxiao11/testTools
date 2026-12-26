@@ -1,5 +1,6 @@
 import { Hono, type Context } from 'hono'
 import { getCookie } from 'hono/cookie'
+import { maxTrack } from './music'
 import type { Env } from './index'
 
 type C = Context<Env>
@@ -63,8 +64,11 @@ export function publishing(
   api.use('*', async (c, next) => {
     const origin = c.req.header('Origin')
     const grant = c.req.method === 'POST'
+    const music = /^\/api\/blog\/music(?:\/[^/]+)?$/.test(c.req.path)
     const publicRead =
-      c.req.method === 'GET' && (c.req.path.endsWith('/desk') || c.req.path.includes('/photo/'))
+      (c.req.method === 'GET' &&
+        (music || c.req.path.endsWith('/desk') || c.req.path.includes('/photo/'))) ||
+      (music && c.req.method === 'HEAD')
     c.header('Vary', 'Origin')
     if (grant) {
       if (origin !== new URL(c.req.url).origin) return c.json({ error: '请在登录页确认' }, 403)
@@ -74,8 +78,13 @@ export function publishing(
       c.header('Access-Control-Allow-Origin', origin!)
     }
     if (c.req.method === 'OPTIONS') {
-      c.header('Access-Control-Allow-Headers', 'Authorization, Content-Type')
-      c.header('Access-Control-Allow-Methods', 'GET, PATCH, DELETE')
+      c.header(
+        'Access-Control-Allow-Headers',
+        music
+          ? 'Authorization, Content-Type, X-Track-Title, X-Track-Artist, Range'
+          : 'Authorization, Content-Type',
+      )
+      c.header('Access-Control-Allow-Methods', 'GET, HEAD, PATCH, DELETE')
       return c.body(null, 204)
     }
     await next()
@@ -86,7 +95,10 @@ export function publishing(
     const sid = await digest(getCookie(c, 'mg_session')!)
     await c.env.DB.batch([
       c.env.DB.prepare('DELETE FROM blog_editors WHERE expires<=unixepoch()'),
-      c.env.DB.prepare('INSERT INTO blog_editors VALUES(?,?,unixepoch()+43200)').bind(await digest(key), sid),
+      c.env.DB.prepare('INSERT INTO blog_editors VALUES(?,?,unixepoch()+43200)').bind(
+        await digest(key),
+        sid,
+      ),
     ])
     return c.json({ key })
   })
@@ -138,6 +150,30 @@ export function publishing(
       .first()
     return ok ? hash : undefined
   }
+  async function music(c: C) {
+    const method = c.req.method
+    if ((method === 'PATCH' || method === 'DELETE') && !(await editor(c)))
+      return c.json({ error: '请使用作者账号重新登录。' }, 401)
+    if (method === 'PATCH') {
+      if (c.req.header('Content-Type') !== 'audio/mpeg')
+        return c.json({ error: '请选择 MP3 文件。' }, 415)
+      const size = Number(c.req.header('Content-Length'))
+      if (!Number.isSafeInteger(size) || size < 1) return c.json({ error: '无法读取文件大小。' }, 411)
+      if (size > maxTrack) return c.json({ error: '每首歌最多 16 MiB。' }, 413)
+    }
+    // Only pass range and track metadata. Never forward editor credentials.
+    const headers = new Headers()
+    for (const name of ['Range', 'X-Track-Title', 'X-Track-Artist']) {
+      const value = c.req.header(name)
+      if (value) headers.set(name, value)
+    }
+    const stub = c.env.MUSIC.getByName('blog')
+    const response = await stub.fetch(new Request(c.req.raw, { headers }))
+    return c.newResponse(response.body, response)
+  }
+  api.on(['GET', 'PATCH'], '/music', music)
+  api.on(['GET', 'DELETE'], '/music/:id', music)
+
   api.on(['GET', 'DELETE'], '/editor', async (c) => {
     const hash = await editor(c)
     if (!hash) return c.json({ error: '请重新登录' }, 401)
@@ -155,7 +191,8 @@ export function publishing(
     const db = c.env.DB
     const { id, action, revision } = body
     const conflict = () => c.json({ error: '内容已在其他页面更新，请重新打开编辑器再试。' }, 409)
-    if (action !== 'create' && !Number.isSafeInteger(revision)) return c.json({ error: '缺少版本号' }, 400)
+    if (action !== 'create' && !Number.isSafeInteger(revision))
+      return c.json({ error: '缺少版本号' }, 400)
     if (action === 'now') {
       const items = normalizeNow(body.items)
       if (!items)

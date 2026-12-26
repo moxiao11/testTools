@@ -1,3 +1,4 @@
+export { MusicLibrary } from './music'
 import { radio } from './charts'
 import { publishing } from './blog'
 import { progress } from './progress'
@@ -12,6 +13,7 @@ import { grade, isProblem, problems, readReference, version } from './grade'
 import { sources, isUpload } from './sources'
 
 export type Env = { Bindings: {
+  MUSIC: DurableObjectNamespace
   SOURCES?: R2Bucket
   DB: D1Database
   HW0_REFERENCE?: string
@@ -66,6 +68,8 @@ const smallBody = bodyLimit({ maxSize: 8192, onError: c => c.json({error:'结果
 const noteBody = bodyLimit({maxSize:512000,onError:c=>c.json({error:'配图过大，请换一张。'},413)})
 app.use('/api/*', (c,next) => {
   if(isUpload(c)) return next()
+  // Music uploads have an editor check and a dedicated size limit before forwarding.
+  if(c.req.method==='PATCH' && c.req.path==='/api/blog/music') return next()
   if(c.req.method==='PATCH' && c.req.path==='/api/blog/desk') return noteBody(c,next)
   return smallBody(c,next)
 })

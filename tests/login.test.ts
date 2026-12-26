@@ -544,3 +544,32 @@ test('CS 61B 按课程、轨道、版本与账号隔离，旧博客授权不扩�
   assert.equal((await call(status,b)).status,401)
   assert.equal((await call('61a/status?hw=cs61a-hw01',a)).status,200)
 })
+
+test('公开歌单只读，发布和移除要求有效作者会话，授权信息不进入音频库', async t=>{
+  const {env,db}=fixture()
+  t.after(()=>db.close())
+  const log: Request[]=[]
+  const bindings={...env, MUSIC:{getByName:()=>({fetch:(req:Request)=>{
+    log.push(req)
+    return Response.json({songs:[]})
+  }})}}
+  const headers={Origin:'https://moxiao11.github.io','Content-Type':'audio/mpeg','Content-Length':'512'}
+  const call=(method:string,h:Record<string,string>={})=>app.request(origin+'/api/blog/music'+(method==='DELETE'?'/example':''),{method,headers:{...headers,...h}},bindings)
+  assert.equal((await call('GET')).status,200)
+  assert.equal((await call('PATCH')).status,401)
+  assert.equal((await call('DELETE')).status,401)
+  assert.equal((await call('PATCH',{Origin:'https://example.com'})).status,403)
+  const key='mw_'+'a'.repeat(64), credentials={Authorization:'Bearer '+key}
+  db.exec("INSERT INTO sessions VALUES ('music-test','github:123','guest',unixepoch()+300)")
+  db.prepare("INSERT INTO blog_editors VALUES (?,'music-test',unixepoch()+300)").run(sha(key))
+  assert.equal((await call('PATCH',credentials)).status,401)
+  db.exec("UPDATE sessions SET owner='github:189448188' WHERE digest='music-test'")
+  assert.equal((await call('PATCH',{...credentials,'Content-Length':'50000000'})).status,413)
+  assert.equal((await call('PATCH',{...credentials,'Content-Type':'text/html'})).status,415)
+  assert.equal((await call('PATCH',credentials)).status,200)
+  assert.equal((await call('DELETE',credentials)).status,200)
+  assert.equal(log.length,3)
+  for(const req of log)assert.equal(req.headers.get('Authorization'),null)
+  db.exec("DELETE FROM sessions WHERE digest='music-test'")
+  assert.equal((await call('DELETE',credentials)).status,401)
+})
