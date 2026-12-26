@@ -110,6 +110,7 @@ test('同一 GitHub 用户跨浏览器访问成绩，访客历史与密钥保持
   }
   await signIn(a)
   await signIn(browser(),'back=blog','/api/blog/connect')
+  await signIn(browser(),'back=editor','/api/blog/connect?mode=editor')
   assert.notEqual(a.cookies.get('mg_session'),sid)
   assert.equal((await a.view()).label,login)
   assert.equal((await a.view()).active,false)
@@ -124,7 +125,7 @@ test('同一 GitHub 用户跨浏览器访问成绩，访客历史与密钥保持
   const other = browser()
   await signIn(other,'hw=cs61a-hw09&track=extra&back=history','/?hw=cs61a-hw09&track=extra#history')
   assert.equal((await other.view()).history.length,0)
-  assert.equal(fetch.mock.calls.length,8)
+  assert.equal(fetch.mock.calls.length,10)
   await a.call('logout',true)
   assert.equal((await a.view()).guest,true)
   assert.equal((await a.view()).active,true)
@@ -400,4 +401,89 @@ test('博客进度只读，隔离账号、访客、密钥与过期会话', async
   await client.call('logout',true)
   assert.equal((await read(signedOut)).status,401)
   assert.equal(db.prepare('SELECT count(*) n FROM blog_progress').get()!.n,0)
+})
+
+test('手记写入只授权作者的 GitHub ID，独立于测评与访客身份', async t=>{
+  const {db,env,browser}=fixture()
+  t.after(()=>db.close())
+  const blog='https://moxiao11.github.io'
+  const client=browser()
+  const endpoint=origin+'/api/blog/'
+  const grant=(target=origin)=>app.request(endpoint+'editor',{method:'POST',headers:{
+    Cookie:'mg_session='+client.cookies.get('mg_session'),Origin:target,'Content-Type':'application/json'
+  },body:'{}'},env)
+  const request=(path:string,method:string,key='',body?:unknown,source=blog)=>app.request(endpoint+path,{
+    method,headers:{Origin:source,Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:body?JSON.stringify(body):undefined
+  },env)
+  const data=async()=>await (await request('desk','GET')).json() as any
+  const page=await client.call('blog/connect?mode=editor')
+  assert.match(await page.text(),/github\?back=editor/)
+  assert.equal((await grant()).status,403)
+  await client.call('guest',true)
+  assert.equal((await grant()).status,403)
+  const sid=client.cookies.get('mg_session')!
+  const setOwner=db.prepare("UPDATE sessions SET owner=?,label=? WHERE digest=?")
+  setOwner.run('github:123','moxiao11',sha(sid))
+  assert.equal((await grant()).status,403)
+  assert.match(await (await client.call('blog/connect?mode=editor')).text(),/没有发布权限/)
+  setOwner.run('github:189448188','renamed',sha(sid))
+  assert.match(await (await client.call('blog/connect?mode=editor')).text(),/进入编辑模式/)
+  assert.equal((await grant(blog)).status,403)
+  const issue=async()=>((await (await grant()).json()) as any).key
+  const key=await issue()
+  assert.match(key,/^mw_[a-f0-9]{64}$/)
+  assert.equal((await request('editor','GET',key)).status,204)
+  assert.equal((await request('progress','GET',key)).status,401)
+  assert.equal((await request('desk','OPTIONS')).status,204)
+  assert.equal((await request('desk','OPTIONS','','','https://attacker.invalid')).status,403)
+  const readKey=((await (await client.call('blog/grant',true)).json()) as any).key
+  const note={action:'create',text:'给未来的自己。',mood:'晴',requestId:crypto.randomUUID()}
+  const write=(body:any)=>request('desk','PATCH',key,body)
+  for(const bad of ['',sid,readKey]) assert.equal((await request('desk','PATCH',bad,note)).status,401)
+  assert.equal((await request('desk','PATCH',key,note,'https://other.github.io')).status,403)
+  assert.equal((await write({...note,text:'   '})).status,400)
+  assert.equal((await write({...note,photo:'not a photo'})).status,400)
+  const sample=Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA','base64')
+  Object.assign(note,{photo:sample.toString('base64')})
+  assert.equal((await write(note)).status,200)
+  assert.equal((await write(note)).status,200)
+  let current=await data()
+  assert.equal(current.notes.length,1)
+  assert.equal(current.notes[0].text,note.text)
+  assert.doesNotMatch(JSON.stringify(current),/request_id|github:|mw_|digest/)
+  const id=current.notes[0].id
+  const edit={action:'edit',id,text:'再写一条',revision:1}
+  assert.equal((await write(edit)).status,200)
+  const photo=await request('photo/'+id,'GET')
+  assert.equal(photo.headers.get('content-type'),'image/webp')
+  assert.deepEqual(Buffer.from(await photo.arrayBuffer()),sample)
+  assert.equal((await write(edit)).status,409)
+  assert.equal((await write({action:'delete',id,revision:1})).status,409)
+  assert.equal((await write({action:'delete',id,revision:2})).status,200)
+  assert.equal((await data()).notes.length,0)
+  assert.equal((await request('photo/'+id,'GET')).status,404)
+  const now=(link:string)=>({action:'now',revision:0,items:[{title:'读书',link}]})
+  for(const bad of ['javascript:alert(1)','//other.example','/\\evil.com','https://name:password@host']) {
+    assert.equal((await write(now(bad))).status,400)
+  }
+  assert.equal((await write(now('/courses/index.html'))).status,200)
+  assert.equal((await write(now(''))).status,409)
+  assert.deepEqual((await data()).now,now('/courses/index.html').items)
+  for(let i=0;i<4;i++)await write({...note,requestId:crypto.randomUUID(),text:String(i)})
+  const home=await (await request('desk?home=1','GET')).json() as any
+  assert.deepEqual(home.notes.map((n:any)=>n.text),['3','2','1'])
+  assert.equal((await data()).notes.length,4)
+  setOwner.run('github:123','moxiao11',sha(sid))
+  assert.equal((await write(edit)).status,401)
+  setOwner.run('github:189448188','moxiao11',sha(sid))
+  assert.equal((await request('editor','DELETE',key)).status,204)
+  assert.equal((await write(note)).status,401)
+  const expired=await issue()
+  db.exec('UPDATE blog_editors SET expires=0')
+  assert.equal((await request('editor','GET',expired)).status,401)
+  const signedOut=await issue()
+  await client.call('logout',true)
+  assert.equal((await request('editor','GET',signedOut)).status,401)
+  assert.equal(db.prepare('SELECT count(*) n FROM blog_editors').get()!.n,0)
 })

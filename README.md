@@ -236,3 +236,9 @@ Lab 00–11 共 1,848 个检查点，跳过交互问答。Hog 从 Q1 开始，Ca
 - 浏览器把只读授权保存在当前标签页的 sessionStorage。授权最长有效 12 小时，断开连接或退出对应的 MoGrade 会话会使它失效。公开仓库不保存个人进度。
 
 本地联调时，在博客目录用 `PORT=4378 npm run dev` 启动网站，再在本仓库运行 `npm run build`、`npm run db` 和 `npx wrangler dev --local --ip 127.0.0.1 --port 8797`。部署前先应用 `0004_blog_progress.sql`。线上进度接口只对 `https://moxiao11.github.io` 允许跨域读取。
+
+## 博客作者登录
+
+手记通过 `/api/blog/connect?mode=editor` 使用现有 GitHub 登录。编辑权限绑定作者的 GitHub 数字 ID。展示名、访客会话、学习进度授权和作业提交密钥都不能换取编辑权限。编辑授权最多保留 12 小时，退出编辑只撤销当前编辑授权，退出对应的 MoGrade 会话会撤销其关联授权。
+
+`0005_blog_editor.sql` 创建独立的编辑授权、碎碎念和近况表。公开的 `GET /api/blog/desk` 返回近况和已发布的文字，首页只取最新三条，归档按编号翻页。配图通过 `GET /api/blog/photo/:id` 读取。浏览器只在作者点发布时提交内容，写入时检查版本号。新部署的空库可以直接在编辑器里填写第一条近况。

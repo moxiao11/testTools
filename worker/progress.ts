@@ -1,3 +1,4 @@
+import { author, blogOrigin as blog } from './blog'
 import { Hono, type Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { html } from 'hono/html'
@@ -79,11 +80,6 @@ async function summarize(db: D1Database, owner: string) {
 
 type C = Context<Env>
 type User = { owner: string; label: string }
-const blog = (c: C) =>
-  new URL(c.req.url).origin === 'http://127.0.0.1:8797'
-    ? 'http://127.0.0.1:4378'
-    : 'https://moxiao11.github.io'
-
 export function progress(
   session: (c: C) => Promise<User | null>,
   digest: (s: string) => Promise<string>,
@@ -93,6 +89,9 @@ export function progress(
   api.get('/connect', async (c) => {
     const account = await session(c)
     const signedIn = account?.owner.startsWith('github:')
+    const editing = c.req.query('mode') === 'editor'
+    const allowed = editing ? account?.owner === author : signedIn
+    const title = editing ? '登录手记编辑器' : '在手记里查看学习进度'
     const nonce = random()
     c.header(
       'Content-Security-Policy',
@@ -105,7 +104,7 @@ export function progress(
           <head>
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width,initial-scale=1" />
-            <title>连接学习进度 · MoGrade</title>
+            <title>${title} · MoGrade</title>
             <style nonce="${nonce}">
               body {
                 margin: 0;
@@ -157,17 +156,34 @@ export function progress(
           <body>
             <main>
               <b>MoGrade × Moxiao</b>
-              <h1>在手记里查看学习进度</h1>
+              <h1>${title}</h1>
               ${signedIn ? html`<p>当前账号 <strong>@${account!.label}</strong></p>` : ''}
-              <p>连接后，${blog(c)} 可以显示你的 CS 61A 和 CMU 作业完成数、最近提交时间和下次要做的作业。</p>
-              <small
-                >授权只读，最长 12 小时。源码、单题成绩和提交密钥都留在 MoGrade。退出登录后连接失效。</small
-              >
+              ${
+                editing
+                  ? html`<p>
+                        ${
+                          signedIn && !allowed
+                            ? '这个账号没有发布权限。请用博客作者的账号重新登录。'
+                            : '登录后可以在博客里发碎碎念、改近况。点发布后所有人都能看见。'
+                        }
+                      </p>
+                      <small>仅限 @moxiao11，授权仅对手记编辑有效，最长 12 小时。可随时退出编辑。</small>`
+                  : html`<p>
+                        连接后，${blog(c)} 可以显示你的 CS 61A 和 CMU
+                        作业完成数、最近提交时间和下次要做的作业。
+                      </p>
+                      <small
+                        >授权只读，最长 12 小时。源码、单题成绩和提交密钥都留在
+                        MoGrade。退出登录后连接失效。</small
+                      >`
+              }
               <p role="status">${c.req.query('error') ? 'GitHub 登录未完成，请重试。' : ''}</p>
               ${
-                signedIn
-                  ? html`<button id="connect">允许查看进度</button>`
-                  : html`<a href="/api/github?back=blog">用 GitHub 登录</a>`
+                allowed
+                  ? html`<button id="connect">${editing ? '进入编辑模式' : '允许查看进度'}</button>`
+                  : html`<a href="/api/github?back=${editing ? 'editor' : 'blog'}"
+                      >${signedIn ? '换一个 GitHub 账号' : '用 GitHub 登录'}</a
+                    >`
               }
               <button id="cancel">取消</button>
               <script nonce="${nonce}">
@@ -179,7 +195,8 @@ export function progress(
                   const origin = '${blog(c)}'
                   button.disabled = true
                   const timer = setTimeout(() => {
-                    statusLine.textContent = '已登录。请关闭本页，回到博客再次点击「连接 MoGrade」。'
+                    statusLine.textContent =
+                      '已登录。请关闭本页，回到博客再次点击「${editing ? '作者登录' : '连接 MoGrade'}」。'
                     cancel.textContent = '关闭'
                   }, 2500)
                   window.addEventListener('message', (event) => {
@@ -193,14 +210,17 @@ export function progress(
                   button.onclick = async () => {
                     button.disabled = true
                     try {
-                      const reply = await fetch('/api/blog/grant', {
+                      const reply = await fetch('/api/blog/${editing ? 'editor' : 'grant'}', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: '{}',
                       })
                       if (!reply.ok) throw Error()
                       const { key } = await reply.json()
-                      opener.postMessage({ type: 'mograde:connected', key }, origin)
+                      opener.postMessage(
+                        { type: '${editing ? 'blog:author' : 'mograde:connected'}', key },
+                        origin,
+                      )
                       window.close()
                     } catch {
                       statusLine.textContent = '连接失败，请刷新本页后再试。'
