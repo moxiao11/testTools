@@ -1,3 +1,4 @@
+import { radio } from './charts'
 import { publishing } from './blog'
 import { progress } from './progress'
 import { assignment, berkeley } from './cs61a'
@@ -68,6 +69,7 @@ app.use('/api/*', (c,next) => {
   if(c.req.method==='PATCH' && c.req.path==='/api/blog/desk') return noteBody(c,next)
   return smallBody(c,next)
 })
+app.route('/api/radio', radio)
 app.route('/api/source', sources(async c=>(await session(c))?.owner,sha,random))
 app.route('/api/61a', berkeley(session,sha,random))
 app.route('/api/61b', berkeley(session,sha,random,'61b'))
