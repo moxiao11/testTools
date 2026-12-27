@@ -4,10 +4,11 @@ import manifest from '../cs61a/catalog.json'
 import labs from '../cs61a/labs.json'
 import projects from '../cs61a/projects.json'
 import systems from '../csapp/catalog.json'
+import riscv from '../riscv/catalog.json'
 import java from '../cs61b/catalog.json'
 import type { Env } from './index'
 
-type Question = { title:string, optional:boolean, archived?:boolean, tests:string[], selectors:string[], labels?:string[], interactive?:boolean }
+type Question = { title:string, optional:boolean, archived?:boolean, tests:string[], selectors:string[], labels?:string[], points?:number[], interactive?:boolean }
 type Groups = Record<string,Question>
 export type Assignment = {
   mode?:string, code?:string, directory?:string, title:string, lang:string, course:Groups, courseVersion:string, extra?:Groups, extraVersion?:string
@@ -16,9 +17,15 @@ export const originalExtra:Groups=legacy.groups
 export const assignments: Record<string,Assignment> = {...manifest, ...labs, ...projects}
 export const javaAssignments:Record<string,Assignment> = java
 export const systemAssignments:Record<string,Assignment> = systems
+const subset=(prefix:string):Record<string,Assignment>=>
+  Object.fromEntries(Object.entries(riscv).filter(([key])=>key.startsWith(prefix+'-')))
+export const architectureAssignments=subset('cs61c')
+export const osAssignments=subset('6s081')
 const catalog = {
   '61a': { items:assignments, table:'cs61a_keys', prefix:'ma_', name:'CS 61A' },
   '61b': { items:javaAssignments, table:'cs61b_keys', prefix:'mb_', name:'CS 61B' },
+  '61c': { items:architectureAssignments, table:'cs61c_keys', prefix:'mc_', name:'CS 61C' },
+  '6s081': { items:osAssignments, table:'mit6s081_keys', prefix:'mo_', name:'MIT 6.S081' },
   csapp: { items:systemAssignments, table:'csapp_keys', prefix:'ms_', name:'CS:APP' },
 }
 type Course = keyof typeof catalog
@@ -31,27 +38,31 @@ export function assignment(hw:unknown, course?:Course) {
 
 // Personal logs and previous editions have their own identity. They never
 // raise or lower the denominator of the public test suite.
-const systemVersions=Object.values(systemAssignments).filter(item=>!item.mode).map(item=>item.courseVersion)
 const manual=systemAssignments['csapp-attacklab']
 type Best = {version:string,problem:string,best:number}
-function progress(rows:Best[],personal=0){
+function progress(items:Record<string,Assignment>,rows:Best[],personal=0){
   const labs:Record<string,{passed:number,total:number}>={}
   const supplemental={passed:0,total:0}
   let passed=0, total=0
-  for(const [id,item] of Object.entries(systemAssignments)){
+  for(const [id,item] of Object.entries(items)){
     if(item.mode==='archive')continue
     if(item.mode==='manual'){
       labs[id]={passed:personal,total:item.course.q1.tests.length}
       continue
     }
     const counts={passed:0,total:0}
+    const local={passed:0,total:0}
     for(const [q,group] of Object.entries(item.course)){
       if(group.archived)continue
-      const target=group.optional?supplemental:counts
+      const target=group.optional?local:counts
       target.passed+=rows.find(x=>x.version===item.courseVersion && x.problem===q)?.best??0
       target.total+=group.tests.length
     }
-    labs[id]=counts
+    // Entirely independent exercises (e.g. PrairieLearn practice) show a
+    // personal total in the navigation, never in the public test denominator.
+    supplemental.passed+=local.passed
+    supplemental.total+=local.total
+    labs[id]=counts.total?counts:local
     passed+=counts.passed
     total+=counts.total
   }
@@ -61,14 +72,16 @@ type C = Context<Env>
 type User = {owner:string,label:string}
 
 export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>Promise<string>, random:()=>string, course:Course='61a') {
-  const {table,prefix,name}=catalog[course]
+  const {table,prefix,name,items}=catalog[course]
+  const systems=course==='csapp'||course==='61c'||course==='6s081'
+  const systemVersions=Object.values(items).filter(item=>!item.mode).map(item=>item.courseVersion)
   const api=new Hono<Env>()
   const github=async (c:C)=>{
     const user=await session(c)
     if(user?.owner.startsWith('github:')) return user
   }
   const cli=async (c:C)=>{
-    const token=c.req.header('Authorization')?.match(/^Bearer (m[abs]_[a-f0-9]{64})$/)?.[1]
+    const token=c.req.header('Authorization')?.match(/^Bearer (m[abcos]_[a-f0-9]{64})$/)?.[1]
     if(token?.startsWith(prefix)) return c.env.DB.prepare(`SELECT owner FROM ${table} WHERE digest=? AND expires>unixepoch()`)
       .bind(await digest(token)).first<string>('owner')
   }
@@ -120,9 +133,8 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
     if(!browser&&hw.mode==='manual')return c.json({error:'个人记录仅限网页查看。'},403)
     const base={label:user?.label??null,version}
     if(!owner)return c.json({...base,scores:[],history:[],active:false,
-      ...(course==='csapp'?{progress:progress([])}:{})})
+      ...(systems?{progress:progress(items,[])}:{})})
     const db=c.env.DB
-    const systems = course==='csapp'
     const before=systems ? Number(c.req.query('before')??Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER
     if(!Number.isSafeInteger(before)||before<=0)return c.json({error:'无效的提交编号'},400)
     const [scores,history,active,totals,latest,personal]=await db.batch<Record<string,unknown>>([
@@ -135,13 +147,13 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
         db.prepare(`SELECT id,problem,passed,total,checks,created FROM attempts WHERE id IN
           (SELECT max(id) FROM attempts WHERE owner=? AND version=? GROUP BY problem)`)
           .bind(owner,version)]:[]),
-      ...(systems&&browser?[db.prepare('SELECT passed FROM attempts WHERE owner=? AND version=? ORDER BY id DESC LIMIT 1')
+      ...(course==='csapp'&&browser?[db.prepare('SELECT passed FROM attempts WHERE owner=? AND version=? ORDER BY id DESC LIMIT 1')
         .bind(owner,manual.courseVersion)]:[])
     ])
     const current=Number(personal?.results[0]?.passed??0)
     const stats=hw.mode==='manual'?scores.results.map(row=>({...row,best:current})):scores.results
     return c.json({...base,scores:stats,history:history.results,active:!!active.results.length,
-      ...(totals?{progress:progress(totals.results as Best[],current),latest:latest.results}:{})})
+      ...(totals?{progress:progress(items,totals.results as Best[],current),latest:latest.results}:{})})
   })
   api.post('/submit',async c=>{
     const owner=await cli(c)

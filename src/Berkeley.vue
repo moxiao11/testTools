@@ -1,31 +1,42 @@
 <script setup lang="ts">
+import CourseLinks from './CourseLinks.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ArrowUpRight, BookOpen, ChevronRight, CircleCheck, Copy, Download, History, KeyRound, ListChecks, LogOut, RefreshCw, X } from 'lucide-vue-next'
 import PersonalProgress from './PersonalProgress.vue'
-import { assignments as pythonAssignments, javaAssignments, systemAssignments, originalExtra } from '../worker/cs61a'
+import { assignments as pythonAssignments, javaAssignments, systemAssignments, architectureAssignments, osAssignments, originalExtra } from '../worker/cs61a'
 
 const props=defineProps<{hw:string}>()
 const id=props.hw
-const isJava=id.startsWith('cs61b-')
-const isSystems=id.startsWith('csapp-')
-const prefix=isSystems?'csapp-':isJava?'cs61b-':'cs61a-'
-const api=isSystems?'csapp/':isJava?'61b/':'61a/'
-const courseName=isSystems?'CS:APP':isJava?'CS 61B':'CS 61A'
-const assignments=isSystems?systemAssignments:isJava?javaAssignments:pythonAssignments
+const category=id.split('-')[0]
+const isJava=category==='cs61b'
+const isC=category==='cs61c'
+const isMIT=category==='6s081'
+const isRiscv=isC||isMIT
+const isSystems=category==='csapp'||isRiscv
+const prefix=category+'-'
+const api=(category.startsWith('cs61')?category.slice(2):category)+'/'
+const courseName=isMIT?'MIT 6.S081':isC?'CS 61C':isSystems?'CS:APP':isJava?'CS 61B':'CS 61A'
+const assignments=isMIT?osAssignments:isC?architectureAssignments:isSystems?systemAssignments:isJava?javaAssignments:pythonAssignments
 const hw=id.slice(prefix.length)
 const course=assignments[id]
 const manual=course.mode==='manual'
 const archived=course.mode==='archive'
-const sections=isJava?[['HW','hw01'],['Lab','lab02'],['Project','proj0']]:[
+const localOnly=isC && Object.values(course.course).every(g=>g.optional)
+const sections=isC?[['HW','hw01'],['Lab','lab00'],['Project','proj1']]:isJava?[['HW','hw01'],['Lab','lab02'],['Project','proj0']]:[
   ['HW','hw01'], ['Lab','lab00'], ['Project','hog'], ['Contest','hog-contest']
 ]
-const sectionOf=(key:string)=>isSystems || key.startsWith(prefix+'lab')?'Lab':key.startsWith(prefix+'hw')?'HW':key==='cs61a-hog-contest'?'Contest':'Project'
+const sectionOf=(key:string)=>(isSystems&&!isC) || key.startsWith(prefix+'lab')?'Lab':key.startsWith(prefix+'hw')?'HW':key==='cs61a-hog-contest'?'Contest':'Project'
 const section=sectionOf(id)
 const isLab=section==='Lab'
 const siblings=Object.keys(assignments).filter(k=>sectionOf(k)===section && assignments[k].mode!=='archive')
 const shortName=(key:string)=>assignments[key].code||key.slice(6).toUpperCase()
 const notice=manual?'共五个阶段。仅保存个人登记，不接收程序或日志。'
   :archived?'旧版独立练习，保留原有记录，不计入 CSAPP 进度。'
+  :isMIT?'xv6 · 2021 秋季。按原课 make grade 结果记录通过项。'
+  :isC&&hw.startsWith('hw')?'本站自测 · 原课作业在 PrairieLearn，本页单独记录中文练习。'
+  :isC&&hw==='lab08'?'选做 · 原课矩阵输入与比对脚本，校外由本站生成参考结果。'
+  :localOnly?'本站自测 · 核对原课练习的输出，单独记录。'
+  :isC?course.lang+' · 本地运行原课测试，按检查点保存结果。'
   :isSystems?course.lang+' · 本机测评，原课公开结果和补测单独统计。':isJava?'Java 25 · 只记录本地检查。基础题采用公开 JUnit 测试或按题面补写的用例，不含校内隐藏测试。':section==='Contest'?'这里只检查策略文件的格式。胜率和名次以原课比赛结果为准。'
   :hw.startsWith('animator')?'Q9–Q11 只检查界面标识，Q12 只检查扩展说明。部署和录像不计入本地记录。'
   :course.directory?'记录公开测试结果。遇到交互题，先按题目提示运行 unlock。':''
@@ -66,7 +77,7 @@ const rows=computed(()=>Object.entries(groups).map(([q,g])=>{
   return {...g,q,best:s?.best??0,attempts:s?.attempts??0,total:g.tests.length}
 }))
 const currentRows=computed(()=>rows.value.filter(row=>!row.archived))
-const required=computed(()=>rows.value.filter(r=>!r.optional))
+const required=computed(()=>currentRows.value.filter(r=>localOnly||!r.optional))
 const passed=computed(()=>required.value.filter(r=>r.best===r.total).length)
 const total=computed(()=>required.value.reduce((sum,r)=>sum+r.total,0))
 const score=computed(()=>required.value.reduce((sum,r)=>sum+r.best,0))
@@ -178,10 +189,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
 <header><nav>
   <a class="brand" href="/"><img src="/plane.svg" width="37" height="37" alt=""/>MoGrade</a>
   <div class="flex">
-    <a class="source" href="/">CMU 10-414/714</a>
-    <a v-if="isJava || isSystems" class="btn" href="/?hw=cs61a-hw01">CS 61A</a>
-    <a v-if="!isJava" class="btn" href="/?hw=cs61b-hw01">CS 61B</a>
-    <a v-if="!isSystems" class="btn" href="/?hw=csapp-datalab">CS:APP</a>
+    <CourseLinks :active="category"/>
     <template v-if="data?.label">
       <span class="user">@{{data.label}}</span>
       <button class="icon" aria-label="退出" @click="refresh('logout')"><LogOut :size="16"/></button>
@@ -189,9 +197,9 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <a v-else class="btn" :href="historyTab?historyLogin:login">GitHub 登录</a>
   </div>
 </nav></header>
-<main class="berkeley" :class="{systems:isSystems,manual}">
+<main class="berkeley" :class="{systems:isSystems,manual,architecture:isC,mit:isMIT}">
   <div class="course-nav">
-    <div v-if="!isSystems" class="tracks" aria-label="切换作业类型">
+    <div v-if="!isSystems || isC" class="tracks" aria-label="切换作业类型">
       <a v-for="[name,first] in sections" :key="name" :href="'/?hw='+prefix+first+(extra && assignments[prefix+first].extra?'&track=extra':'')+tabHash" :aria-current="section===name?'true':undefined">{{name}}</a>
     </div>
     <div v-if="siblings.length>1" class="assignments" aria-label="切换作业">
@@ -204,14 +212,15 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   </div>
   <section class="hero">
     <div class="intro">
-      <div v-if="isSystems" class="eyebrow">CS:APP <span>✦</span> 第三版 · 实验</div>
+      <div v-if="isMIT" class="eyebrow">MIT <span>✦</span> 6.S081 · OPERATING SYSTEMS</div>
+      <div v-else-if="isSystems && !isC" class="eyebrow">CS:APP <span>✦</span> 第三版 · 实验</div>
       <div v-else class="eyebrow">UC BERKELEY <span>✦</span> {{courseName}} · FALL 2026</div>
       <h1>{{course.title}} <i v-if="section!=='Contest'">{{shortName(id)}}</i></h1>
       <p v-if="notice && !extra">{{notice}}</p>
       <p v-else>{{legacy?'初版加测 · 保留历史成绩，仅供查看。':extra?'本地加测 · '+rows.reduce((n,r)=>n+r.total,0)+' 个检查点，单独计分。'+(hw.startsWith('animator')?'覆盖 Q1–Q8 解释器。':''):course.lang+' · 在本地写代码，按题提交自测结果。'}}</p>
       <div class="flex actions">
         <a class="primary" :href="guide"><BookOpen :size="16"/>{{manual?'实验说明':'中文题面'}}</a>
-        <a v-if="!manual" class="btn" :href="zip"><Download :size="16"/>{{course.directory?'原版下载':'作业包'}}</a>
+        <a v-if="!manual" class="btn" :href="zip"><Download :size="16"/>{{course.directory?'原版下载':isC&&hw.startsWith('hw')?'自测包':isRiscv?(isLab?'实验包':'项目包'):'作业包'}}</a>
         <button v-if="!manual" class="btn" @click="open()"><KeyRound :size="16"/>{{data?.active?'管理密钥':'获取密钥'}}</button>
       </div>
     </div>
@@ -219,10 +228,11 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   </section>
   <aside>
     <template v-if="isSystems">
-      <strong>{{manual?'个人登记':archived?'独立练习':'本实验通过'}}</strong>
+      <strong>{{manual?'个人登记':archived?'独立练习':localOnly?'自测最佳':section==='Project'?'本项目通过':'本实验通过'}}</strong>
       <span class="big">{{data?.label ? score : '–'}} <small>/ {{total}} {{manual?'个阶段':'个检查点'}}</small></span>
       <div class="bars"><div v-for="r in required" :key="r.q" :style="{flexGrow:r.total}"><div :style="{width:r.best/r.total*100+'%'}"></div></div></div>
-      <span v-if="data?.progress">原课公开测评 <strong>{{data.label ? data.progress.passed : '–'}} / {{data.progress.total}}</strong> 个检查点</span>
+      <span v-if="localOnly && data?.progress?.supplemental">全课自测 <strong>{{data.label ? data.progress.supplemental.passed : '–'}} / {{data.progress.supplemental.total}}</strong> 个检查点</span>
+      <span v-else-if="data?.progress">原课公开测评 <strong>{{data.label ? data.progress.passed : '–'}} / {{data.progress.total}}</strong> 个检查点</span>
     </template>
     <template v-else>
     <strong>{{legacy?'初版成绩':extra?'加测必做':'必做进度'}}</strong>
@@ -233,6 +243,14 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   </aside>
   <p v-if="manual" class="caption">个人记录不计入公开测评。<a class="inline" :href="blog+'/courses/csapp/'">返回实验目录</a></p>
   <p v-else-if="archived" class="caption">此练习与 <a class="inline" href="/?hw=csapp-attacklab">Attack Lab 的个人记录</a> 相互独立。</p>
+  <p v-else-if="isRiscv" class="caption">
+    <template v-if="!data?.label"><a class="inline" :href="historyLogin">登录后查看进度</a>。在本机提交前，请先获取本课程密钥。</template>
+    <template v-else>每题取单次最佳成绩。</template>
+    <template v-if="isMIT">用时和书面题只检查文件格式。</template>
+    <template v-else-if="localOnly">自测单独记录。<template v-if="data?.label && data.progress">原课公开测评 {{data.progress.passed}} / {{data.progress.total}}。</template></template>
+    <template v-else-if="data?.label && data.progress?.supplemental">全课自测 {{data.progress.supplemental.passed}} / {{data.progress.supplemental.total}}，单独记录。</template>
+    <a class="inline" :href="blog+'/courses/'+category+'-frontend/'">环境与提交说明</a>
+  </p>
   <p v-else-if="isSystems" class="caption"><template v-if="!data?.label"><a class="inline" :href="historyLogin">登录查看进度</a>。为了保存成绩，请先获取密钥。</template><template v-else>每题取单次最佳成绩。<template v-if="data.progress?.supplemental">全课补测 {{data.progress.supplemental.passed}} / {{data.progress.supplemental.total}}，单独记录。</template></template>点开题目查看检查点和来源。<a class="inline" :href="blog+'/courses/csapp-frontend/'">环境与提交说明</a></p>
   <p v-else-if="legacy" class="caption">这里单独保留初版 8 个检查点的成绩，<a class="inline" :href="'/?hw='+id+'&track=extra'">返回新版加测</a>。</p>
   <p v-else class="caption"><template v-if="course.directory">把中文题面里的测评脚本放进 <code>{{course.directory}}</code>，</template><template v-else>在 {{hw}} 目录<span v-if="isJava">先运行 <code>python3 mograde.py setup</code>，再用 <code>python3 mograde.py test{{suffix}}</code> 离线测试。要保存成绩，</span></template>运行 <code>python3 mograde.py login</code>，再运行 <code>python3 mograde.py submit{{suffix}}</code>。{{rows.length>required.length?'加上 --all 可包含选做题，选做成绩不计入必做进度。':''}}
@@ -248,7 +266,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   <section class="panel" v-else-if="!historyTab">
     <div class="grid labels"><span>题目</span><span>最佳成绩</span><span>状态</span><span></span></div>
     <button v-for="r in currentRows" :key="r.q" class="grid item" :class="{complete:r.best===r.total}" @click="open(r.q)">
-      <span class="topic"><b>{{r.q.toUpperCase()}}</b><span>{{r.title}}{{r.interactive?' · 交互题':''}}{{r.optional?(isSystems?' · 单独补测':' · 选做'):''}}<code>{{(extra?course.course[r.q]:r).selectors.join(' · ')}}</code></span></span>
+      <span class="topic"><b>{{r.q.toUpperCase()}}</b><span>{{r.title}}{{r.interactive?' · 交互题':''}}{{r.optional&&!localOnly?(isSystems?' · 单独补测':' · 选做'):''}}<code v-if="isRiscv">python3 mograde.py test {{r.q.slice(1)}}</code><code v-else>{{(extra?course.course[r.q]:r).selectors.join(' · ')}}</code></span></span>
       <span class="points">{{r.attempts?r.best:'–'}} <em>/ {{r.total}}</em></span>
       <span class="badge" :class="{done:r.best===r.total,partial:r.attempts&&r.best<r.total}">
         <CircleCheck v-if="r.best===r.total" :size="14"/>{{r.best===r.total?'已通过':r.attempts?'未通过':'未提交'}}
@@ -280,7 +298,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
       <ul class="extra-cases"><li v-for="item in visible" :key="item.n">
         <b>#{{String(item.n).padStart(3,'0')}}</b>
         <span v-if="last" :class="item.ok?'yes':'no'">{{manual?(item.ok?'已登记':'未登记'):(item.ok?'通过':'未过')}}</span>
-        {{item.label}}<small v-if="isSystems && !manual">{{active.tests[item.n-1].startsWith('local:')?'本站补充':'原课公开'}}</small><small v-if="isJava && !extra">{{active.tests[item.n-1].startsWith('MoChecks#')?'本站补充':'公开测试'}}</small>
+        {{item.label}}<small v-if="isMIT && active.points">{{active.points[item.n-1]}} 分</small><small v-else-if="isSystems && !manual">{{active.tests[item.n-1].startsWith('local:')?'本站补充':'原课公开'}}</small><small v-if="isJava && !extra">{{active.tests[item.n-1].startsWith('MoChecks#')?'本站补充':'公开测试'}}</small>
       </li></ul>
       <p v-if="active.interactive">先运行下面的命令，按提示逐个输入你预测的输出。完成后再测试或提交。</p>
       <pre v-if="active.interactive">python3 mograde.py unlock {{active.q}}</pre>
@@ -346,5 +364,17 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 @media(max-width:720px){
   .manual .student{width:min(42%,164px);bottom:3%}
   .manual .intro p{max-width:54%}
+}
+.mit .assignments{grid-template-columns:repeat(10,1fr)}
+.architecture .assignments{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
+.architecture .assignments a,.mit .assignments a{align-items:center}
+@media(max-width:1130px){
+  .architecture .assignments,.mit .assignments{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .architecture .assignments:has(> a:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .architecture .assignments:has(> a:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .mit .student,.architecture .student{width:min(38%,155px);bottom:4%}
+  .mit .intro p,.architecture .intro p{max-width:61%}
 }
 </style>

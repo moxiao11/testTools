@@ -296,3 +296,38 @@ cd ../blogs
 python3 scripts/build-csapp.py ../testTools/csapp
 npm test
 ```
+
+## CS 61C 与 MIT 6.S081
+
+[CS 61C](https://moxiao11.github.io/courses/cs61c/) 按 2026 秋季课表整理，选做 Lab 08 依原题采用 2025 秋季 Project 4。[MIT 6.S081](https://moxiao11.github.io/courses/6s081/) 使用 2021 秋季的十个 xv6 实验分支。准备环境和命令示例见两门课的前言。
+
+下载后在实验目录中运行以下命令。`setup` 校验固定版本，遇到已有文件会保留。只做本地练习可以跳过登录和提交。
+
+```bash
+python3 mograde.py setup
+python3 mograde.py test
+python3 mograde.py test 1 --verbose
+python3 mograde.py login
+python3 mograde.py submit 1
+python3 mograde.py status
+```
+
+- CS 61C 的 139 个原课公开检查点按原有测评程序的输出计数。87 个自测点单独保留，包括 10 份独立练习。原课 HW 在 PrairieLearn 上需要登录。Lab 08 保留课程的矩阵生成和输出比对，仅在找不到 Hive 参考程序时补算期望值。两组依赖校内 GIF 的测试不计入。
+- MIT 的 68 个计分检查点从原始 `grade-lab-*` 生成。完整运行还核对 `make grade` 的分数。用时和书面回答按原脚本只检查文件格式。启动 xv6 使用 `python3 mograde.py qemu`。陷阱实验可以用 `python3 mograde.py asm > call.asm` 保留汇编清单。
+- 提交仅发送作业编号、测评版本、类别和各项布尔值。每题保留单次最佳，并可按提交查看未通过项。退出码 0 表示本次全通过，1 表示有未通过项，2 表示执行或报告校验失败。执行失败不提交。
+- 迁移 `0008_riscv_courses.sql` 为两门课单独保存密钥摘要与只读授权。路径为 `/api/61c` 和 `/api/6s081`。旧版博客连接需要重新授权才会显示新增课程。首页按整份练习显示完成数，CS 61C 分为 9 份含公开测评的练习和 13 份独立自测。混合实验的选做题只在 MoGrade 内单列。
+
+### 维护测评清单
+
+`riscv/pins.json` 记录来源提交和文件校验值。配套博客脚本可以从原站抓取校验后的起始代码，首次抓取需要访问 MIT Git 服务和 GitHub。日常重打下载包可复用已提交的单包，无需重新下载。修改测评语义时同步更新 `riscv/catalog.py` 中的版本字段。仅修改中文标题和说明不会改变成绩归属。
+
+```bash
+archive_dir=$(mktemp -d)
+python3 ../blogs/scripts/build-riscv.py --archives "$archive_dir" --fetch --check
+python3 riscv/catalog.py --archives "$archive_dir" --check
+python3 -B -m unittest discover -s tests -p 'test_riscv_cli.py'
+npm test
+npm run build
+```
+
+更新起始版本时，先在新目录准备已校验的归档，运行 `catalog.py` 时去掉 `--check` 生成新清单，再用博客脚本重新打包。NumPy 用于验证卷积参考结果，完整实验运行还需要前言列出的本地依赖。

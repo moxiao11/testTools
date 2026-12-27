@@ -1,0 +1,1760 @@
+{
+  "6s081-util": {
+    "code": "Lab 01",
+    "title": "Unix 实用程序",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "sleep",
+        "optional": false,
+        "tests": [
+          "mit:sleep, no arguments",
+          "mit:sleep, returns",
+          "mit:sleep, makes syscall"
+        ],
+        "labels": [
+          "缺少参数 · sleep, no arguments",
+          "按时返回 · sleep, returns",
+          "调用内核休眠 · sleep, makes syscall"
+        ],
+        "selectors": [
+          "sleep"
+        ],
+        "points": [
+          5,
+          5,
+          10
+        ]
+      },
+      "q2": {
+        "title": "pingpong",
+        "optional": false,
+        "tests": [
+          "mit:pingpong"
+        ],
+        "labels": [
+          "父子进程双向传递 · pingpong"
+        ],
+        "selectors": [
+          "pingpong"
+        ],
+        "points": [
+          20
+        ]
+      },
+      "q3": {
+        "title": "primes",
+        "optional": false,
+        "tests": [
+          "mit:primes"
+        ],
+        "labels": [
+          "用管道筛出素数 · primes"
+        ],
+        "selectors": [
+          "primes"
+        ],
+        "points": [
+          20
+        ]
+      },
+      "q4": {
+        "title": "find",
+        "optional": false,
+        "tests": [
+          "mit:find, in current directory",
+          "mit:find, recursive"
+        ],
+        "labels": [
+          "当前目录 · find, in current directory",
+          "递归子目录 · find, recursive"
+        ],
+        "selectors": [
+          "find"
+        ],
+        "points": [
+          10,
+          10
+        ]
+      },
+      "q5": {
+        "title": "xargs",
+        "optional": false,
+        "tests": [
+          "mit:xargs"
+        ],
+        "labels": [
+          "按行追加参数 · xargs"
+        ],
+        "selectors": [
+          "xargs"
+        ],
+        "points": [
+          19
+        ]
+      },
+      "q6": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-util-153ec420e9bc06"
+  },
+  "6s081-syscall": {
+    "code": "Lab 02",
+    "title": "系统调用",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "trace",
+        "optional": false,
+        "tests": [
+          "mit:trace 32 grep",
+          "mit:trace all grep",
+          "mit:trace nothing",
+          "mit:trace children"
+        ],
+        "labels": [
+          "只跟踪 read · trace 32 grep",
+          "跟踪全部调用 · trace all grep",
+          "空掩码 · trace nothing",
+          "子进程继承 · trace children"
+        ],
+        "selectors": [
+          "trace"
+        ],
+        "points": [
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "q2": {
+        "title": "sysinfo",
+        "optional": false,
+        "tests": [
+          "mit:sysinfotest"
+        ],
+        "labels": [
+          "空闲内存与进程数 · sysinfotest"
+        ],
+        "selectors": [
+          "sysinfo"
+        ],
+        "points": [
+          14
+        ]
+      },
+      "q3": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-syscall-cbfba3bf59b84e"
+  },
+  "6s081-pgtbl": {
+    "code": "Lab 03",
+    "title": "页表",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "用户页表",
+        "optional": false,
+        "tests": [
+          "mit:pgtbltest: ugetpid",
+          "mit:pgtbltest: pgaccess",
+          "mit:pte printout"
+        ],
+        "labels": [
+          "快速读取进程号 · pgtbltest: ugetpid",
+          "查询访问位 · pgtbltest: pgaccess",
+          "页表打印 · pte printout"
+        ],
+        "selectors": [
+          "用户页表"
+        ],
+        "points": [
+          10,
+          10,
+          10
+        ]
+      },
+      "q2": {
+        "title": "书面题与回归",
+        "optional": false,
+        "tests": [
+          "mit:answers-pgtbl.txt",
+          "mit:usertests: all tests"
+        ],
+        "labels": [
+          "答案文件格式 · answers-pgtbl.txt",
+          "用户程序回归 · usertests: all tests"
+        ],
+        "selectors": [
+          "书面题与回归"
+        ],
+        "points": [
+          5,
+          10
+        ]
+      },
+      "q3": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-pgtbl-2c4d0817d5fc36"
+  },
+  "6s081-traps": {
+    "code": "Lab 04",
+    "title": "陷阱与定时回调",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "调用栈",
+        "optional": false,
+        "tests": [
+          "mit:answers-traps.txt",
+          "mit:backtrace test"
+        ],
+        "labels": [
+          "答案文件格式 · answers-traps.txt",
+          "内核调用栈 · backtrace test"
+        ],
+        "selectors": [
+          "调用栈"
+        ],
+        "points": [
+          5,
+          10
+        ]
+      },
+      "q2": {
+        "title": "定时回调",
+        "optional": false,
+        "tests": [
+          "mit:alarmtest: test0",
+          "mit:alarmtest: test1",
+          "mit:alarmtest: test2"
+        ],
+        "labels": [
+          "触发回调 · alarmtest: test0",
+          "恢复现场 · alarmtest: test1",
+          "避免回调重入 · alarmtest: test2"
+        ],
+        "selectors": [
+          "定时回调"
+        ],
+        "points": [
+          20,
+          20,
+          10
+        ]
+      },
+      "q3": {
+        "title": "回归",
+        "optional": false,
+        "tests": [
+          "mit:usertests"
+        ],
+        "labels": [
+          "用户程序回归 · usertests"
+        ],
+        "selectors": [
+          "回归"
+        ],
+        "points": [
+          19
+        ]
+      },
+      "q4": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-traps-00cdbe69fe4d68"
+  },
+  "6s081-cow": {
+    "code": "Lab 05",
+    "title": "写时复制",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "写时复制",
+        "optional": false,
+        "tests": [
+          "mit:simple",
+          "mit:three",
+          "mit:file"
+        ],
+        "labels": [
+          "大块内存 · simple",
+          "多进程写入 · three",
+          "内核写回 · file"
+        ],
+        "selectors": [
+          "写时复制"
+        ],
+        "points": [
+          30,
+          30,
+          20
+        ]
+      },
+      "q2": {
+        "title": "回归",
+        "optional": false,
+        "tests": [
+          "mit:usertests: copyin",
+          "mit:usertests: copyout",
+          "mit:usertests: all tests"
+        ],
+        "labels": [
+          "内核读取用户数据 · usertests: copyin",
+          "内核写入用户页 · usertests: copyout",
+          "用户程序回归 · usertests: all tests"
+        ],
+        "selectors": [
+          "回归"
+        ],
+        "points": [
+          5,
+          5,
+          19
+        ]
+      },
+      "q3": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-cow-2357e08af728d4"
+  },
+  "6s081-thread": {
+    "code": "Lab 06",
+    "title": "多线程",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "用户级线程",
+        "optional": false,
+        "tests": [
+          "mit:uthread",
+          "mit:answers-thread.txt"
+        ],
+        "labels": [
+          "轮流调度 · uthread",
+          "答案文件格式 · answers-thread.txt"
+        ],
+        "selectors": [
+          "用户级线程"
+        ],
+        "points": [
+          20,
+          5
+        ]
+      },
+      "q2": {
+        "title": "并发哈希表",
+        "optional": false,
+        "tests": [
+          "mit:ph_safe",
+          "mit:ph_fast"
+        ],
+        "labels": [
+          "没有丢键 · ph_safe",
+          "并行性能 · ph_fast"
+        ],
+        "selectors": [
+          "并发哈希表"
+        ],
+        "points": [
+          10,
+          10
+        ]
+      },
+      "q3": {
+        "title": "屏障",
+        "optional": false,
+        "tests": [
+          "mit:barrier"
+        ],
+        "labels": [
+          "多轮同步 · barrier"
+        ],
+        "selectors": [
+          "屏障"
+        ],
+        "points": [
+          14
+        ]
+      },
+      "q4": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-thread-757d29ff66f6ff"
+  },
+  "6s081-net": {
+    "code": "Lab 07",
+    "title": "网卡驱动",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "E1000",
+        "optional": false,
+        "tests": [
+          "mit:nettest: ping",
+          "mit:nettest: single process",
+          "mit:nettest: multi-process",
+          "mit:nettest: DNS"
+        ],
+        "labels": [
+          "收发数据 · nettest: ping",
+          "单进程收发 · nettest: single process",
+          "多进程收发 · nettest: multi-process",
+          "DNS 解析 · nettest: DNS"
+        ],
+        "selectors": [
+          "E1000"
+        ],
+        "points": [
+          40,
+          20,
+          20,
+          19
+        ]
+      },
+      "q2": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-net-c79b516e83cc97"
+  },
+  "6s081-lock": {
+    "code": "Lab 08",
+    "title": "锁与并行",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "内存分配器",
+        "optional": false,
+        "tests": [
+          "mit:kalloctest: test1",
+          "mit:kalloctest: test2",
+          "mit:kalloctest: sbrkmuch"
+        ],
+        "labels": [
+          "锁竞争 · kalloctest: test1",
+          "内存使用 · kalloctest: test2",
+          "大规模分配 · kalloctest: sbrkmuch"
+        ],
+        "selectors": [
+          "内存分配器"
+        ],
+        "points": [
+          10,
+          10,
+          10
+        ]
+      },
+      "q2": {
+        "title": "块缓存",
+        "optional": false,
+        "tests": [
+          "mit:bcachetest: test0",
+          "mit:bcachetest: test1"
+        ],
+        "labels": [
+          "不同块并行 · bcachetest: test0",
+          "重复读写 · bcachetest: test1"
+        ],
+        "selectors": [
+          "块缓存"
+        ],
+        "points": [
+          10,
+          10
+        ]
+      },
+      "q3": {
+        "title": "回归",
+        "optional": false,
+        "tests": [
+          "mit:usertests"
+        ],
+        "labels": [
+          "用户程序回归 · usertests"
+        ],
+        "selectors": [
+          "回归"
+        ],
+        "points": [
+          19
+        ]
+      },
+      "q4": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-lock-37a1e8adad3912"
+  },
+  "6s081-fs": {
+    "code": "Lab 09",
+    "title": "文件系统",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "大文件",
+        "optional": false,
+        "tests": [
+          "mit:running bigfile"
+        ],
+        "labels": [
+          "二级间接块 · running bigfile"
+        ],
+        "selectors": [
+          "大文件"
+        ],
+        "points": [
+          40
+        ]
+      },
+      "q2": {
+        "title": "符号链接",
+        "optional": false,
+        "tests": [
+          "mit:symlinktest: symlinks",
+          "mit:symlinktest: concurrent symlinks"
+        ],
+        "labels": [
+          "链接跟随与环路 · symlinktest: symlinks",
+          "并发创建和删除 · symlinktest: concurrent symlinks"
+        ],
+        "selectors": [
+          "符号链接"
+        ],
+        "points": [
+          20,
+          20
+        ]
+      },
+      "q3": {
+        "title": "回归",
+        "optional": false,
+        "tests": [
+          "mit:usertests"
+        ],
+        "labels": [
+          "用户程序回归 · usertests"
+        ],
+        "selectors": [
+          "回归"
+        ],
+        "points": [
+          19
+        ]
+      },
+      "q4": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-fs-7b2ff6078c59b7"
+  },
+  "6s081-mmap": {
+    "code": "Lab 10",
+    "title": "内存映射文件",
+    "lang": "xv6",
+    "course": {
+      "q1": {
+        "title": "映射与读写",
+        "optional": false,
+        "tests": [
+          "mit:mmaptest: mmap f",
+          "mit:mmaptest: mmap private",
+          "mit:mmaptest: mmap read-only",
+          "mit:mmaptest: mmap read/write",
+          "mit:mmaptest: mmap dirty"
+        ],
+        "labels": [
+          "读取文件 · mmaptest: mmap f",
+          "私有映射 · mmaptest: mmap private",
+          "只读保护 · mmaptest: mmap read-only",
+          "共享写回 · mmaptest: mmap read/write",
+          "修改页 · mmaptest: mmap dirty"
+        ],
+        "selectors": [
+          "映射与读写"
+        ],
+        "points": [
+          20,
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "q2": {
+        "title": "解除映射与继承",
+        "optional": false,
+        "tests": [
+          "mit:mmaptest: not-mapped unmap",
+          "mit:mmaptest: two files",
+          "mit:mmaptest: fork_test"
+        ],
+        "labels": [
+          "未映射区 · mmaptest: not-mapped unmap",
+          "两个文件 · mmaptest: two files",
+          "子进程继承 · mmaptest: fork_test"
+        ],
+        "selectors": [
+          "解除映射与继承"
+        ],
+        "points": [
+          10,
+          10,
+          40
+        ]
+      },
+      "q3": {
+        "title": "回归",
+        "optional": false,
+        "tests": [
+          "mit:usertests"
+        ],
+        "labels": [
+          "用户程序回归 · usertests"
+        ],
+        "selectors": [
+          "回归"
+        ],
+        "points": [
+          19
+        ]
+      },
+      "q4": {
+        "title": "用时",
+        "optional": false,
+        "tests": [
+          "mit:time"
+        ],
+        "labels": [
+          "time.txt 格式 · time"
+        ],
+        "selectors": [
+          "用时"
+        ],
+        "points": [
+          1
+        ]
+      }
+    },
+    "courseVersion": "6s081-mmap-504320f2a09302"
+  },
+  "cs61c-hw01": {
+    "code": "HW 01",
+    "title": "数的表示",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:补码",
+          "local:符号扩展",
+          "local:无符号溢出",
+          "local:取反加一",
+          "local:可表示范围"
+        ],
+        "labels": [
+          "补码",
+          "符号扩展",
+          "无符号溢出",
+          "取反加一",
+          "可表示范围"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw01-0e9ae830365a77"
+  },
+  "cs61c-hw02": {
+    "code": "HW 02",
+    "title": "C 语言",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:指针步长",
+          "local:数组下标",
+          "local:字符串长度",
+          "local:终止符",
+          "local:结构体对齐"
+        ],
+        "labels": [
+          "指针步长",
+          "数组下标",
+          "字符串长度",
+          "终止符",
+          "结构体对齐"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw02-5f4a1cc53cfec4"
+  },
+  "cs61c-hw03": {
+    "code": "HW 03",
+    "title": "内存与浮点数",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:分配空间",
+          "local:地址偏移",
+          "local:符号位",
+          "local:阶码",
+          "local:尾数"
+        ],
+        "labels": [
+          "分配空间",
+          "地址偏移",
+          "符号位",
+          "阶码",
+          "尾数"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw03-cffebaaf74ecda"
+  },
+  "cs61c-hw04": {
+    "code": "HW 04",
+    "title": "RISC-V 指令",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:立即数",
+          "local:加载偏移",
+          "local:逻辑右移",
+          "local:算术右移",
+          "local:跳转链接"
+        ],
+        "labels": [
+          "立即数",
+          "加载偏移",
+          "逻辑右移",
+          "算术右移",
+          "跳转链接"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw04-c6f2e470b1b7f1"
+  },
+  "cs61c-hw05": {
+    "code": "HW 05",
+    "title": "程序装载与同步电路",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:指令体积",
+          "local:分支偏移",
+          "local:组合逻辑",
+          "local:最短周期",
+          "local:最高频率"
+        ],
+        "labels": [
+          "指令体积",
+          "分支偏移",
+          "组合逻辑",
+          "最短周期",
+          "最高频率"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw05-ed8682e97f8921"
+  },
+  "cs61c-hw06": {
+    "code": "HW 06",
+    "title": "单周期数据通路",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:目的寄存器",
+          "local:操作数",
+          "local:写回",
+          "local:存储地址",
+          "local:关键路径"
+        ],
+        "labels": [
+          "目的寄存器",
+          "操作数",
+          "写回",
+          "存储地址",
+          "关键路径"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw06-6532f1656473ff"
+  },
+  "cs61c-hw07": {
+    "code": "HW 07",
+    "title": "五级流水线",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:填充与排空",
+          "local:转发",
+          "local:加载使用",
+          "local:控制冒险",
+          "local:平均 CPI"
+        ],
+        "labels": [
+          "填充与排空",
+          "转发",
+          "加载使用",
+          "控制冒险",
+          "平均 CPI"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw07-ab420fe7820e6c"
+  },
+  "cs61c-hw08": {
+    "code": "HW 08",
+    "title": "性能与缓存",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:块内偏移",
+          "local:组索引",
+          "local:标记",
+          "local:缺失次数",
+          "local:平均访问时间"
+        ],
+        "labels": [
+          "块内偏移",
+          "组索引",
+          "标记",
+          "缺失次数",
+          "平均访问时间"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw08-13a5ad90cc998e"
+  },
+  "cs61c-hw09": {
+    "code": "HW 09",
+    "title": "并行计算",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:向量宽度",
+          "local:余数处理",
+          "local:理想加速",
+          "local:并行上限",
+          "local:归约层数"
+        ],
+        "labels": [
+          "向量宽度",
+          "余数处理",
+          "理想加速",
+          "并行上限",
+          "归约层数"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw09-78646d9573c7bb"
+  },
+  "cs61c-hw10": {
+    "code": "HW 10",
+    "title": "虚拟内存",
+    "lang": "自测",
+    "course": {
+      "q1": {
+        "title": "课后自测",
+        "optional": true,
+        "tests": [
+          "local:页内偏移",
+          "local:虚拟页号",
+          "local:物理地址",
+          "local:页表大小",
+          "local:TLB 覆盖范围"
+        ],
+        "labels": [
+          "页内偏移",
+          "虚拟页号",
+          "物理地址",
+          "页表大小",
+          "TLB 覆盖范围"
+        ],
+        "selectors": [
+          "课后自测"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-hw10-6b003e109c8e41"
+  },
+  "cs61c-lab00": {
+    "code": "Lab 00",
+    "title": "Git 与开发环境",
+    "lang": "Git",
+    "course": {
+      "q1": {
+        "title": "合并两个版本",
+        "optional": true,
+        "tests": [
+          "local:3 的倍数",
+          "local:5 的倍数",
+          "local:15 的倍数",
+          "local:其他整数"
+        ],
+        "labels": [
+          "3 的倍数",
+          "5 的倍数",
+          "15 的倍数",
+          "其他整数"
+        ],
+        "selectors": [
+          "合并两个版本"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-lab00-ed4fb3c0541008"
+  },
+  "cs61c-lab01": {
+    "code": "Lab 01",
+    "title": "C 语言基础",
+    "lang": "C",
+    "course": {
+      "q1": {
+        "title": "程序输出",
+        "optional": true,
+        "tests": [
+          "local:Hello 61C",
+          "local:两级指针",
+          "local:字节数组",
+          "local:指针步长",
+          "local:字符串",
+          "local:结构体"
+        ],
+        "labels": [
+          "Hello 61C",
+          "两级指针",
+          "字节数组",
+          "指针步长",
+          "字符串",
+          "结构体"
+        ],
+        "selectors": [
+          "程序输出"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-lab01-64fda910923a2f"
+  },
+  "cs61c-lab02": {
+    "code": "Lab 02",
+    "title": "调试 C 程序",
+    "lang": "C",
+    "course": {
+      "q1": {
+        "title": "调试与内存",
+        "optional": false,
+        "tests": [
+          "61c:原课断言",
+          "61c:向量读写",
+          "61c:向量内存检查",
+          "61c:二级指针内存检查"
+        ],
+        "labels": [
+          "原课断言",
+          "向量读写",
+          "向量内存检查",
+          "二级指针内存检查"
+        ],
+        "selectors": [
+          "调试与内存"
+        ]
+      },
+      "q2": {
+        "title": "编译诊断",
+        "optional": true,
+        "tests": [
+          "local:课程名称与编号"
+        ],
+        "labels": [
+          "课程名称与编号"
+        ],
+        "selectors": [
+          "编译诊断"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-lab02-44169a579c784e"
+  },
+  "cs61c-lab03": {
+    "code": "Lab 03",
+    "title": "RISC-V 与 Venus",
+    "lang": "RISC-V",
+    "course": {
+      "q1": {
+        "title": "Memcheck",
+        "optional": false,
+        "tests": [
+          "61c:无非法访问和泄漏"
+        ],
+        "labels": [
+          "无非法访问和泄漏"
+        ],
+        "selectors": [
+          "Memcheck"
+        ]
+      },
+      "q2": {
+        "title": "查表函数",
+        "optional": false,
+        "tests": [
+          "61c:f(−3)",
+          "61c:f(−2)",
+          "61c:f(−1)",
+          "61c:f(0)",
+          "61c:f(1)",
+          "61c:f(2)",
+          "61c:f(3)"
+        ],
+        "labels": [
+          "f(−3)",
+          "f(−2)",
+          "f(−1)",
+          "f(0)",
+          "f(1)",
+          "f(2)",
+          "f(3)"
+        ],
+        "selectors": [
+          "查表函数"
+        ]
+      },
+      "q3": {
+        "title": "阶乘选做",
+        "optional": true,
+        "tests": [
+          "local:0!",
+          "local:3!",
+          "local:7!",
+          "local:8!"
+        ],
+        "labels": [
+          "0!",
+          "3!",
+          "7!",
+          "8!"
+        ],
+        "selectors": [
+          "阶乘选做"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-lab03-f26bf6083a04af"
+  },
+  "cs61c-lab04": {
+    "code": "Lab 04",
+    "title": "调用约定",
+    "lang": "RISC-V",
+    "course": {
+      "q1": {
+        "title": "保存寄存器",
+        "optional": false,
+        "tests": [
+          "61c:函数结果与调用约定",
+          "61c:递归调用与 s 寄存器",
+          "61c:递归调用与临时寄存器"
+        ],
+        "labels": [
+          "函数结果与调用约定",
+          "递归调用与 s 寄存器",
+          "递归调用与临时寄存器"
+        ],
+        "selectors": [
+          "保存寄存器"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-lab04-e1bed4db6eaa1f"
+  },
+  "cs61c-lab05": {
+    "code": "Lab 05",
+    "title": "组合逻辑与时序电路",
+    "lang": "Logisim",
+    "course": {
+      "q1": {
+        "title": "电路",
+        "optional": false,
+        "tests": [
+          "61c:子电路",
+          "61c:累加器",
+          "61c:循环右移"
+        ],
+        "labels": [
+          "子电路",
+          "累加器",
+          "循环右移"
+        ],
+        "selectors": [
+          "电路"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-lab05-33a9b29d0a7cd6"
+  },
+  "cs61c-lab06": {
+    "code": "Lab 06",
+    "title": "处理器与流水线",
+    "lang": "Logisim",
+    "course": {
+      "q1": {
+        "title": "电路",
+        "optional": false,
+        "tests": [
+          "61c:立即数生成",
+          "61c:无符号比较",
+          "61c:流水线",
+          "61c:电路调试"
+        ],
+        "labels": [
+          "立即数生成",
+          "无符号比较",
+          "流水线",
+          "电路调试"
+        ],
+        "selectors": [
+          "电路"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-lab06-0026215efbe311"
+  },
+  "cs61c-lab07": {
+    "code": "Lab 07",
+    "title": "SIMD 与 OpenMP",
+    "lang": "C",
+    "course": {
+      "q1": {
+        "title": "向量化",
+        "optional": false,
+        "tests": [
+          "61c:SIMD 与展开版本"
+        ],
+        "labels": [
+          "SIMD 与展开版本"
+        ],
+        "selectors": [
+          "向量化"
+        ]
+      },
+      "q2": {
+        "title": "线程并行",
+        "optional": false,
+        "tests": [
+          "61c:三种并行点积"
+        ],
+        "labels": [
+          "三种并行点积"
+        ],
+        "selectors": [
+          "线程并行"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-lab07-8d693f35df81aa"
+  },
+  "cs61c-lab08": {
+    "code": "Lab 08",
+    "title": "61kaChow 卷积",
+    "lang": "C",
+    "course": {
+      "q1": {
+        "title": "基础卷积",
+        "optional": true,
+        "tests": [
+          "local:tiny",
+          "local:small",
+          "local:large",
+          "local:ag_random",
+          "local:ag_increasing",
+          "local:ag_decreasing",
+          "local:ag_big_and_small",
+          "local:ag_edge_1d",
+          "local:ag_edge_1d_matrix_b",
+          "local:ag_edge_1x1",
+          "local:ag_edge_1x1_matrix_b"
+        ],
+        "labels": [
+          "微型",
+          "小矩阵",
+          "大矩阵",
+          "随机",
+          "递增",
+          "递减",
+          "大小混合",
+          "一维",
+          "一维核",
+          "单元素",
+          "单元素核"
+        ],
+        "selectors": [
+          "基础卷积"
+        ]
+      },
+      "q2": {
+        "title": "并行卷积",
+        "optional": true,
+        "tests": [
+          "local:tiny",
+          "local:small",
+          "local:large",
+          "local:ag_random",
+          "local:ag_increasing",
+          "local:ag_decreasing",
+          "local:ag_big_and_small",
+          "local:ag_edge_1d",
+          "local:ag_edge_1d_matrix_b",
+          "local:ag_edge_1x1",
+          "local:ag_edge_1x1_matrix_b"
+        ],
+        "labels": [
+          "微型",
+          "小矩阵",
+          "大矩阵",
+          "随机",
+          "递增",
+          "递减",
+          "大小混合",
+          "一维",
+          "一维核",
+          "单元素",
+          "单元素核"
+        ],
+        "selectors": [
+          "并行卷积"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-lab08-ebfde25431047b"
+  },
+  "cs61c-proj1": {
+    "code": "Project 1",
+    "title": "Snek 贪吃蛇",
+    "lang": "C",
+    "course": {
+      "q1": {
+        "title": "单元测试",
+        "optional": false,
+        "tests": [
+          "61c:unit-tests"
+        ],
+        "labels": [
+          "任务 1、3 至 6 的完整测试组"
+        ],
+        "selectors": [
+          "单元测试"
+        ]
+      },
+      "q2": {
+        "title": "内存释放",
+        "optional": false,
+        "tests": [
+          "61c:free_game"
+        ],
+        "labels": [
+          "释放棋盘和蛇的全部内存"
+        ],
+        "selectors": [
+          "内存释放"
+        ]
+      },
+      "q3": {
+        "title": "集成测试",
+        "optional": false,
+        "tests": [
+          "61c:01-simple",
+          "61c:02-direction",
+          "61c:03-tail",
+          "61c:04-food",
+          "61c:05-wall",
+          "61c:06-small",
+          "61c:07-medium",
+          "61c:08-multisnake",
+          "61c:09-everything",
+          "61c:10-filled",
+          "61c:11-manyclose",
+          "61c:12-corner",
+          "61c:13-sus",
+          "61c:14-orochi",
+          "61c:15-hydra",
+          "61c:16-huge",
+          "61c:17-wide",
+          "61c:18-tall",
+          "61c:19-101-127",
+          "61c:20-long-line",
+          "61c:21-bigL",
+          "61c:22-nonexistent-input-file"
+        ],
+        "labels": [
+          "01-simple",
+          "02-direction",
+          "03-tail",
+          "04-food",
+          "05-wall",
+          "06-small",
+          "07-medium",
+          "08-multisnake",
+          "09-everything",
+          "10-filled",
+          "11-manyclose",
+          "12-corner",
+          "13-sus",
+          "14-orochi",
+          "15-hydra",
+          "16-huge",
+          "17-wide",
+          "18-tall",
+          "19-101-127",
+          "20-long-line",
+          "21-bigL",
+          "22-nonexistent-input-file"
+        ],
+        "selectors": [
+          "集成测试"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-proj1-2e831f846aa94d"
+  },
+  "cs61c-proj2": {
+    "code": "Project 2",
+    "title": "CS61Classify",
+    "lang": "RISC-V",
+    "course": {
+      "q1": {
+        "title": "向量运算",
+        "optional": false,
+        "tests": [
+          "61c:TestAbs.test_abs_zero",
+          "61c:TestAbs.test_abs_one",
+          "61c:TestAbs.test_abs_minus_one",
+          "61c:TestRelu.test_relu_standard",
+          "61c:TestRelu.test_relu_length_1",
+          "61c:TestRelu.test_relu_invalid_n",
+          "61c:TestArgmax.test_argmax_standard",
+          "61c:TestArgmax.test_argmax_length_1",
+          "61c:TestArgmax.test_argmax_invalid_n",
+          "61c:TestDot.test_dot_standard",
+          "61c:TestDot.test_dot_stride",
+          "61c:TestDot.test_dot_length_1",
+          "61c:TestDot.test_dot_stride_error1",
+          "61c:TestDot.test_dot_stride_error2",
+          "61c:TestDot.test_dot_length_error",
+          "61c:TestDot.test_dot_length_error2"
+        ],
+        "labels": [
+          "abs_zero",
+          "abs_one",
+          "abs_minus_one",
+          "relu_standard",
+          "relu_length_1",
+          "relu_invalid_n",
+          "argmax_standard",
+          "argmax_length_1",
+          "argmax_invalid_n",
+          "dot_standard",
+          "dot_stride",
+          "dot_length_1",
+          "dot_stride_error1",
+          "dot_stride_error2",
+          "dot_length_error",
+          "dot_length_error2"
+        ],
+        "selectors": [
+          "向量运算"
+        ],
+        "classes": [
+          "TestAbs",
+          "TestRelu",
+          "TestArgmax",
+          "TestDot"
+        ]
+      },
+      "q2": {
+        "title": "矩阵与分类",
+        "optional": false,
+        "tests": [
+          "61c:TestMatmul.test_matmul_square",
+          "61c:TestMatmul.test_matmul_nonsquare_1",
+          "61c:TestMatmul.test_matmul_nonsquare_2",
+          "61c:TestMatmul.test_matmul_nonsquare_outer_dims",
+          "61c:TestMatmul.test_matmul_length_1",
+          "61c:TestMatmul.test_matmul_zero_dim_m0",
+          "61c:TestMatmul.test_matmul_negative_dim_m0_y",
+          "61c:TestMatmul.test_matmul_negative_dim_m0_x",
+          "61c:TestMatmul.test_matmul_incorrect_check",
+          "61c:TestMatmul.test_matmul_zero_dim_m1",
+          "61c:TestMatmul.test_matmul_negative_dim_m1_y",
+          "61c:TestMatmul.test_matmul_negative_dim_m1_x",
+          "61c:TestMatmul.test_matmul_unmatched_dims",
+          "61c:TestReadMatrix.test_read_1",
+          "61c:TestReadMatrix.test_read_2",
+          "61c:TestReadMatrix.test_read_3",
+          "61c:TestReadMatrix.test_read_fail_fopen",
+          "61c:TestReadMatrix.test_read_fail_fread",
+          "61c:TestReadMatrix.test_read_fail_fclose",
+          "61c:TestReadMatrix.test_read_fail_malloc",
+          "61c:TestWriteMatrix.test_write_1",
+          "61c:TestWriteMatrix.test_write_fail_fopen",
+          "61c:TestWriteMatrix.test_write_fail_fwrite",
+          "61c:TestWriteMatrix.test_write_fail_fclose",
+          "61c:TestClassify.test_classify_1_silent",
+          "61c:TestClassify.test_classify_fail_malloc",
+          "61c:TestClassify.test_classify_2_print",
+          "61c:TestClassify.test_classify_3_print",
+          "61c:TestClassify.test_classify_not_enough_args",
+          "61c:TestChain.test_chain_1"
+        ],
+        "labels": [
+          "matmul_square",
+          "matmul_nonsquare_1",
+          "matmul_nonsquare_2",
+          "matmul_nonsquare_outer_dims",
+          "matmul_length_1",
+          "matmul_zero_dim_m0",
+          "matmul_negative_dim_m0_y",
+          "matmul_negative_dim_m0_x",
+          "matmul_incorrect_check",
+          "matmul_zero_dim_m1",
+          "matmul_negative_dim_m1_y",
+          "matmul_negative_dim_m1_x",
+          "matmul_unmatched_dims",
+          "read_1",
+          "read_2",
+          "read_3",
+          "read_fail_fopen",
+          "read_fail_fread",
+          "read_fail_fclose",
+          "read_fail_malloc",
+          "write_1",
+          "write_fail_fopen",
+          "write_fail_fwrite",
+          "write_fail_fclose",
+          "classify_1_silent",
+          "classify_fail_malloc",
+          "classify_2_print",
+          "classify_3_print",
+          "classify_not_enough_args",
+          "chain_1"
+        ],
+        "selectors": [
+          "矩阵与分类"
+        ],
+        "classes": [
+          "TestMatmul",
+          "TestReadMatrix",
+          "TestWriteMatrix",
+          "TestClassify",
+          "TestChain"
+        ]
+      },
+      "q3": {
+        "title": "测试覆盖率",
+        "optional": false,
+        "tests": [
+          "61c:abs_loss",
+          "61c:squared_loss",
+          "61c:zero_one_loss",
+          "61c:initialize_zero"
+        ],
+        "labels": [
+          "绝对误差",
+          "平方误差",
+          "零一误差",
+          "数组初始化"
+        ],
+        "selectors": [
+          "测试覆盖率"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-proj2-a70fc2aa83bfc8"
+  },
+  "cs61c-proj3": {
+    "code": "Project 3",
+    "title": "CS61CPU 处理器",
+    "lang": "Logisim",
+    "course": {
+      "q1": {
+        "title": "A · 单周期",
+        "optional": false,
+        "tests": [
+          "61c:tests/integration-addi/addi-basic.circ",
+          "61c:tests/integration-addi/addi-negative.circ",
+          "61c:tests/integration-addi/addi-positive.circ",
+          "61c:tests/unit-alu/alu-add.circ",
+          "61c:tests/unit-alu/alu-all.circ",
+          "61c:tests/unit-alu/alu-logic.circ",
+          "61c:tests/unit-alu/alu-mult.circ",
+          "61c:tests/unit-alu/alu-shift.circ",
+          "61c:tests/unit-alu/alu-slt-sub-bsel.circ",
+          "61c:tests/unit-regfile/regfile-more-regs.circ",
+          "61c:tests/unit-regfile/regfile-read-only.circ",
+          "61c:tests/unit-regfile/regfile-read-write.circ",
+          "61c:tests/unit-regfile/regfile-x0.circ"
+        ],
+        "labels": [
+          "addi-basic",
+          "addi-negative",
+          "addi-positive",
+          "alu-add",
+          "alu-all",
+          "alu-logic",
+          "alu-mult",
+          "alu-shift",
+          "alu-slt-sub-bsel",
+          "regfile-more-regs",
+          "regfile-read-only",
+          "regfile-read-write",
+          "regfile-x0"
+        ],
+        "selectors": [
+          "A · 单周期"
+        ]
+      },
+      "q2": {
+        "title": "B · 两级流水线",
+        "optional": false,
+        "tests": [
+          "61c:tests/integration-all-regs/all-regs-basic.circ",
+          "61c:tests/integration-branch/branch-basic.circ",
+          "61c:tests/integration-immediates/immediates-basic.circ",
+          "61c:tests/integration-jump/jump-basic.circ",
+          "61c:tests/integration-jump/jump-empty.circ",
+          "61c:tests/integration-jump/jump-far.circ",
+          "61c:tests/integration-lui/lui-basic.circ",
+          "61c:tests/integration-mem/mem-load-basic.circ",
+          "61c:tests/integration-mem/mem-sign-extend.circ",
+          "61c:tests/integration-mem/mem-store-basic.circ",
+          "61c:tests/integration-programs/programs-fib.circ",
+          "61c:tests/integration-programs/programs-power.circ",
+          "61c:tests/unit-branch-comp/branch-comp-all.circ",
+          "61c:tests/unit-branch-comp/branch-comp-signed.circ",
+          "61c:tests/unit-branch-comp/branch-comp-unsigned.circ",
+          "61c:tests/unit-imm-gen/imm-gen-b-type.circ",
+          "61c:tests/unit-imm-gen/imm-gen-i-type-shift.circ",
+          "61c:tests/unit-imm-gen/imm-gen-i-type.circ",
+          "61c:tests/unit-imm-gen/imm-gen-j-type.circ",
+          "61c:tests/unit-imm-gen/imm-gen-s-type.circ",
+          "61c:tests/unit-imm-gen/imm-gen-u-type.circ",
+          "61c:tests/unit-partial-load/partial-load-byte.circ",
+          "61c:tests/unit-partial-load/partial-load-half.circ",
+          "61c:tests/unit-partial-load/partial-load-word.circ",
+          "61c:tests/unit-partial-store/partial-store-byte.circ",
+          "61c:tests/unit-partial-store/partial-store-half.circ",
+          "61c:tests/unit-partial-store/partial-store-non-store.circ",
+          "61c:tests/unit-partial-store/partial-store-word.circ"
+        ],
+        "labels": [
+          "all-regs-basic",
+          "branch-basic",
+          "immediates-basic",
+          "jump-basic",
+          "jump-empty",
+          "jump-far",
+          "lui-basic",
+          "mem-load-basic",
+          "mem-sign-extend",
+          "mem-store-basic",
+          "programs-fib",
+          "programs-power",
+          "branch-comp-all",
+          "branch-comp-signed",
+          "branch-comp-unsigned",
+          "imm-gen-b-type",
+          "imm-gen-i-type-shift",
+          "imm-gen-i-type",
+          "imm-gen-j-type",
+          "imm-gen-s-type",
+          "imm-gen-u-type",
+          "partial-load-byte",
+          "partial-load-half",
+          "partial-load-word",
+          "partial-store-byte",
+          "partial-store-half",
+          "partial-store-non-store",
+          "partial-store-word"
+        ],
+        "selectors": [
+          "B · 两级流水线"
+        ]
+      }
+    },
+    "courseVersion": "cs61c-proj3-112f7db6cd7c66"
+  }
+}

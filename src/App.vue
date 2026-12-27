@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CourseLinks from './CourseLinks.vue'
 import SourceSync from './SourceSync.vue'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { ArrowUpRight, History, ListChecks, ChevronRight, CircleCheck, Copy, KeyRound, RefreshCw, X, BookOpen, LogOut, GitBranch } from 'lucide-vue-next'
@@ -171,9 +172,7 @@ onUnmounted(()=>{
 <header><nav>
   <a class="brand" href="/"><img src="/plane.svg" alt="" width="37" height="37"/>MoGrade</a>
   <div class="flex">
-    <a class="btn" href="/?hw=cs61a-hw01">CS 61A</a>
-    <a class="btn" href="/?hw=cs61b-hw01">CS 61B</a>
-    <a class="btn" href="/?hw=csapp-datalab">CS:APP</a>
+    <CourseLinks active="cmu"/>
     <a class="source" href="https://github.com/moxiao11/testTools" target="_blank" rel="noopener"><GitBranch :size="16"/> 源码</a>
     <a v-if="data?.github && (!data.label || data.guest)" class="btn github-login" :href="githubLogin">GitHub 登录</a>
     <template v-if="data?.label && !(data.github && data.guest)">

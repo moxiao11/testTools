@@ -5,7 +5,7 @@ import './style.css'
 
 async function mount() {
   const hw = new URLSearchParams(location.search).get('hw')
-  if (hw && /^(?:cs61[ab]|csapp)-/.test(hw)) {
+  if (hw && /^(?:cs61[abc]|6s081|csapp)-/.test(hw)) {
     const [{ assignment }, {default: Berkeley}] = await Promise.all([
       import('../worker/cs61a'), import('./Berkeley.vue')
     ])

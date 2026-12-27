@@ -1,0 +1,104 @@
+{
+  "mit": {
+    "util": {
+      "commit": "f654383cdec479c9d53a02bffa1ab5526f6c3ca4",
+      "sha256": "f2a81d92e0b21e3340fd7ddb0e8349e0ce6b4591b26f0ddb18fb31131f7804dd",
+      "file": "util.tar.gz"
+    },
+    "syscall": {
+      "commit": "1e6e6cafbb26a898b8c3f90e819fc5e7227dc8af",
+      "sha256": "1b5469a9760e7c2e55f95338479c19a20e637add2e31e835268668f2c27d6cd4",
+      "file": "syscall.tar.gz"
+    },
+    "pgtbl": {
+      "commit": "1e6b2dec7d5ca49571e426ccc6cd686d009b6d07",
+      "sha256": "9caf3400fc5fe3ef991fa7ac29ce111e07b5d65d4e316a2e2952af11762c73a9",
+      "file": "pgtbl.tar.gz"
+    },
+    "traps": {
+      "commit": "219a8d7d70b6ac66b1447aeada079a1f8c3027f7",
+      "sha256": "df5ca60a2c86f2f24ffeee2cf35fb8ca972004d83764c7679a386e55e15dce2f",
+      "file": "traps.tar.gz"
+    },
+    "cow": {
+      "commit": "c9818915934504523e52a33e2755b7aff54c495e",
+      "sha256": "9850e833040a3d4e0445c0a61fabde6028f09360f115bb8b97e15a0b1f09ba2b",
+      "file": "cow.tar.gz"
+    },
+    "thread": {
+      "commit": "7e0a45c6e73c5552d913ae49d090b9a11bbd95f9",
+      "sha256": "78007e9e098799b2dc0e1c5035e8f90c6cc48bdb638db001dabaa2976b07b9c2",
+      "file": "thread.tar.gz"
+    },
+    "net": {
+      "commit": "1bd9c80b1ef5eb70b91bbd1dbea9c1d953cdc555",
+      "sha256": "f9bd2667254140818ca79c072b78f19e56bdaf8e003d82c5c796ae5b1007455f",
+      "file": "net.tar.gz"
+    },
+    "lock": {
+      "commit": "281b66cf19660eb15c4542b63693c74a9ced0467",
+      "sha256": "08a457f61b825b1cc46e076f0acf14f4907a7c34bad6786d7fe00f095cae4568",
+      "file": "lock.tar.gz"
+    },
+    "fs": {
+      "commit": "46bcbaf1f2b638ede67e3dd1fcccee226a772fa5",
+      "sha256": "4a41081bf211db2920242b89e6bb0aa1b6e95d43e2e3e5540440cc2bbec2edba",
+      "file": "fs.tar.gz"
+    },
+    "mmap": {
+      "commit": "2255a4ca32a31faeacd902855b77080e3ccbdd8f",
+      "sha256": "55fef9ad873acae6e1e7cea87806ffd9c19510ee0142bb97bea8e1e317547e33",
+      "file": "mmap.tar.gz"
+    }
+  },
+  "berkeley": {
+    "lab": {
+      "commit": "878c972359b1c2892555f2afdece6aef64a7177b",
+      "sha256": "8b224f3575b24fd3f99fe7545b19de4909bbaea90dc5f594452bc80503f0650e",
+      "file": "fa26-lab-starter-878c972359b1.tar.gz",
+      "url": "https://codeload.github.com/61c-teach/fa26-lab-starter/tar.gz/878c972359b1c2892555f2afdece6aef64a7177b"
+    },
+    "proj1": {
+      "commit": "83024ffe49b8ecf1f76ed2ec2c5db7d6fea5b88c",
+      "sha256": "1f265fb6bcb148940be3f5a53eb2eb1e635b368b54f8eebd8d0c54178c3b190a",
+      "file": "fa26-proj1-starter-83024ffe49b8.tar.gz",
+      "url": "https://codeload.github.com/61c-teach/fa26-proj1-starter/tar.gz/83024ffe49b8ecf1f76ed2ec2c5db7d6fea5b88c"
+    },
+    "proj2": {
+      "commit": "0e085da662f7d9296bd900749aa54e2a16723fb6",
+      "sha256": "4bd4e45175a4b278788a6fbe5fa1de101cd23ab1b39265d00df0a9d010424bc9",
+      "file": "fa26-proj2-starter-0e085da662f7.tar.gz",
+      "url": "https://codeload.github.com/61c-teach/fa26-proj2-starter/tar.gz/0e085da662f7d9296bd900749aa54e2a16723fb6"
+    },
+    "proj3": {
+      "commit": "bfa1b947d2012229c93d3702d691987112730783",
+      "sha256": "28ccc73e5a49dfc59cb436c579fdd7e7184e20d0b7b22c23be6946504f450f81",
+      "file": "fa26-proj3-starter-bfa1b947d201.tar.gz",
+      "url": "https://codeload.github.com/61c-teach/fa26-proj3-starter/tar.gz/bfa1b947d2012229c93d3702d691987112730783"
+    },
+    "proj4": {
+      "commit": "d0682380fc114771658b7c9cadc8e7977580f75d",
+      "sha256": "399f25da01b3fdef319a02446ec8a88adbe1eb0f2cdb133e943f419b702a33bb",
+      "file": "fa25-proj4-starter-d0682380fc11.tar.gz",
+      "url": "https://codeload.github.com/61c-teach/fa25-proj4-starter/tar.gz/d0682380fc114771658b7c9cadc8e7977580f75d"
+    },
+    "lab00-oski": {
+      "commit": "e1a404bea1c032f61e253216b7d4484e3d8aa4af",
+      "sha256": "1b1117c84b47686fde2c29bf39174054d68981cb96c4e91326c64cff3c02f39e",
+      "file": "fa26-lab-starter-e1a404bea1c0.tar.gz",
+      "url": "https://codeload.github.com/61c-teach/fa26-lab-starter/tar.gz/e1a404bea1c032f61e253216b7d4484e3d8aa4af"
+    }
+  },
+  "tools": {
+    "venus": {
+      "file": "venus.jar",
+      "sha256": "69e48a8ffecb155d1227d171ae6888be0d3e103975d04b19762a08fc9463e1cc",
+      "url": "https://inst.eecs.berkeley.edu/~cs61c/sp26/tools/venus-latest.jar"
+    },
+    "logisim-evolution": {
+      "file": "logisim-evolution.jar",
+      "sha256": "8a963b4031c681f9945fb90f5a4c5506d6973dadb46844c44deca204258238df",
+      "url": "https://inst.eecs.berkeley.edu/~cs61c/sp26/tools/logisim-evolution-latest.jar"
+    }
+  }
+}

@@ -698,3 +698,101 @@ test('CS:APP 逐题保存本次检查点，跨实验汇总单次最佳，单独�
   assert.equal((await call('61b/status?hw=cs61b-hw01',b)).status,200)
   assert.equal((await get(call(status,await issue('csapp')))).progress.passed,total)
 })
+
+test('CS 61C 与 6.S081 按课程和账号分开保存，旧授权不读新课，自测不加到公开测评',async t=>{
+  const {db,env}=fixture()
+  t.after(()=>db.close())
+  const {architectureAssignments,osAssignments}=await import('../worker/cs61a')
+  const account='github:student'
+  for (const owner of [account,'github:other','guest:visitor'])
+    db.prepare('INSERT INTO sessions VALUES (?,?,?,unixepoch()+600)').run(sha(owner),owner,'student')
+  const call=(path:string,auth:string,body?:object)=>app.request(origin+'/api/'+path,{
+    method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+    headers:{...(auth.includes(':')?{Cookie:'mg_session='+auth}:{Authorization:'Bearer '+auth}),
+      'Content-Type':'application/json',Origin:path==='blog/progress'?'https://moxiao11.github.io':origin}
+  },env)
+  const get=async(r:Promise<Response>)=>{
+    const response=await r
+    assert.equal(response.status,200)
+    return response.json() as Promise<any>
+  }
+  const issue=async(course:string)=>(await get(call(course+'/key',account,{action:'issue'}))).key
+  const old=(await get(call('blog/grant',account,{csapp:true,cs61b:true}))).key
+  const mc=await issue('61c'),mo=await issue('6s081')
+  assert.match(mc,/^mc_[a-f0-9]{64}$/)
+  assert.match(mo,/^mo_[a-f0-9]{64}$/)
+  assert.equal(Object.keys(architectureAssignments).length,22)
+  assert.equal(Object.keys(osAssignments).length,10)
+  const cs='61c/status?hw=cs61c-hw01',mit='6s081/status?hw=6s081-util'
+  for(const [path,key] of [[cs,mo],[mit,mc],['csapp/status?hw=csapp-bomblab',mo],['61b/status?hw=cs61b-hw01',mc]])
+    assert.equal((await call(path,key)).status,401)
+  assert.equal((await call('61c/key','guest:visitor',{action:'issue'})).status,403)
+  assert.equal((await call('6s081/status?hw=cs61c-lab01',mo)).status,404)
+  const tests=[
+    ['61c',mc,architectureAssignments,139,87],
+    ['6s081',mo,osAssignments,68,0]
+  ] as const
+  for(const [route,key,catalog,total,extra] of tests){
+    for(const [hw,item] of Object.entries(catalog)){
+      const path=route+'/status?hw='+hw
+      const initial=await get(call(path,key))
+      assert.equal(initial.version,item.courseVersion)
+      const results=Object.fromEntries(Object.entries(item.course).map(([q,g])=>[q,g.tests.map(()=>true)]))
+      const submit={hw,version:item.courseVersion,track:'course',results}
+      const post=(arg:object)=>call(route+'/submit',key,arg)
+      assert.equal((await post({...submit,version:'wrong'})).status,400)
+      assert.equal((await post({...submit,results:{q1:[1]}})).status,400)
+      assert.equal((await post({...submit,results:{q1:[]}})).status,400)
+      assert.equal((await get(post(submit))).recorded,Object.keys(results).length)
+      const graded=await get(call(path,account))
+      assert.equal(graded.history.length,Object.keys(results).length)
+      assert.equal(graded.latest.length,Object.keys(results).length)
+      assert.equal(graded.progress.total,total)
+      assert.equal(graded.progress.supplemental.total,extra)
+      const other=await get(call(path,'github:other'))
+      assert.deepEqual(other.history,[])
+      assert.equal(other.progress.passed,0)
+      assert.equal(other.progress.supplemental.passed,0)
+    }
+  }
+  const csProgress=(await get(call(cs,mc))).progress
+  assert.deepEqual(csProgress.labs['cs61c-hw01'],{passed:5,total:5})
+  assert.deepEqual(csProgress.labs['cs61c-lab03'],{passed:8,total:8})
+  assert.equal(csProgress.passed,139)
+  assert.equal(csProgress.supplemental.passed,87)
+  assert.equal((await get(call(mit,mo))).progress.passed,68)
+  const redo={hw:'6s081-util',track:'course',version:osAssignments['6s081-util'].courseVersion,
+              results:{q1:[true,false,true]}}
+  for(let i=0;i<38;i++) await get(call('6s081/submit',mo,redo))
+  const saved=await get(call(mit,account))
+  assert.equal(saved.scores.find((x:any)=>x.problem==='q1').best,3)
+  assert.equal(saved.history.length,40)
+  assert.equal(saved.history[0].passed,2)
+  assert.equal(saved.progress.passed,68)
+  const older=await get(call(mit+'&before='+saved.history.at(-1).id,account))
+  assert.equal(older.history.length,4)
+  assert.equal(older.latest.find((x:any)=>x.problem==='q1').passed,2)
+  const scopes=async(body:object)=>{
+    const token=(await get(call('blog/grant',account,body))).key
+    return (await get(call('blog/progress',token))).groups
+  }
+  const limited=(await get(call('blog/progress',old))).groups
+  assert.equal(limited.cs61c,undefined)
+  assert.equal(limited.cs61cPractice,undefined)
+  assert.equal(limited['6s081'],undefined)
+  const onlyC=await scopes({cs61c:true}), onlyMIT=await scopes({'6s081':true})
+  assert.deepEqual(onlyC.cs61c,{done:9,total:9})
+  assert.deepEqual(onlyC.cs61cPractice,{done:13,total:13})
+  assert.equal(onlyC['6s081'],undefined)
+  assert.equal(onlyMIT.cs61c,undefined)
+  assert.equal(onlyMIT.cs61cPractice,undefined)
+  assert.deepEqual(onlyMIT['6s081'],{done:10,total:10})
+  const all=await scopes({cs61b:true,csapp:true,cs61c:true,'6s081':true})
+  assert.equal(all.csapp.total,8)
+  assert.equal(all['6s081'].done,10)
+  assert.equal(all.cs61c.done,9)
+  await get(call('61c/key',account,{action:'revoke'}))
+  assert.equal((await call(cs,mc)).status,401)
+  assert.equal((await get(call(mit,mo))).progress.passed,68)
+  assert.equal((await get(call(cs,await issue('61c')))).progress.passed,139)
+})
