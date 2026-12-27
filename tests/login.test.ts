@@ -573,3 +573,94 @@ test('公开歌单只读，发布和移除要求有效作者会话，授权信�
   db.exec("DELETE FROM sessions WHERE digest='music-test'")
   assert.equal((await call('DELETE',credentials)).status,401)
 })
+
+test('CS:APP 逐题保存本次检查点，跨实验汇总单次最佳，单独授权与撤销', async t => {
+  const {db,env}=fixture()
+  t.after(()=>db.close())
+  const {systemAssignments}=await import('../worker/cs61a')
+  for (const owner of ['guest:1','github:1','github:2'])
+    db.prepare('INSERT INTO sessions VALUES (?,?,?,unixepoch()+600)').run(sha(owner),owner,'student')
+  const call=(path:string,auth:string,body?:object)=>app.request(origin+'/api/'+path,{
+    method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+    headers:{...(auth.includes(':')?{Cookie:'mg_session='+auth}:{Authorization:'Bearer '+auth}),
+      'Content-Type':'application/json',Origin:path==='blog/progress'?'https://moxiao11.github.io':origin}
+  },env)
+  const get=async(r:Promise<Response>)=>{
+    const response=await r
+    assert.equal(response.status,200)
+    return response.json() as Promise<any>
+  }
+  const issue=async(course:string)=>(await get(call(course+'/key','github:1',{action:'issue'}))).key
+  assert.equal((await call('csapp/key','guest:1',{action:'issue'})).status,403)
+  const key=await issue('csapp'), b=await issue('61b'), a=await issue('61a')
+  assert.match(key,/^ms_[0-9a-f]{64}$/)
+  const status='csapp/status?hw=csapp-datalab'
+  for(const other of [a,b]) assert.equal((await call(status,other)).status,401)
+  assert.equal((await call('61a/status?hw=cs61a-hw01',key)).status,401)
+  assert.equal((await call('61b/status?hw=csapp-datalab',b)).status,404)
+  assert.equal((await call('csapp/status?hw=cs61b-hw01',key)).status,404)
+  assert.equal((await call(status+'&track=extra',key)).status,404)
+  assert.equal((await call('source/hw0',key)).status,401)
+  const post=(body:object)=>call('csapp/submit',key,body)
+  const hw='csapp-datalab', version=systemAssignments[hw].courseVersion
+  const base={hw,version,track:'course'}
+  const first=[true,false,true], second=[false,true,false]
+  for (const results of [{},{q1:[true]},{q3:first},{q2:[1,0,0]},{q2:first,q1:[]},{constructor:first}])
+    assert.equal((await post({...base,results})).status,400)
+  for (const change of [{hw:'cs61b-hw01'},{track:'extra'},{version:'old'}])
+    assert.equal((await post({...base,...change,results:{q2:first}})).status,400)
+  assert.equal((await get(call(status,key))).history.length,0)
+  for (const q2 of [first,second]) await get(post({...base,results:{q2}}))
+  const partial=await get(call(status,'github:1'))
+  assert.equal(partial.scores[0].best,2)
+  assert.equal(partial.scores[0].attempts,2)
+  assert.deepEqual(JSON.parse(partial.history[0].checks),second)
+  assert.equal(partial.history[1].passed,2)
+  assert.deepEqual(partial.progress.labs[hw],{passed:2,total:13})
+  assert.equal(partial.progress.passed,2)
+  assert.equal((await get(call(status,'github:2'))).progress.passed,0)
+  assert.equal(Object.keys(systemAssignments).length,9)
+  let total=0
+  for(const [hw,item] of Object.entries(systemAssignments)){
+    const results=Object.fromEntries(Object.entries(item.course).map(([q,g])=>{
+      assert.equal(g.labels?.length,g.tests.length)
+      assert.equal(new Set(g.tests).size,g.tests.length)
+      total+=g.tests.length
+      return [q,g.tests.map(()=>true)]
+    }))
+    const submitted=await get(post({...base,hw,version:item.courseVersion,results}))
+    assert.equal(submitted.recorded,Object.keys(results).length)
+    const page=await get(call('csapp/status?hw='+hw,key))
+    assert.equal(page.progress.passed,total)
+    assert(page.scores.every((s:any)=>s.best===results[s.problem].length))
+  }
+  assert.equal(total,92)
+  const summary=await get(call(status,key))
+  assert.equal(summary.progress.total,total)
+  assert.equal(summary.progress.passed,total)
+  for (const optIn of [false,true]){
+    const consent=optIn?{csapp:true}:{cs61b:true}
+    const grant=await get(call('blog/grant','github:1',consent))
+    const view=await get(call('blog/progress',grant.key))
+    assert.deepEqual(view.groups.csapp,optIn?{done:9,total:9}:undefined)
+    assert.equal(view.last?.id,optIn?'csapp-proxylab':undefined)
+    assert.equal(!!view.groups.cs61b,!optIn)
+    assert(!('scores' in view))
+  }
+  for(let i=0;i<41;i++)await get(post({...base,results:{q2:second}}))
+  const recent=await get(call(status,key))
+  assert.equal(recent.history.length,40)
+  assert(recent.history.every((r:any)=>r.problem==='q2'))
+  assert.equal(recent.latest.find((r:any)=>r.problem==='q1').passed,10)
+  const before=recent.history.at(-1).id
+  const older=await get(call(status+'&before='+before,key))
+  assert.equal(older.history.length,5)
+  assert(older.history.every((r:any)=>r.id<before))
+  assert.equal(older.progress.passed,total)
+  assert.deepEqual((await get(call(status+'&before='+before,'github:2'))).history,[])
+  assert.equal((await call(status+'&before=NaN',key)).status,400)
+  await call('csapp/key','github:1',{action:'revoke'})
+  assert.equal((await call(status,key)).status,401)
+  assert.equal((await call('61b/status?hw=cs61b-hw01',b)).status,200)
+  assert.equal((await get(call(status,await issue('csapp')))).progress.passed,total)
+})

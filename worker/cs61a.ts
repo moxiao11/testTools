@@ -3,6 +3,7 @@ import legacy from '../cs61a/legacy.json'
 import manifest from '../cs61a/catalog.json'
 import labs from '../cs61a/labs.json'
 import projects from '../cs61a/projects.json'
+import systems from '../csapp/catalog.json'
 import java from '../cs61b/catalog.json'
 import type { Env } from './index'
 
@@ -14,26 +15,49 @@ export type Assignment = {
 export const originalExtra:Groups=legacy.groups
 export const assignments: Record<string,Assignment> = {...manifest, ...labs, ...projects}
 export const javaAssignments:Record<string,Assignment> = java
-export function assignment(hw:unknown, course?:'61a'|'61b') {
+export const systemAssignments:Record<string,Assignment> = systems
+const catalog = {
+  '61a': { items:assignments, table:'cs61a_keys', prefix:'ma_', name:'CS 61A' },
+  '61b': { items:javaAssignments, table:'cs61b_keys', prefix:'mb_', name:'CS 61B' },
+  csapp: { items:systemAssignments, table:'csapp_keys', prefix:'ms_', name:'CS:APP' },
+}
+type Course = keyof typeof catalog
+export function assignment(hw:unknown, course?:Course) {
   if (typeof hw !== 'string') return
-  if (course !== '61b' && Object.hasOwn(assignments,hw)) return assignments[hw]
-  if (course !== '61a' && Object.hasOwn(javaAssignments,hw)) return javaAssignments[hw]
+  for(const {items} of course ? [catalog[course]] : Object.values(catalog)) {
+    if (Object.hasOwn(items,hw)) return items[hw]
+  }
+}
+
+const systemVersions=Object.values(systemAssignments).map(item=>item.courseVersion)
+type Best = {version:string,problem:string,best:number}
+function progress(rows:Best[]){
+  const labs:Record<string,{passed:number,total:number}>={}
+  let passed=0, total=0
+  for(const [id,item] of Object.entries(systemAssignments)){
+    const counts={passed:0,total:0}
+    for(const [q,group] of Object.entries(item.course)){
+      counts.passed+=rows.find(x=>x.version===item.courseVersion && x.problem===q)?.best??0
+      counts.total+=group.tests.length
+    }
+    labs[id]=counts
+    passed+=counts.passed
+    total+=counts.total
+  }
+  return {passed,total,labs}
 }
 type C = Context<Env>
 type User = {owner:string,label:string}
 
-export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>Promise<string>, random:()=>string, course:'61a'|'61b'='61a') {
-  const isJava = course === '61b'
-  const table = isJava ? 'cs61b_keys' : 'cs61a_keys'
-  const prefix = isJava ? 'mb_' : 'ma_'
-  const name = isJava ? 'CS 61B' : 'CS 61A'
+export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>Promise<string>, random:()=>string, course:Course='61a') {
+  const {table,prefix,name}=catalog[course]
   const api=new Hono<Env>()
   const github=async (c:C)=>{
     const user=await session(c)
     if(user?.owner.startsWith('github:')) return user
   }
   const cli=async (c:C)=>{
-    const token=c.req.header('Authorization')?.match(/^Bearer (m[ab]_[a-f0-9]{64})$/)?.[1]
+    const token=c.req.header('Authorization')?.match(/^Bearer (m[abs]_[a-f0-9]{64})$/)?.[1]
     if(token?.startsWith(prefix)) return c.env.DB.prepare(`SELECT owner FROM ${table} WHERE digest=? AND expires>unixepoch()`)
       .bind(await digest(token)).first<string>('owner')
   }
@@ -63,14 +87,25 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
     const owner=browser?user?.owner:await cli(c)
     if(!browser&&!owner)return unauthorized(c)
     const base={label:user?.label??null,version}
-    if(!owner)return c.json({...base,scores:[],history:[],active:false})
+    if(!owner)return c.json({...base,scores:[],history:[],active:false,
+      ...(course==='csapp'?{progress:progress([])}:{})})
     const db=c.env.DB
-    const [scores,history,active]=await db.batch([
+    const systems = course==='csapp'
+    const before=systems ? Number(c.req.query('before')??Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER
+    if(!Number.isSafeInteger(before)||before<=0)return c.json({error:'无效的提交编号'},400)
+    const [scores,history,active,totals,latest]=await db.batch([
       db.prepare('SELECT problem,max(passed) AS best,count(*) AS attempts FROM attempts WHERE owner=? AND version=? GROUP BY problem').bind(owner,version),
-      db.prepare('SELECT id,problem,passed,total,checks,created FROM attempts WHERE owner=? AND version=? ORDER BY id DESC LIMIT 40').bind(owner,version),
-      db.prepare(`SELECT expires FROM ${table} WHERE owner=? AND expires>unixepoch()`).bind(owner)
+      db.prepare('SELECT id,problem,passed,total,checks,created FROM attempts WHERE owner=? AND version=? AND id<? ORDER BY id DESC LIMIT 40').bind(owner,version,before),
+      db.prepare(`SELECT expires FROM ${table} WHERE owner=? AND expires>unixepoch()`).bind(owner),
+      ...(systems?[db.prepare(`SELECT version,problem,max(passed) AS best FROM attempts
+        WHERE owner=? AND version IN (${systemVersions.map(()=>'?').join(',')}) GROUP BY version,problem`)
+        .bind(owner,...systemVersions),
+        db.prepare(`SELECT id,problem,passed,total,checks,created FROM attempts WHERE id IN
+          (SELECT max(id) FROM attempts WHERE owner=? AND version=? GROUP BY problem)`)
+          .bind(owner,version)]:[])
     ])
-    return c.json({...base,scores:scores.results,history:history.results,active:!!active.results.length})
+    return c.json({...base,scores:scores.results,history:history.results,active:!!active.results.length,
+      ...(totals?{progress:progress(totals.results as Best[]),latest:latest.results}:{})})
   })
   api.post('/submit',async c=>{
     const owner=await cli(c)

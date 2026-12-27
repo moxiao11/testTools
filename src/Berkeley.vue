@@ -1,26 +1,27 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ArrowUpRight, BookOpen, ChevronRight, CircleCheck, Copy, Download, History, KeyRound, ListChecks, LogOut, RefreshCw, X } from 'lucide-vue-next'
-import { assignments as pythonAssignments, javaAssignments, originalExtra } from '../worker/cs61a'
+import { assignments as pythonAssignments, javaAssignments, systemAssignments, originalExtra } from '../worker/cs61a'
 
 const props=defineProps<{hw:string}>()
 const id=props.hw
 const isJava=id.startsWith('cs61b-')
-const prefix=isJava?'cs61b-':'cs61a-'
-const api=isJava?'61b/':'61a/'
-const courseName=isJava?'CS 61B':'CS 61A'
-const assignments=isJava?javaAssignments:pythonAssignments
+const isSystems=id.startsWith('csapp-')
+const prefix=isSystems?'csapp-':isJava?'cs61b-':'cs61a-'
+const api=isSystems?'csapp/':isJava?'61b/':'61a/'
+const courseName=isSystems?'CS:APP':isJava?'CS 61B':'CS 61A'
+const assignments=isSystems?systemAssignments:isJava?javaAssignments:pythonAssignments
 const hw=id.slice(prefix.length)
 const course=assignments[id]
 const sections=isJava?[['HW','hw01'],['Lab','lab02'],['Project','proj0']]:[
   ['HW','hw01'], ['Lab','lab00'], ['Project','hog'], ['Contest','hog-contest']
 ]
-const sectionOf=(key:string)=>key.startsWith(prefix+'lab')?'Lab':key.startsWith(prefix+'hw')?'HW':key==='cs61a-hog-contest'?'Contest':'Project'
+const sectionOf=(key:string)=>isSystems || key.startsWith(prefix+'lab')?'Lab':key.startsWith(prefix+'hw')?'HW':key==='cs61a-hog-contest'?'Contest':'Project'
 const section=sectionOf(id)
 const isLab=section==='Lab'
 const siblings=Object.keys(assignments).filter(k=>sectionOf(k)===section)
 const shortName=(key:string)=>assignments[key].code||key.slice(6).toUpperCase()
-const notice=isJava?'Java 25 · 只记录本地检查。基础题采用公开 JUnit 测试或按题面补写的用例，不含校内隐藏测试。':section==='Contest'?'这里只检查策略文件的格式。胜率和名次以原课比赛结果为准。'
+const notice=isSystems?(hw==='bounds'?'本站自编的内存安全练习，8 个检查点。':course.lang+' · 本机测评，只保存各检查点的通过情况。'):isJava?'Java 25 · 只记录本地检查。基础题采用公开 JUnit 测试或按题面补写的用例，不含校内隐藏测试。':section==='Contest'?'这里只检查策略文件的格式。胜率和名次以原课比赛结果为准。'
   :hw.startsWith('animator')?'Q9–Q11 只检查界面标识，Q12 只检查扩展说明。部署和录像不计入本地记录。'
   :course.directory?'记录公开测试结果。遇到交互题，先按题目提示运行 unlock。':''
 const extra=!!course.extra && new URLSearchParams(location.search).get('track')==='extra'
@@ -34,10 +35,12 @@ const zip=course.directory ? 'https://cs61a.org/fa26/projects/'+course.directory
                            : blog+'/assets/downloads/'+prefix.toUpperCase()+hw+'.zip'
 const suffix=extra?' --extra':''
 document.title=courseName+' · '+hw.toUpperCase()+' · MoGrade'
+type Attempt={problem:string,id:number,checks:string,created:number,passed:number,total:number}
 type Data={
   active:boolean,label:string|null,version:string,
+  progress?:{passed:number,total:number,labs:Record<string,{passed:number,total:number}>},
   scores:{problem:string,best:number,attempts:number}[],
-  history:{problem:string,id:number,checks:string,created:number,passed:number,total:number}[]
+  history:Attempt[],latest?:Attempt[]
 }
 const data=ref<Data>()
 const busy=ref(false)
@@ -64,7 +67,14 @@ const score=computed(()=>required.value.reduce((sum,r)=>sum+r.best,0))
 const active=computed(()=>rows.value.find(r=>r.q===selected.value))
 const record=ref<number>()
 const failedOnly=ref(false)
-const last=computed(()=>data.value?.history.find(r=>r.problem===selected.value && (record.value===undefined || r.id===record.value)))
+const last=computed(()=>{
+  const state=data.value
+  if(!state)return
+  if(record.value!==undefined)return state.history.find(r=>r.id===record.value && r.problem===selected.value)
+  return (state.latest??state.history).find(r=>r.problem===selected.value)
+})
+const more=computed(()=>isSystems && !!data.value?.history.length &&
+  data.value.scores.reduce((n,s)=>n+s.attempts,0)>data.value.history.length)
 const checks=computed<boolean[]>(()=>last.value ? JSON.parse(last.value.checks) : [])
 const visible=computed(()=>(active.value?.tests||[]).map((name,i)=>({
   n:i+1, label:active.value?.labels?.[i] || testName(name), ok:checks.value[i]
@@ -91,8 +101,28 @@ async function refresh(action?:'issue'|'revoke'|'logout'){
       key.value=res.key||''
     }
     const latest=await request<Data>(api+'status'+query)
-    if(data.value?.label!==latest.label)key.value=''
+    const previous=data.value
+    if(previous?.label!==latest.label)key.value=''
+    if(isSystems && previous?.label && previous.label===latest.label &&
+       previous.version===latest.version && previous.history[0]?.id===latest.history[0]?.id &&
+       previous.history.length>latest.history.length)latest.history=previous.history
     data.value=latest
+  }catch(e){error.value=e instanceof Error?e.message:'网络异常，请刷新'}
+  finally{busy.value=false}
+}
+async function loadEarlier(){
+  const current=data.value
+  const cursor=current?.history.at(-1)?.id
+  if(busy.value||!current||!cursor||!more.value)return
+  busy.value=true
+  error.value=''
+  try {
+    const results=await request<Data>(api+'status'+query+'&before='+cursor)
+    if(results.label!==current.label||results.version!==current.version||!results.history.length){
+      data.value=undefined
+      throw Error('账号或记录有变化，请刷新。')
+    }
+    current.history.push(...results.history)
   }catch(e){error.value=e instanceof Error?e.message:'网络异常，请刷新'}
   finally{busy.value=false}
 }
@@ -126,7 +156,9 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   <a class="brand" href="/"><img src="/plane.svg" width="37" height="37" alt=""/>MoGrade</a>
   <div class="flex">
     <a class="source" href="/">CMU 10-414/714</a>
-    <a class="btn" :href="'/?hw='+(isJava?'cs61a-':'cs61b-')+'hw01'">{{isJava?'CS 61A':'CS 61B'}}</a>
+    <a v-if="isJava || isSystems" class="btn" href="/?hw=cs61a-hw01">CS 61A</a>
+    <a v-if="!isJava" class="btn" href="/?hw=cs61b-hw01">CS 61B</a>
+    <a v-if="!isSystems" class="btn" href="/?hw=csapp-datalab">CS:APP</a>
     <template v-if="data?.label">
       <span class="user">@{{data.label}}</span>
       <button class="icon" aria-label="退出" @click="refresh('logout')"><LogOut :size="16"/></button>
@@ -134,13 +166,13 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <a v-else class="btn" :href="historyTab?historyLogin:login">GitHub 登录</a>
   </div>
 </nav></header>
-<main class="berkeley">
+<main class="berkeley" :class="{systems:isSystems}">
   <div class="course-nav">
-    <div class="tracks" aria-label="切换作业类型">
+    <div v-if="!isSystems" class="tracks" aria-label="切换作业类型">
       <a v-for="[name,first] in sections" :key="name" :href="'/?hw='+prefix+first+(extra && assignments[prefix+first].extra?'&track=extra':'')+tabHash" :aria-current="section===name?'true':undefined">{{name}}</a>
     </div>
     <div v-if="siblings.length>1" class="assignments" aria-label="切换作业">
-      <a v-for="k in siblings" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{shortName(k)}}</a>
+      <a v-for="k in siblings" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{shortName(k)}}<small v-if="isSystems && data?.label && data.progress">{{data.progress.labs[k].passed}} / {{data.progress.labs[k].total}}</small></a>
     </div>
     <div class="tracks" v-if="course.extra" aria-label="切换测评类型">
       <a :href="'/?hw='+id+tabHash" :aria-current="!extra?'true':undefined">{{isJava?'基础':'原题'}}</a>
@@ -149,7 +181,8 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   </div>
   <section class="hero">
     <div class="intro">
-      <div class="eyebrow">UC BERKELEY <span>✦</span> {{courseName}} · FALL 2026</div>
+      <div v-if="isSystems" class="eyebrow">CS:APP <span>✦</span> 第三版 · 实验</div>
+      <div v-else class="eyebrow">UC BERKELEY <span>✦</span> {{courseName}} · FALL 2026</div>
       <h1>{{course.title}} <i v-if="section!=='Contest'">{{shortName(id)}}</i></h1>
       <p v-if="notice && !extra">{{notice}}</p>
       <p v-else>{{legacy?'初版加测 · 保留历史成绩，仅供查看。':extra?'本地加测 · '+rows.reduce((n,r)=>n+r.total,0)+' 个检查点，单独计分。'+(hw.startsWith('animator')?'覆盖 Q1–Q8 解释器。':''):course.lang+' · 在本地写代码，按题提交自测结果。'}}</p>
@@ -162,12 +195,21 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <img class="student" src="/after-class.webp" alt="" width="1536" height="1024"/>
   </section>
   <aside>
+    <template v-if="isSystems">
+      <strong>本实验通过</strong>
+      <span class="big">{{data?.label ? score : '–'}} <small>/ {{total}} 个检查点</small></span>
+      <div class="bars"><div v-for="r in required" :key="r.q" :style="{flexGrow:r.total}"><div :style="{width:r.best/r.total*100+'%'}"></div></div></div>
+      <span v-if="data?.progress">整门课 <strong>{{data.label ? data.progress.passed : '–'}} / {{data.progress.total}}</strong> 个检查点</span>
+    </template>
+    <template v-else>
     <strong>{{legacy?'初版成绩':extra?'加测必做':'必做进度'}}</strong>
     <span class="big">{{passed}} <small>/ {{required.length}} 题</small></span>
     <div class="bars"><div v-for="r in required" :key="r.q"><div :style="{width:r.best/r.total*100+'%'}"></div></div></div>
     <span>已通过 <strong>{{score}} / {{total}}</strong> 个检查点</span>
+    </template>
   </aside>
-  <p v-if="legacy" class="caption">这里单独保留初版 8 个检查点的成绩，<a class="inline" :href="'/?hw='+id+'&track=extra'">返回新版加测</a>。</p>
+  <p v-if="isSystems" class="caption"><template v-if="!data?.label"><a class="inline" :href="historyLogin">登录查看进度</a>。为了保存成绩，请先获取密钥。</template><template v-else>每题取单次最佳成绩。</template>点开题目查看检查点和来源。<a class="inline" :href="blog+'/courses/csapp-frontend/'">环境与提交说明</a></p>
+  <p v-else-if="legacy" class="caption">这里单独保留初版 8 个检查点的成绩，<a class="inline" :href="'/?hw='+id+'&track=extra'">返回新版加测</a>。</p>
   <p v-else class="caption"><template v-if="course.directory">把中文题面里的测评脚本放进 <code>{{course.directory}}</code>，</template><template v-else>在 {{hw}} 目录<span v-if="isJava">先运行 <code>python3 mograde.py setup</code>，再用 <code>python3 mograde.py test{{suffix}}</code> 离线测试。要保存成绩，</span></template>运行 <code>python3 mograde.py login</code>，再运行 <code>python3 mograde.py submit{{suffix}}</code>。{{rows.length>required.length?'加上 --all 可包含选做题，选做成绩不计入必做进度。':''}}
     <a v-if="!isJava && extra && hw==='hw01'" class="inline" :href="'/'+query+'&legacy=1'">查看初版加测成绩</a></p>
   <p v-if="error" class="note" role="alert">{{error}}</p>
@@ -188,13 +230,14 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   </section>
   <section class="panel" v-else>
     <p class="empty" v-if="!data">{{busy?'正在读取提交记录…':'暂时无法读取提交记录。'}}</p>
-    <p class="empty" v-else-if="!data.label"><a class="inline" :href="historyLogin">用 GitHub 登录</a>，查看你在 {{course.directory?course.title:hw.toUpperCase()}} 的{{extra?'加测':isJava?'基础':'原题'}}记录。</p>
-    <p class="empty" v-else-if="!data.history.length">还没有{{extra?'加测':isJava?'基础':'原题'}}记录。提交后，可以在这里查看每次的结果。</p>
+    <p class="empty" v-else-if="!data.label"><a class="inline" :href="historyLogin">用 GitHub 登录</a>，查看你在 {{course.directory||isSystems?course.title:hw.toUpperCase()}} 的{{isSystems?'测评':extra?'加测':isJava?'基础':'原题'}}记录。</p>
+    <p class="empty" v-else-if="!data.history.length">还没有{{isSystems?'测评':extra?'加测':isJava?'基础':'原题'}}记录。提交后，可以在这里查看每次的结果。</p>
     <button class="log entry" v-for="r in data?.history" :key="r.id" @click="open(r.problem,r.id)">
       <span>{{groups[r.problem].title}}<code>{{time(r.created)}}</code></span>
       <span :class="r.passed===r.total?'yes':'no'">{{r.passed}} / {{r.total}}</span>
       <ChevronRight class="arrow" :size="17"/>
     </button>
+    <button v-if="more" :disabled="busy" class="btn earlier" @click="loadEarlier">加载更早记录</button>
   </section>
   <footer>非官方自测 · 每题取单次最佳成绩 <a href="/">切换到 CMU 10-414/714</a></footer>
 </main>
@@ -209,7 +252,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
       <ul class="extra-cases"><li v-for="item in visible" :key="item.n">
         <b>#{{String(item.n).padStart(3,'0')}}</b>
         <span v-if="last" :class="item.ok?'yes':'no'">{{item.ok?'通过':'未过'}}</span>
-        {{item.label}}<small v-if="isJava && !extra">{{active.tests[item.n-1].startsWith('MoChecks#')?'本站补充':'公开测试'}}</small>
+        {{item.label}}<small v-if="isSystems">{{active.tests[item.n-1].startsWith('local:')?'本站补充':'原课公开'}}</small><small v-if="isJava && !extra">{{active.tests[item.n-1].startsWith('MoChecks#')?'本站补充':'公开测试'}}</small>
       </li></ul>
       <p v-if="active.interactive">先运行下面的命令，按提示逐个输入你预测的输出。完成后再测试或提交。</p>
       <pre v-if="active.interactive">python3 mograde.py unlock {{active.q}}</pre>
@@ -248,6 +291,7 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 .berkeley .caption code{display:inline;white-space:nowrap}
 .entry{width:100%;text-align:left}
 .entry:hover{background:#f5f8ff}
+.earlier{margin:14px auto}
 .entry code{display:block}
 .filter{display:block;font-size:14px;margin-top:12px}
 .extra-cases{max-height:38vh;overflow:auto}
@@ -259,5 +303,16 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 }
 @media(max-width:420px){
   .berkeley .tracks a{padding-inline:8px;font-size:13px}
+}
+.systems .assignments{display:grid;grid-template-columns:repeat(9,auto);width:100%;justify-content:space-between;gap:4px}
+.systems .assignments a{white-space:nowrap;flex-direction:column;padding:6px;font-size:13px;gap:2px}
+.systems .assignments small{font-size:11px;font-variant-numeric:tabular-nums}
+.systems .topic code{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:980px){
+  .systems .assignments{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:540px){
+  .systems .assignments a{white-space:normal;flex-direction:column;font-size:12px;padding:5px 0;gap:1px}
+  .systems .assignments small{font-size:10px}
 }
 </style>

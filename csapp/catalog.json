@@ -1,0 +1,495 @@
+{
+  "csapp-datalab": {
+    "code": "Data Lab",
+    "title": "整数与浮点数",
+    "lang": "C",
+    "folder": "datalab",
+    "course": {
+      "q1": {
+        "title": "整数运算",
+        "optional": false,
+        "selectors": [
+          "bits.c"
+        ],
+        "tests": [
+          "cmu:bitXor",
+          "cmu:tmin",
+          "cmu:isTmax",
+          "cmu:allOddBits",
+          "cmu:negate",
+          "cmu:isAsciiDigit",
+          "cmu:conditional",
+          "cmu:isLessOrEqual",
+          "cmu:logicalNeg",
+          "cmu:howManyBits"
+        ],
+        "labels": [
+          "bitXor · 按位异或",
+          "tmin · 最小补码整数",
+          "isTmax · 判断最大补码整数",
+          "allOddBits · 检查奇数位",
+          "negate · 相反数",
+          "isAsciiDigit · 数字字符",
+          "conditional · 条件选择",
+          "isLessOrEqual · 有符号比较",
+          "logicalNeg · 逻辑非",
+          "howManyBits · 最少位数"
+        ]
+      },
+      "q2": {
+        "title": "单精度浮点数",
+        "optional": false,
+        "selectors": [
+          "bits.c"
+        ],
+        "tests": [
+          "cmu:floatScale2",
+          "cmu:floatFloat2Int",
+          "cmu:floatPower2"
+        ],
+        "labels": [
+          "floatScale2 · 乘二",
+          "floatFloat2Int · 转整数",
+          "floatPower2 · 二的整数次幂"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-datalab-08201dec7f8d",
+    "url": "https://csapp.cs.cmu.edu/3e/datalab-handout.tar",
+    "sha256": "a3bd21b752ecc7724d284417b1e19aa9f3839554893a4282ebe8e901c9fb2e02"
+  },
+  "csapp-bomblab": {
+    "code": "Bomb Lab",
+    "title": "读懂机器代码",
+    "lang": "x86-64",
+    "folder": "bomblab",
+    "course": {
+      "q1": {
+        "title": "离线程序的六个阶段",
+        "optional": false,
+        "selectors": [
+          "answers.txt"
+        ],
+        "tests": [
+          "cmu:phase1",
+          "cmu:phase2",
+          "cmu:phase3",
+          "cmu:phase4",
+          "cmu:phase5",
+          "cmu:phase6"
+        ],
+        "labels": [
+          "第 1 阶段",
+          "第 2 阶段",
+          "第 3 阶段",
+          "第 4 阶段",
+          "第 5 阶段",
+          "第 6 阶段"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-bomblab-0280dbada506",
+    "url": "https://csapp.cs.cmu.edu/3e/bomb.tar",
+    "sha256": "4b005c5d13d53b77fcbb435b87c1e5ef88027144594bb39e1e494f1f93d39ed9"
+  },
+  "csapp-bounds": {
+    "code": "内存安全练习",
+    "title": "缓冲区边界",
+    "lang": "C",
+    "folder": "bounds",
+    "course": {
+      "q1": {
+        "title": "在容量范围内复制字符串",
+        "optional": false,
+        "selectors": [
+          "bounds.c"
+        ],
+        "tests": [
+          "local:copy",
+          "local:empty",
+          "local:exact",
+          "local:short",
+          "local:zero",
+          "local:null",
+          "local:utf8",
+          "local:long"
+        ],
+        "labels": [
+          "普通字符串",
+          "空字符串",
+          "刚好容纳结束符",
+          "容量不足时拒绝写入",
+          "容量为零",
+          "空指针",
+          "按字节计算容量",
+          "较长输入与边界保护"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-bounds-3a9c4ceaab7f"
+  },
+  "csapp-archlab": {
+    "code": "Architecture Lab",
+    "title": "Y86-64 处理器",
+    "lang": "Y86-64 / HCL",
+    "folder": "archlab",
+    "course": {
+      "q1": {
+        "title": "A · 汇编程序",
+        "optional": false,
+        "selectors": [
+          "sim/misc/sum.ys",
+          "sim/misc/rsum.ys",
+          "sim/misc/copy.ys"
+        ],
+        "tests": [
+          "local:sum",
+          "local:rsum",
+          "local:copy"
+        ],
+        "labels": [
+          "sum · 链表求和",
+          "rsum · 递归求和",
+          "copy · 复制与校验"
+        ]
+      },
+      "q2": {
+        "title": "B · SEQ 扩展",
+        "optional": false,
+        "selectors": [
+          "sim/seq/seq-full.hcl"
+        ],
+        "tests": [
+          "cmu:seq-samples",
+          "cmu:seq-op",
+          "cmu:seq-j",
+          "cmu:seq-c",
+          "cmu:seq-h"
+        ],
+        "labels": [
+          "标准样例",
+          "运算",
+          "跳转",
+          "组合冒险",
+          "数据冒险"
+        ]
+      },
+      "q3": {
+        "title": "C · PIPE 与 ncopy",
+        "optional": false,
+        "selectors": [
+          "sim/pipe/ncopy.ys",
+          "sim/pipe/pipe-full.hcl"
+        ],
+        "tests": [
+          "cmu:pipe-samples",
+          "cmu:pipe-regress",
+          "cmu:length",
+          "cmu:yis",
+          "cmu:psim",
+          "cmu:cpe"
+        ],
+        "labels": [
+          "标准样例",
+          "PIPE 回归",
+          "ncopy 长度",
+          "YIS 正确性",
+          "PSIM 正确性",
+          "平均 CPE 达到满分线"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-archlab-276ed26e8dc8",
+    "url": "https://csapp.cs.cmu.edu/3e/archlab-handout.tar",
+    "sha256": "586fc3347214ccd90e1c7cbfa74560c59584f8cf452d81c653acfd73344797d4"
+  },
+  "csapp-cachelab": {
+    "code": "Cache Lab",
+    "title": "缓存模拟与矩阵转置",
+    "lang": "C",
+    "folder": "cachelab",
+    "course": {
+      "q1": {
+        "title": "A · LRU 缓存模拟器",
+        "optional": false,
+        "selectors": [
+          "csim.c"
+        ],
+        "tests": [
+          "cmu:trace1",
+          "cmu:trace2",
+          "cmu:trace3",
+          "cmu:trace4",
+          "cmu:trace5",
+          "cmu:trace6",
+          "cmu:trace7",
+          "cmu:trace8"
+        ],
+        "labels": [
+          "yi2.trace · (1,1,1)",
+          "yi.trace · (4,2,4)",
+          "dave.trace · (2,1,4)",
+          "trans.trace · (2,1,3)",
+          "trans.trace · (2,2,3)",
+          "trans.trace · (2,4,3)",
+          "trans.trace · (5,1,5)",
+          "long.trace · (5,1,5)"
+        ]
+      },
+      "q2": {
+        "title": "B · 矩阵转置",
+        "optional": false,
+        "selectors": [
+          "trans.c"
+        ],
+        "tests": [
+          "cmu:correct32",
+          "cmu:misses32",
+          "cmu:correct64",
+          "cmu:misses64",
+          "cmu:correct61",
+          "cmu:misses61"
+        ],
+        "labels": [
+          "32 × 32 · 正确性",
+          "32 × 32 · 缺失次数 ≤ 300",
+          "64 × 64 · 正确性",
+          "64 × 64 · 缺失次数 ≤ 1300",
+          "61 × 67 · 正确性",
+          "61 × 67 · 缺失次数 ≤ 2000"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-cachelab-7889af75adc1",
+    "url": "https://csapp.cs.cmu.edu/3e/cachelab-handout.tar",
+    "sha256": "de37f176d21338c65fc5bd5eb163c06df97fda2a3f1d21f577e25247f80ba64b"
+  },
+  "csapp-perflab": {
+    "code": "Performance Lab",
+    "title": "图像旋转与平滑",
+    "lang": "C",
+    "folder": "perflab",
+    "course": {
+      "q1": {
+        "title": "图像结果",
+        "optional": false,
+        "selectors": [
+          "kernels.c"
+        ],
+        "tests": [
+          "cmu:rotate",
+          "cmu:smooth"
+        ],
+        "labels": [
+          "rotate · 逆时针旋转",
+          "smooth · 邻域平均"
+        ]
+      },
+      "q2": {
+        "title": "与本机起始实现比较",
+        "optional": false,
+        "selectors": [
+          "kernels.c"
+        ],
+        "tests": [
+          "local:rotate-speed",
+          "local:smooth-speed"
+        ],
+        "labels": [
+          "rotate · 至少快 10%",
+          "smooth · 至少快 10%"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-perflab-8ee5bbac21ab",
+    "url": "https://csapp.cs.cmu.edu/3e/perflab-handout.tar",
+    "sha256": "ecd223d4809033a25313eec832626973089b09b9d25abaf17128e0159a57fc0f"
+  },
+  "csapp-shlab": {
+    "code": "Shell Lab",
+    "title": "作业控制与信号",
+    "lang": "C",
+    "folder": "shlab",
+    "course": {
+      "q1": {
+        "title": "启动与内建命令",
+        "optional": false,
+        "selectors": [
+          "tsh.c"
+        ],
+        "tests": [
+          "cmu:trace01",
+          "cmu:trace02",
+          "cmu:trace03",
+          "cmu:trace04",
+          "cmu:trace05"
+        ],
+        "labels": [
+          "trace01 · 读到 EOF 后退出",
+          "trace02 · quit",
+          "trace03 · 前台作业",
+          "trace04 · 后台作业",
+          "trace05 · jobs"
+        ]
+      },
+      "q2": {
+        "title": "信号与切换作业",
+        "optional": false,
+        "selectors": [
+          "tsh.c"
+        ],
+        "tests": [
+          "cmu:trace06",
+          "cmu:trace07",
+          "cmu:trace08",
+          "cmu:trace09",
+          "cmu:trace10"
+        ],
+        "labels": [
+          "trace06 · 转发 SIGINT",
+          "trace07 · 只中断前台作业",
+          "trace08 · 只暂停前台作业",
+          "trace09 · bg",
+          "trace10 · fg"
+        ]
+      },
+      "q3": {
+        "title": "进程组与错误处理",
+        "optional": false,
+        "selectors": [
+          "tsh.c"
+        ],
+        "tests": [
+          "cmu:trace11",
+          "cmu:trace12",
+          "cmu:trace13",
+          "cmu:trace14",
+          "cmu:trace15",
+          "cmu:trace16"
+        ],
+        "labels": [
+          "trace11 · 中断整个前台进程组",
+          "trace12 · 暂停整个前台进程组",
+          "trace13 · 恢复整个进程组",
+          "trace14 · 错误处理",
+          "trace15 · 综合场景",
+          "trace16 · 其他进程发来的信号"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-shlab-70e80ca8c2f8",
+    "url": "https://csapp.cs.cmu.edu/3e/shlab-handout.tar",
+    "sha256": "3aaad75abb6654eb5073690a3af2bc82f3ac031daccdb85866095566b4b0b8cc"
+  },
+  "csapp-malloclab": {
+    "code": "Malloc Lab",
+    "title": "动态内存分配",
+    "lang": "C",
+    "folder": "malloclab",
+    "course": {
+      "q1": {
+        "title": "公开请求序列",
+        "optional": false,
+        "selectors": [
+          "mm.c"
+        ],
+        "tests": [
+          "cmu:short1",
+          "cmu:short2"
+        ],
+        "labels": [
+          "short1-bal.rep",
+          "short2-bal.rep"
+        ]
+      },
+      "q2": {
+        "title": "分配器边界检查",
+        "optional": false,
+        "selectors": [
+          "mm.c"
+        ],
+        "tests": [
+          "local:layout",
+          "local:reuse",
+          "local:grow",
+          "local:shrink",
+          "local:null",
+          "local:zero",
+          "local:merge",
+          "local:mixed"
+        ],
+        "labels": [
+          "对齐与互不重叠",
+          "反复分配和释放",
+          "扩容保留数据",
+          "缩容保留数据",
+          "空指针重新分配",
+          "缩到零并释放",
+          "相邻空闲块复用",
+          "交错分配与释放"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-malloclab-2ed08f8dd486",
+    "url": "https://csapp.cs.cmu.edu/3e/malloclab-handout.tar",
+    "sha256": "5f7aaeb98fb90e3b59f44627f5ede3eab1f99cf5047492ed40a489e22a859e2c"
+  },
+  "csapp-proxylab": {
+    "code": "Proxy Lab",
+    "title": "HTTP 代理",
+    "lang": "C",
+    "folder": "proxylab",
+    "course": {
+      "q1": {
+        "title": "A · 转发请求",
+        "optional": false,
+        "selectors": [
+          "proxy.c"
+        ],
+        "tests": [
+          "cmu:file1",
+          "cmu:file2",
+          "cmu:file3",
+          "cmu:file4",
+          "cmu:file5"
+        ],
+        "labels": [
+          "home.html",
+          "csapp.c",
+          "tiny.c",
+          "godzilla.jpg",
+          "tiny"
+        ]
+      },
+      "q2": {
+        "title": "B · 并发处理",
+        "optional": false,
+        "selectors": [
+          "proxy.c"
+        ],
+        "tests": [
+          "cmu:concurrency"
+        ],
+        "labels": [
+          "慢连接期间仍可处理请求"
+        ]
+      },
+      "q3": {
+        "title": "C · 缓存",
+        "optional": false,
+        "selectors": [
+          "proxy.c"
+        ],
+        "tests": [
+          "cmu:cache"
+        ],
+        "labels": [
+          "源站关闭后命中缓存"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-proxylab-f7a79757162f",
+    "url": "https://csapp.cs.cmu.edu/3e/proxylab-handout.tar",
+    "sha256": "9664e70733dc7eb467a15f622f0fcf7f110670e34430478ae4f580aafe964b39"
+  }
+}

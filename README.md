@@ -260,3 +260,35 @@ Lab 00–11 共 1,848 个检查点，跳过交互问答。Hog 从 Q1 开始，Ca
 博客作者在「我的手记」的「公开歌单」中批量选择 MP3，检查曲名和歌手后发布。公开的 `GET /api/blog/music` 列出已发布曲目，`GET /api/blog/music/:id` 支持音频拖动进度需要的字节范围。`PATCH /api/blog/music` 和 `DELETE /api/blog/music/:id` 都校验博客来源、作者授权和对应的 GitHub 登录会话。
 
 音频和曲目信息保存在独立的 SQLite Durable Object `MusicLibrary`。本地和线上配置都保留 `wrangler.jsonc` 中的 `MUSIC` 绑定与 `blog-music-v1` 迁移。作者登录仍使用原 D1 里的会话。服务会移除文件开头的 ID3 标签，检查 MP3 帧，按音频内容去重，并将一首歌的各个分块放在同一事务写入。单首上限 16 MiB，歌单最多 100 首、合计 256 MiB。下架会删除对应曲目和音频分块。公开文件可能已被收听者保存。
+
+## CSAPP 第三版自测
+
+[中文实验目录](https://moxiao11.github.io/courses/csapp/)提供 8 份 [CS:APP3e 自学实验](https://csapp.cs.cmu.edu/3e/labs.html)和 1 份本站内存安全练习。运行环境、学生命令和各实验限制见[前言](https://moxiao11.github.io/courses/csapp-frontend/)。
+
+`csapp/handouts.json` 只保存自学包的公开下载地址和 SHA-256。`setup_csapp.py` 校验后只补缺失项。每次测试从缓存还原到临时目录，仅复制本题目标文件。Shell、Proxy 使用单独的用户、PID 和网络命名空间，禁止在宿主机直接运行原版代理驱动。评测客户端只适合在自己的机器上测试自己的程序，不能作为运行不可信投稿的沙箱。
+
+| 实验 | 公开工具及计数 | 本站补充 |
+| --- | --- | --- |
+| Data | `dlc -Z` 和 `btest`，13 个函数 | |
+| Bomb | 离线自学程序，6 个阶段 | |
+| 内存安全 | | 8 个字符串边界用例 |
+| Architecture | SEQ 和 PIPE 的样例、回归、正确性与性能，11 组 | YIS 上运行 3 个程序，每个程序检验两组输入 |
+| Cache | `test-csim` 逐组比对三项数据，`test-trans` 分开判断正确性与缺失次数，共 14 项 | |
+| Performance | `driver` 运行旋转、平滑两项 | 2 个同机基准比较 |
+| Shell | `sdriver.pl` 对照 `tshref`，16 条轨迹 | |
+| Malloc | `mdriver` 明确指定 2 条公开序列 | 8 个分配器用例 |
+| Proxy | `driver.sh` 校验 5 个文件、并发和缓存，共 7 项 | |
+
+`/api/csapp` 只保存按题上报的布尔数组。每题取单次最佳，汇总实验和整门课的通过数。迁移 `0007_csapp.sql` 独立管理密钥和博客只读授权。旧的博客授权不会增加 CSAPP 访问范围。校内隐藏测试和正式分数不在此服务中。
+
+更新实验时检查原包内容和兼容性，改动判定标准时提升 `catalog.py` 中对应实验的 `revision`。重建清单后同步网页、客户端和下载包。
+
+```bash
+python3 csapp/catalog.py
+python3 -m unittest discover -s tests -p 'test_cs*_cli.py'
+npm test
+npm run build
+cd ../blogs
+python3 scripts/build-csapp.py ../testTools/csapp
+npm test
+```
