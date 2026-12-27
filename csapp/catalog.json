@@ -92,6 +92,35 @@
     "url": "https://csapp.cs.cmu.edu/3e/bomb.tar",
     "sha256": "4b005c5d13d53b77fcbb435b87c1e5ef88027144594bb39e1e494f1f93d39ed9"
   },
+  "csapp-attacklab": {
+    "code": "Attack Lab",
+    "title": "栈与内存安全",
+    "lang": "x86-64",
+    "folder": "attacklab",
+    "course": {
+      "q1": {
+        "title": "个人进度",
+        "optional": false,
+        "selectors": [],
+        "tests": [
+          "manual:phase1",
+          "manual:phase2",
+          "manual:phase3",
+          "manual:phase4",
+          "manual:phase5"
+        ],
+        "labels": [
+          "第 1 阶段",
+          "第 2 阶段",
+          "第 3 阶段",
+          "第 4 阶段",
+          "第 5 阶段"
+        ]
+      }
+    },
+    "courseVersion": "csapp-3e-attacklab-7ad6a9b832ff",
+    "mode": "manual"
+  },
   "csapp-bounds": {
     "code": "内存安全练习",
     "title": "缓冲区边界",
@@ -126,7 +155,8 @@
         ]
       }
     },
-    "courseVersion": "csapp-3e-bounds-3a9c4ceaab7f"
+    "courseVersion": "csapp-3e-bounds-3a9c4ceaab7f",
+    "mode": "archive"
   },
   "csapp-archlab": {
     "code": "Architecture Lab",
@@ -136,7 +166,7 @@
     "course": {
       "q1": {
         "title": "A · 汇编程序",
-        "optional": false,
+        "optional": true,
         "selectors": [
           "sim/misc/sum.ys",
           "sim/misc/rsum.ys",
@@ -286,8 +316,8 @@
         ]
       },
       "q2": {
-        "title": "与本机起始实现比较",
-        "optional": false,
+        "title": "旧版 · 本机提速记录",
+        "optional": true,
         "selectors": [
           "kernels.c"
         ],
@@ -298,7 +328,8 @@
         "labels": [
           "rotate · 至少快 10%",
           "smooth · 至少快 10%"
-        ]
+        ],
+        "archived": true
       }
     },
     "courseVersion": "csapp-3e-perflab-8ee5bbac21ab",
@@ -404,7 +435,7 @@
       },
       "q2": {
         "title": "分配器边界检查",
-        "optional": false,
+        "optional": true,
         "selectors": [
           "mm.c"
         ],

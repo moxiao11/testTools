@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ArrowUpRight, BookOpen, ChevronRight, CircleCheck, Copy, Download, History, KeyRound, ListChecks, LogOut, RefreshCw, X } from 'lucide-vue-next'
+import PersonalProgress from './PersonalProgress.vue'
 import { assignments as pythonAssignments, javaAssignments, systemAssignments, originalExtra } from '../worker/cs61a'
 
 const props=defineProps<{hw:string}>()
@@ -13,22 +14,26 @@ const courseName=isSystems?'CS:APP':isJava?'CS 61B':'CS 61A'
 const assignments=isSystems?systemAssignments:isJava?javaAssignments:pythonAssignments
 const hw=id.slice(prefix.length)
 const course=assignments[id]
+const manual=course.mode==='manual'
+const archived=course.mode==='archive'
 const sections=isJava?[['HW','hw01'],['Lab','lab02'],['Project','proj0']]:[
   ['HW','hw01'], ['Lab','lab00'], ['Project','hog'], ['Contest','hog-contest']
 ]
 const sectionOf=(key:string)=>isSystems || key.startsWith(prefix+'lab')?'Lab':key.startsWith(prefix+'hw')?'HW':key==='cs61a-hog-contest'?'Contest':'Project'
 const section=sectionOf(id)
 const isLab=section==='Lab'
-const siblings=Object.keys(assignments).filter(k=>sectionOf(k)===section)
+const siblings=Object.keys(assignments).filter(k=>sectionOf(k)===section && assignments[k].mode!=='archive')
 const shortName=(key:string)=>assignments[key].code||key.slice(6).toUpperCase()
-const notice=isSystems?(hw==='bounds'?'本站自编的内存安全练习，8 个检查点。':course.lang+' · 本机测评，只保存各检查点的通过情况。'):isJava?'Java 25 · 只记录本地检查。基础题采用公开 JUnit 测试或按题面补写的用例，不含校内隐藏测试。':section==='Contest'?'这里只检查策略文件的格式。胜率和名次以原课比赛结果为准。'
+const notice=manual?'共五个阶段。仅保存个人登记，不接收程序或日志。'
+  :archived?'旧版独立练习，保留原有记录，不计入 CSAPP 进度。'
+  :isSystems?course.lang+' · 本机测评，原课公开结果和补测单独统计。':isJava?'Java 25 · 只记录本地检查。基础题采用公开 JUnit 测试或按题面补写的用例，不含校内隐藏测试。':section==='Contest'?'这里只检查策略文件的格式。胜率和名次以原课比赛结果为准。'
   :hw.startsWith('animator')?'Q9–Q11 只检查界面标识，Q12 只检查扩展说明。部署和录像不计入本地记录。'
   :course.directory?'记录公开测试结果。遇到交互题，先按题目提示运行 unlock。':''
 const extra=!!course.extra && new URLSearchParams(location.search).get('track')==='extra'
 const legacy=!isJava && extra && hw==='hw01' && new URLSearchParams(location.search).get('legacy')==='1'
 const groups=legacy ? originalExtra : extra ? course.extra! : course.course
 const query='?hw='+id+(extra?'&track=extra':'')+(legacy?'&legacy=1':'')
-const login='/api/github'+query+'&back=key'
+const login='/api/github'+query+(manual?'':'&back=key')
 const blog='https://moxiao11.github.io'
 const guide=blog+'/courses/'+id+'/'
 const zip=course.directory ? 'https://cs61a.org/fa26/projects/'+course.directory+'/'+course.directory+'.zip'
@@ -38,7 +43,7 @@ document.title=courseName+' · '+hw.toUpperCase()+' · MoGrade'
 type Attempt={problem:string,id:number,checks:string,created:number,passed:number,total:number}
 type Data={
   active:boolean,label:string|null,version:string,
-  progress?:{passed:number,total:number,labs:Record<string,{passed:number,total:number}>},
+  progress?:{passed:number,total:number,supplemental?:{passed:number,total:number},labs:Record<string,{passed:number,total:number}>},
   scores:{problem:string,best:number,attempts:number}[],
   history:Attempt[],latest?:Attempt[]
 }
@@ -60,6 +65,7 @@ const rows=computed(()=>Object.entries(groups).map(([q,g])=>{
   const s=data.value?.scores.find(v=>v.problem===q)
   return {...g,q,best:s?.best??0,attempts:s?.attempts??0,total:g.tests.length}
 }))
+const currentRows=computed(()=>rows.value.filter(row=>!row.archived))
 const required=computed(()=>rows.value.filter(r=>!r.optional))
 const passed=computed(()=>required.value.filter(r=>r.best===r.total).length)
 const total=computed(()=>required.value.reduce((sum,r)=>sum+r.total,0))
@@ -110,6 +116,23 @@ async function refresh(action?:'issue'|'revoke'|'logout'){
   }catch(e){error.value=e instanceof Error?e.message:'网络异常，请刷新'}
   finally{busy.value=false}
 }
+async function savePersonal(checks:boolean[],previous:number){
+  if(!manual || !data.value?.label || busy.value)return
+  busy.value=true
+  error.value=''
+  try{
+    await request('csapp/record',{hw:id,version:course.courseVersion,previous,checks})
+  }catch(e){
+    error.value=e instanceof Error?e.message:'保存失败，请重试'
+    const message=error.value
+    busy.value=false
+    await refresh()
+    error.value=message
+    return
+  }
+  busy.value=false
+  await refresh()
+}
 async function loadEarlier(){
   const current=data.value
   const cursor=current?.history.at(-1)?.id
@@ -129,7 +152,7 @@ async function loadEarlier(){
 function open(q='',attempt?:number){
   selected.value=q
   record.value=attempt
-  failedOnly.value=!!last.value && last.value.passed<last.value.total
+  failedOnly.value=!manual && !!last.value && last.value.passed<last.value.total
   copied.value=false
   dialog.value?.showModal()
   dialog.value?.scrollTo(0,0)
@@ -144,7 +167,7 @@ onMounted(async()=>{
   window.addEventListener('focus',focus)
   timer=window.setInterval(()=>{if(data.value?.label)focus()},20000)
   await refresh()
-  if(location.hash==='#key')open()
+  if(!manual && location.hash==='#key')open()
   if(location.search.includes('error=oauth'))error.value='GitHub 授权未完成，请重试。'
   selectTab(historyTab.value)
 })
@@ -166,13 +189,13 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <a v-else class="btn" :href="historyTab?historyLogin:login">GitHub 登录</a>
   </div>
 </nav></header>
-<main class="berkeley" :class="{systems:isSystems}">
+<main class="berkeley" :class="{systems:isSystems,manual}">
   <div class="course-nav">
     <div v-if="!isSystems" class="tracks" aria-label="切换作业类型">
       <a v-for="[name,first] in sections" :key="name" :href="'/?hw='+prefix+first+(extra && assignments[prefix+first].extra?'&track=extra':'')+tabHash" :aria-current="section===name?'true':undefined">{{name}}</a>
     </div>
     <div v-if="siblings.length>1" class="assignments" aria-label="切换作业">
-      <a v-for="k in siblings" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{shortName(k)}}<small v-if="isSystems && data?.label && data.progress">{{data.progress.labs[k].passed}} / {{data.progress.labs[k].total}}</small></a>
+      <a v-for="k in siblings" :key="k" :href="'/?hw='+k+(extra?'&track=extra':'')+tabHash" :aria-current="k===id?'page':undefined">{{shortName(k)}}<small v-if="isSystems && data?.label && data.progress?.labs[k]">{{assignments[k].mode==='manual'?'自记 ':''}}{{data.progress.labs[k].passed}} / {{data.progress.labs[k].total}}</small></a>
     </div>
     <div class="tracks" v-if="course.extra" aria-label="切换测评类型">
       <a :href="'/?hw='+id+tabHash" :aria-current="!extra?'true':undefined">{{isJava?'基础':'原题'}}</a>
@@ -187,19 +210,19 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
       <p v-if="notice && !extra">{{notice}}</p>
       <p v-else>{{legacy?'初版加测 · 保留历史成绩，仅供查看。':extra?'本地加测 · '+rows.reduce((n,r)=>n+r.total,0)+' 个检查点，单独计分。'+(hw.startsWith('animator')?'覆盖 Q1–Q8 解释器。':''):course.lang+' · 在本地写代码，按题提交自测结果。'}}</p>
       <div class="flex actions">
-        <a class="primary" :href="guide"><BookOpen :size="16"/>中文题面</a>
-        <a class="btn" :href="zip"><Download :size="16"/>{{course.directory?'原版下载':'作业包'}}</a>
-        <button class="btn" @click="open()"><KeyRound :size="16"/>{{data?.active?'管理密钥':'获取密钥'}}</button>
+        <a class="primary" :href="guide"><BookOpen :size="16"/>{{manual?'实验说明':'中文题面'}}</a>
+        <a v-if="!manual" class="btn" :href="zip"><Download :size="16"/>{{course.directory?'原版下载':'作业包'}}</a>
+        <button v-if="!manual" class="btn" @click="open()"><KeyRound :size="16"/>{{data?.active?'管理密钥':'获取密钥'}}</button>
       </div>
     </div>
     <img class="student" src="/after-class.webp" alt="" width="1536" height="1024"/>
   </section>
   <aside>
     <template v-if="isSystems">
-      <strong>本实验通过</strong>
-      <span class="big">{{data?.label ? score : '–'}} <small>/ {{total}} 个检查点</small></span>
+      <strong>{{manual?'个人登记':archived?'独立练习':'本实验通过'}}</strong>
+      <span class="big">{{data?.label ? score : '–'}} <small>/ {{total}} {{manual?'个阶段':'个检查点'}}</small></span>
       <div class="bars"><div v-for="r in required" :key="r.q" :style="{flexGrow:r.total}"><div :style="{width:r.best/r.total*100+'%'}"></div></div></div>
-      <span v-if="data?.progress">整门课 <strong>{{data.label ? data.progress.passed : '–'}} / {{data.progress.total}}</strong> 个检查点</span>
+      <span v-if="data?.progress">原课公开测评 <strong>{{data.label ? data.progress.passed : '–'}} / {{data.progress.total}}</strong> 个检查点</span>
     </template>
     <template v-else>
     <strong>{{legacy?'初版成绩':extra?'加测必做':'必做进度'}}</strong>
@@ -208,20 +231,24 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <span>已通过 <strong>{{score}} / {{total}}</strong> 个检查点</span>
     </template>
   </aside>
-  <p v-if="isSystems" class="caption"><template v-if="!data?.label"><a class="inline" :href="historyLogin">登录查看进度</a>。为了保存成绩，请先获取密钥。</template><template v-else>每题取单次最佳成绩。</template>点开题目查看检查点和来源。<a class="inline" :href="blog+'/courses/csapp-frontend/'">环境与提交说明</a></p>
+  <p v-if="manual" class="caption">个人记录不计入公开测评。<a class="inline" :href="blog+'/courses/csapp/'">返回实验目录</a></p>
+  <p v-else-if="archived" class="caption">此练习与 <a class="inline" href="/?hw=csapp-attacklab">Attack Lab 的个人记录</a> 相互独立。</p>
+  <p v-else-if="isSystems" class="caption"><template v-if="!data?.label"><a class="inline" :href="historyLogin">登录查看进度</a>。为了保存成绩，请先获取密钥。</template><template v-else>每题取单次最佳成绩。<template v-if="data.progress?.supplemental">全课补测 {{data.progress.supplemental.passed}} / {{data.progress.supplemental.total}}，单独记录。</template></template>点开题目查看检查点和来源。<a class="inline" :href="blog+'/courses/csapp-frontend/'">环境与提交说明</a></p>
   <p v-else-if="legacy" class="caption">这里单独保留初版 8 个检查点的成绩，<a class="inline" :href="'/?hw='+id+'&track=extra'">返回新版加测</a>。</p>
   <p v-else class="caption"><template v-if="course.directory">把中文题面里的测评脚本放进 <code>{{course.directory}}</code>，</template><template v-else>在 {{hw}} 目录<span v-if="isJava">先运行 <code>python3 mograde.py setup</code>，再用 <code>python3 mograde.py test{{suffix}}</code> 离线测试。要保存成绩，</span></template>运行 <code>python3 mograde.py login</code>，再运行 <code>python3 mograde.py submit{{suffix}}</code>。{{rows.length>required.length?'加上 --all 可包含选做题，选做成绩不计入必做进度。':''}}
     <a v-if="!isJava && extra && hw==='hw01'" class="inline" :href="'/'+query+'&legacy=1'">查看初版加测成绩</a></p>
   <p v-if="error" class="note" role="alert">{{error}}</p>
   <div class="tabs" id="history">
-    <button :class="{chosen:!historyTab}" @click="selectTab(false)"><ListChecks :size="18"/>{{section==='Project'||course.directory?'测评项目':isLab?'实验题目':'作业题目'}}</button>
-    <button :class="{chosen:historyTab}" @click="selectTab(true)"><History :size="17"/>提交记录</button>
+    <button :class="{chosen:!historyTab}" @click="selectTab(false)"><ListChecks :size="18"/>{{manual?'个人进度':section==='Project'||course.directory?'测评项目':isLab?'实验题目':'作业题目'}}</button>
+    <button :class="{chosen:historyTab}" @click="selectTab(true)"><History :size="17"/>{{manual?'登记历史':'提交记录'}}</button>
     <button class="refresh" :disabled="busy" @click="refresh()"><RefreshCw :size="14"/>刷新</button>
   </div>
-  <section class="panel" v-if="!historyTab">
+  <PersonalProgress v-if="manual && !historyTab" :latest="data?.latest?.[0]" :account="data?.label"
+    :login="login" :busy="busy" :labels="groups.q1.labels!" @save="savePersonal"/>
+  <section class="panel" v-else-if="!historyTab">
     <div class="grid labels"><span>题目</span><span>最佳成绩</span><span>状态</span><span></span></div>
-    <button v-for="r in rows" :key="r.q" class="grid item" :class="{complete:r.best===r.total}" @click="open(r.q)">
-      <span class="topic"><b>{{r.q.toUpperCase()}}</b><span>{{r.title}}{{r.interactive?' · 交互题':''}}{{r.optional?' · 选做':''}}<code>{{(extra?course.course[r.q]:r).selectors.join(' · ')}}</code></span></span>
+    <button v-for="r in currentRows" :key="r.q" class="grid item" :class="{complete:r.best===r.total}" @click="open(r.q)">
+      <span class="topic"><b>{{r.q.toUpperCase()}}</b><span>{{r.title}}{{r.interactive?' · 交互题':''}}{{r.optional?(isSystems?' · 单独补测':' · 选做'):''}}<code>{{(extra?course.course[r.q]:r).selectors.join(' · ')}}</code></span></span>
       <span class="points">{{r.attempts?r.best:'–'}} <em>/ {{r.total}}</em></span>
       <span class="badge" :class="{done:r.best===r.total,partial:r.attempts&&r.best<r.total}">
         <CircleCheck v-if="r.best===r.total" :size="14"/>{{r.best===r.total?'已通过':r.attempts?'未通过':'未提交'}}
@@ -230,8 +257,8 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
   </section>
   <section class="panel" v-else>
     <p class="empty" v-if="!data">{{busy?'正在读取提交记录…':'暂时无法读取提交记录。'}}</p>
-    <p class="empty" v-else-if="!data.label"><a class="inline" :href="historyLogin">用 GitHub 登录</a>，查看你在 {{course.directory||isSystems?course.title:hw.toUpperCase()}} 的{{isSystems?'测评':extra?'加测':isJava?'基础':'原题'}}记录。</p>
-    <p class="empty" v-else-if="!data.history.length">还没有{{isSystems?'测评':extra?'加测':isJava?'基础':'原题'}}记录。提交后，可以在这里查看每次的结果。</p>
+    <p class="empty" v-else-if="!data.label"><a class="inline" :href="historyLogin">用 GitHub 登录</a>，查看你在 {{course.directory||isSystems?course.title:hw.toUpperCase()}} 的{{manual?'个人':isSystems?'测评':extra?'加测':isJava?'基础':'原题'}}记录。</p>
+    <p class="empty" v-else-if="!data.history.length">还没有{{manual?'个人':isSystems?'测评':extra?'加测':isJava?'基础':'原题'}}记录。{{manual?'保存后，可以在这里查看每次登记。':'提交后，可以在这里查看每次的结果。'}}</p>
     <button class="log entry" v-for="r in data?.history" :key="r.id" @click="open(r.problem,r.id)">
       <span>{{groups[r.problem].title}}<code>{{time(r.created)}}</code></span>
       <span :class="r.passed===r.total?'yes':'no'">{{r.passed}} / {{r.total}}</span>
@@ -239,7 +266,7 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     </button>
     <button v-if="more" :disabled="busy" class="btn earlier" @click="loadEarlier">加载更早记录</button>
   </section>
-  <footer>非官方自测 · 每题取单次最佳成绩 <a href="/">切换到 CMU 10-414/714</a></footer>
+  <footer>{{manual?'个人进度 · 以最近一次登记为准':'非官方自测 · 每题取单次最佳成绩'}} <a href="/">切换到 CMU 10-414/714</a></footer>
 </main>
 <dialog ref="dialog" @click.self="dialog?.close()" @close="key=''">
   <div class="inner">
@@ -247,18 +274,19 @@ onUnmounted(()=>{window.clearInterval(timer);window.removeEventListener('focus',
     <div class="eyebrow">{{courseName}} / {{hw.toUpperCase()}}</div>
     <template v-if="active">
       <h2>{{active.title}}</h2>
-      <p>检查点 · {{last?(record?time(last.created):'最近一次提交')+' · '+last.passed+' / '+last.total:'尚未提交'}}</p>
-      <label v-if="last && last.passed<last.total" class="filter"><input type="checkbox" v-model="failedOnly"/> 只看未通过的 {{last.total-last.passed}} 项</label>
+      <p v-if="manual && last">个人登记 · {{time(last.created)}} · {{last.passed}} / {{last.total}}</p>
+      <p v-else>检查点 · {{last?(record?time(last.created):'最近一次提交')+' · '+last.passed+' / '+last.total:'尚未提交'}}</p>
+      <label v-if="!manual && last && last.passed<last.total" class="filter"><input type="checkbox" v-model="failedOnly"/> 只看未通过的 {{last.total-last.passed}} 项</label>
       <ul class="extra-cases"><li v-for="item in visible" :key="item.n">
         <b>#{{String(item.n).padStart(3,'0')}}</b>
-        <span v-if="last" :class="item.ok?'yes':'no'">{{item.ok?'通过':'未过'}}</span>
-        {{item.label}}<small v-if="isSystems">{{active.tests[item.n-1].startsWith('local:')?'本站补充':'原课公开'}}</small><small v-if="isJava && !extra">{{active.tests[item.n-1].startsWith('MoChecks#')?'本站补充':'公开测试'}}</small>
+        <span v-if="last" :class="item.ok?'yes':'no'">{{manual?(item.ok?'已登记':'未登记'):(item.ok?'通过':'未过')}}</span>
+        {{item.label}}<small v-if="isSystems && !manual">{{active.tests[item.n-1].startsWith('local:')?'本站补充':'原课公开'}}</small><small v-if="isJava && !extra">{{active.tests[item.n-1].startsWith('MoChecks#')?'本站补充':'公开测试'}}</small>
       </li></ul>
       <p v-if="active.interactive">先运行下面的命令，按提示逐个输入你预测的输出。完成后再测试或提交。</p>
       <pre v-if="active.interactive">python3 mograde.py unlock {{active.q}}</pre>
-      <pre v-if="!legacy">python3 mograde.py test {{active.q}}{{suffix}}
+      <pre v-if="!legacy && !manual && !active.archived">python3 mograde.py test {{active.q}}{{suffix}}
 python3 mograde.py submit {{active.q}}{{suffix}}</pre>
-      <a class="btn" :href="guide">阅读中文题面 <ArrowUpRight :size="15"/></a>
+      <a class="btn" :href="guide">{{manual?'实验说明':'阅读中文题面'}} <ArrowUpRight :size="15"/></a>
     </template>
     <template v-else>
       <h2>连接命令行</h2>
@@ -314,5 +342,9 @@ python3 mograde.py submit {{active.q}}{{suffix}}</pre>
 @media(max-width:540px){
   .systems .assignments a{white-space:normal;flex-direction:column;font-size:12px;padding:5px 0;gap:1px}
   .systems .assignments small{font-size:10px}
+}
+@media(max-width:720px){
+  .manual .student{width:min(42%,164px);bottom:3%}
+  .manual .intro p{max-width:54%}
 }
 </style>

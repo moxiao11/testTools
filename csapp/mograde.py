@@ -68,14 +68,19 @@ def report(results, verbose=False):
 
 def status(summary):
     best = {s["problem"]: s["best"] for s in summary["scores"]}
+    passed = 0
     total = 0
     for q, group in SPEC["course"].items():
         count = len(group["tests"])
-        total += count
-        print(q.upper(), group["title"], f"{best.get(q, '–')}/{count}")
-    print(f"本实验各题最佳合计 {sum(best.values())}/{total}")
+        if not group["optional"]:
+            total += count
+            passed += best.get(q, 0)
+        note = "（单独补测）" if group["optional"] else ""
+        print(q.upper(), group["title"] + note, f"{best.get(q, '–')}/{count}")
+    label = "旧版独立练习" if SPEC.get("mode") == "archive" else "本实验原课公开检查点"
+    print(f"{label} {passed}/{total}")
     if "progress" in summary:
-        print(f"整门课 {summary['progress']['passed']}/{summary['progress']['total']} 个检查点。")
+        print(f"整门课原课公开测评 {summary['progress']['passed']}/{summary['progress']['total']} 个检查点。")
 
 
 def main():
@@ -85,13 +90,13 @@ def main():
         choices=["setup", "login", "logout", "test", "submit", "status"],
         help="setup 准备文件，test 自测，login 登录，submit 重测并保存，status 查进度，logout 移除本地密钥。",
     )
-    parser.add_argument("question", nargs="?", help="题号，例如 1 或 q1。省略时测本实验全部题目。")
+    parser.add_argument("question", nargs="?", help="题号，例如 1 或 q1。默认仅跑原课公开测评。补测需指定对应题号。")
     parser.add_argument("--verbose", action="store_true", help="显示原始输出与所有检查点")
     args = parser.parse_args()
     if args.action not in ("test", "submit") and (args.question or args.verbose):
         parser.error("只有 test 和 submit 可指定题号或 --verbose。")
     groups = SPEC["course"]
-    selected = list(groups)
+    selected = [q for q, group in groups.items() if not group["optional"]]
     if args.question:
         q = args.question.lower()
         if q.isdigit():
@@ -133,6 +138,10 @@ def main():
     print(SPEC["code"] + " · 正在本机测评…", flush=True)
     results = grade(SPEC, ROOT, selected, args.verbose)
     report(results, args.verbose)
+    if not args.question:
+        for q, group in groups.items():
+            if group["optional"]:
+                print(f"单独补测 {group['title']}，运行 python3 mograde.py test {q[1:]}。")
     if args.action == "submit":
         response = api(
             "submit",

@@ -619,13 +619,39 @@ test('CS:APP 逐题保存本次检查点，跨实验汇总单次最佳，单独�
   assert.deepEqual(partial.progress.labs[hw],{passed:2,total:13})
   assert.equal(partial.progress.passed,2)
   assert.equal((await get(call(status,'github:2'))).progress.passed,0)
-  assert.equal(Object.keys(systemAssignments).length,9)
+  assert.equal(Object.values(systemAssignments).filter(item=>item.mode!=='archive').length,9)
+  const manual='csapp-attacklab', personalStatus='csapp/status?hw='+manual
+  const payload={hw:manual,version:systemAssignments[manual].courseVersion,
+                 checks:[true,true,false,true,true],previous:0}
+  assert.equal((await call(personalStatus,key)).status,403)
+  assert.equal((await call('csapp/record',key,payload)).status,403)
+  assert.equal((await call('csapp/record','guest:1',payload)).status,403)
+  assert.equal((await post({...payload,track:'course',results:{q1:payload.checks}})).status,400)
+  for(const fields of [{hw:'csapp-bounds'},{checks:[true]},{checks:[1,true,true,false,true]},
+                       {previous:-2},{version:'outdated'}]){
+    assert.equal((await call('csapp/record','github:1',{...payload,...fields})).status,400)
+  }
+  const saved=await get(call('csapp/record','github:1',payload))
+  assert.equal((await call('csapp/record','github:1',payload)).status,409)
+  const corrected={...payload,previous:saved.id,checks:[true,false,false,false,false]}
+  await get(call('csapp/record','github:1',corrected))
+  const personal=await get(call(personalStatus,'github:1'))
+  assert.equal(personal.history.length,2)
+  assert.equal(personal.history[0].passed,1)
+  assert.equal(personal.history[1].passed,4)
+  assert.deepEqual(personal.progress.labs[manual],{passed:1,total:5})
+  assert.deepEqual(JSON.parse(personal.latest[0].checks),corrected.checks)
+  assert.equal(personal.progress.passed,2)
+  assert.deepEqual((await get(call(personalStatus,'github:2'))).history,[])
+  assert.equal((await get(call(status,key))).progress.labs[manual].passed,0)
+  assert.equal(personal.progress.labs['csapp-bounds'],undefined)
   let total=0
   for(const [hw,item] of Object.entries(systemAssignments)){
+    if(item.mode==='manual')continue
     const results=Object.fromEntries(Object.entries(item.course).map(([q,g])=>{
       assert.equal(g.labels?.length,g.tests.length)
       assert.equal(new Set(g.tests).size,g.tests.length)
-      total+=g.tests.length
+      if(!g.optional && !item.mode)total+=g.tests.length
       return [q,g.tests.map(()=>true)]
     }))
     const submitted=await get(post({...base,hw,version:item.courseVersion,results}))
@@ -634,7 +660,15 @@ test('CS:APP 逐题保存本次检查点，跨实验汇总单次最佳，单独�
     assert.equal(page.progress.passed,total)
     assert(page.scores.every((s:any)=>s.best===results[s.problem].length))
   }
-  assert.equal(total,92)
+  assert.equal(total,71)
+  const completed=await get(call(status,'github:1'))
+  assert.deepEqual(completed.progress.supplemental,{passed:11,total:11})
+  assert.deepEqual(completed.progress.labs[manual],{passed:1,total:5})
+  assert.deepEqual(completed.progress.labs['csapp-malloclab'],{passed:2,total:2})
+  assert.deepEqual(completed.progress.labs['csapp-perflab'],{passed:2,total:2})
+  assert.deepEqual(completed.progress.labs['csapp-archlab'],{passed:11,total:11})
+  // A personal entry cannot change blog totals or the "last submitted" link.
+  await get(call('csapp/record','github:1',{...payload,previous:personal.latest[0].id}))
   const summary=await get(call(status,key))
   assert.equal(summary.progress.total,total)
   assert.equal(summary.progress.passed,total)
@@ -642,7 +676,7 @@ test('CS:APP 逐题保存本次检查点，跨实验汇总单次最佳，单独�
     const consent=optIn?{csapp:true}:{cs61b:true}
     const grant=await get(call('blog/grant','github:1',consent))
     const view=await get(call('blog/progress',grant.key))
-    assert.deepEqual(view.groups.csapp,optIn?{done:9,total:9}:undefined)
+    assert.deepEqual(view.groups.csapp,optIn?{done:8,total:8}:undefined)
     assert.equal(view.last?.id,optIn?'csapp-proxylab':undefined)
     assert.equal(!!view.groups.cs61b,!optIn)
     assert(!('scores' in view))

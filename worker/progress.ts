@@ -17,6 +17,7 @@ const allUnits: Unit[] = [{ id: 'hw0', group: 'cmu', version, required: problems
 for (const [id, course] of Object.entries(courses))
   allUnits.push({ id, group: 'cmu', version: course.version, required: totals(course) })
 for (const [id, item] of Object.entries({ ...assignments, ...javaAssignments, ...systemAssignments })) {
+  if (item.mode === 'manual' || item.mode === 'archive') continue
   if (id.endsWith('-contest') || id === 'cs61b-proj2-extra') continue
   const group = id.startsWith('csapp-') ? 'csapp' : id.startsWith('cs61b-')
     ? 'cs61b'

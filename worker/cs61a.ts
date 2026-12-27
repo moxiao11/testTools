@@ -7,10 +7,10 @@ import systems from '../csapp/catalog.json'
 import java from '../cs61b/catalog.json'
 import type { Env } from './index'
 
-type Question = { title:string, optional:boolean, tests:string[], selectors:string[], labels?:string[], interactive?:boolean }
+type Question = { title:string, optional:boolean, archived?:boolean, tests:string[], selectors:string[], labels?:string[], interactive?:boolean }
 type Groups = Record<string,Question>
 export type Assignment = {
-  code?:string, directory?:string, title:string, lang:string, course:Groups, courseVersion:string, extra?:Groups, extraVersion?:string
+  mode?:string, code?:string, directory?:string, title:string, lang:string, course:Groups, courseVersion:string, extra?:Groups, extraVersion?:string
 }
 export const originalExtra:Groups=legacy.groups
 export const assignments: Record<string,Assignment> = {...manifest, ...labs, ...projects}
@@ -29,22 +29,33 @@ export function assignment(hw:unknown, course?:Course) {
   }
 }
 
-const systemVersions=Object.values(systemAssignments).map(item=>item.courseVersion)
+// Personal logs and previous editions have their own identity. They never
+// raise or lower the denominator of the public test suite.
+const systemVersions=Object.values(systemAssignments).filter(item=>!item.mode).map(item=>item.courseVersion)
+const manual=systemAssignments['csapp-attacklab']
 type Best = {version:string,problem:string,best:number}
-function progress(rows:Best[]){
+function progress(rows:Best[],personal=0){
   const labs:Record<string,{passed:number,total:number}>={}
+  const supplemental={passed:0,total:0}
   let passed=0, total=0
   for(const [id,item] of Object.entries(systemAssignments)){
+    if(item.mode==='archive')continue
+    if(item.mode==='manual'){
+      labs[id]={passed:personal,total:item.course.q1.tests.length}
+      continue
+    }
     const counts={passed:0,total:0}
     for(const [q,group] of Object.entries(item.course)){
-      counts.passed+=rows.find(x=>x.version===item.courseVersion && x.problem===q)?.best??0
-      counts.total+=group.tests.length
+      if(group.archived)continue
+      const target=group.optional?supplemental:counts
+      target.passed+=rows.find(x=>x.version===item.courseVersion && x.problem===q)?.best??0
+      target.total+=group.tests.length
     }
     labs[id]=counts
     passed+=counts.passed
     total+=counts.total
   }
-  return {passed,total,labs}
+  return {passed,total,labs,supplemental}
 }
 type C = Context<Env>
 type User = {owner:string,label:string}
@@ -76,6 +87,26 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
       .bind(user.owner,await digest(key)).run()
     return c.json({key})
   })
+  if(course==='csapp')api.post('/record',async c=>{
+    const user=await github(c)
+    if(!user || c.req.header('Authorization'))return c.json({error:'请在网页用 GitHub 登录后登记。'},403)
+    const body=await c.req.json<Record<string,unknown>>().catch(()=>null)
+    const flags=body?.checks
+    const previous=body?.previous
+    if(body?.hw!=='csapp-attacklab'||body.version!==manual.courseVersion||
+        typeof previous!=='number'||!Number.isSafeInteger(previous)||previous<0||
+        !Array.isArray(flags)||flags.length!==manual.course.q1.tests.length||!flags.every(x=>typeof x==='boolean')){
+      return c.json({error:'请核对个人记录的阶段数和版本。'},400)
+    }
+    // Append a personal snapshot, with an atomic stale-tab guard. Corrections use
+    // the latest snapshot, not a best score or a union of earlier checkmarks.
+    const saved=await c.env.DB.prepare(`INSERT INTO attempts(owner,version,problem,checks,passed,total)
+      SELECT ?,?,'q1',?,?,? WHERE COALESCE((SELECT max(id) FROM attempts WHERE owner=? AND version=?),0)=?
+      RETURNING id`).bind(user.owner,manual.courseVersion,JSON.stringify(flags),flags.filter(Boolean).length,
+        flags.length,user.owner,manual.courseVersion,previous).first<number>('id')
+    if(!saved)return c.json({error:'记录已在其他页面更新，请刷新后重新登记。'},409)
+    return c.json({ok:true,id:saved})
+  })
   api.get('/status',async c=>{
     const hw=assignment(c.req.query('hw'),course)
     const track=c.req.query('track')||'course'
@@ -86,6 +117,7 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
     const user=browser?await github(c):undefined
     const owner=browser?user?.owner:await cli(c)
     if(!browser&&!owner)return unauthorized(c)
+    if(!browser&&hw.mode==='manual')return c.json({error:'个人记录仅限网页查看。'},403)
     const base={label:user?.label??null,version}
     if(!owner)return c.json({...base,scores:[],history:[],active:false,
       ...(course==='csapp'?{progress:progress([])}:{})})
@@ -93,7 +125,7 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
     const systems = course==='csapp'
     const before=systems ? Number(c.req.query('before')??Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER
     if(!Number.isSafeInteger(before)||before<=0)return c.json({error:'无效的提交编号'},400)
-    const [scores,history,active,totals,latest]=await db.batch([
+    const [scores,history,active,totals,latest,personal]=await db.batch<Record<string,unknown>>([
       db.prepare('SELECT problem,max(passed) AS best,count(*) AS attempts FROM attempts WHERE owner=? AND version=? GROUP BY problem').bind(owner,version),
       db.prepare('SELECT id,problem,passed,total,checks,created FROM attempts WHERE owner=? AND version=? AND id<? ORDER BY id DESC LIMIT 40').bind(owner,version,before),
       db.prepare(`SELECT expires FROM ${table} WHERE owner=? AND expires>unixepoch()`).bind(owner),
@@ -102,10 +134,14 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
         .bind(owner,...systemVersions),
         db.prepare(`SELECT id,problem,passed,total,checks,created FROM attempts WHERE id IN
           (SELECT max(id) FROM attempts WHERE owner=? AND version=? GROUP BY problem)`)
-          .bind(owner,version)]:[])
+          .bind(owner,version)]:[]),
+      ...(systems&&browser?[db.prepare('SELECT passed FROM attempts WHERE owner=? AND version=? ORDER BY id DESC LIMIT 1')
+        .bind(owner,manual.courseVersion)]:[])
     ])
-    return c.json({...base,scores:scores.results,history:history.results,active:!!active.results.length,
-      ...(totals?{progress:progress(totals.results as Best[]),latest:latest.results}:{})})
+    const current=Number(personal?.results[0]?.passed??0)
+    const stats=hw.mode==='manual'?scores.results.map(row=>({...row,best:current})):scores.results
+    return c.json({...base,scores:stats,history:history.results,active:!!active.results.length,
+      ...(totals?{progress:progress(totals.results as Best[],current),latest:latest.results}:{})})
   })
   api.post('/submit',async c=>{
     const owner=await cli(c)
@@ -114,7 +150,7 @@ export function berkeley(session:(c:C)=>Promise<User|null>, digest:(s:string)=>P
     const hw=assignment(body?.hw,course)
     const track=body?.track
     const invalid=()=>c.json({error:'题号、版本或检查点与作业不一致，请检查作业包。'},400)
-    if(!hw||!body||(track!=='course'&&track!=='extra'))return invalid()
+    if(!hw||hw.mode==='manual'||!body||(track!=='course'&&track!=='extra'))return invalid()
     const groups=hw[track]
     const version=track==='extra'?hw.extraVersion:hw.courseVersion
     if(!groups||!version||body.version!==version||!body.results||typeof body.results!=='object'||Array.isArray(body.results))return invalid()

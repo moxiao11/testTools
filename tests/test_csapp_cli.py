@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import runpy
 import shutil
 import sys
 import tarfile
@@ -39,21 +40,69 @@ class ClientTests(unittest.TestCase):
 
     def test_catalog_and_sources(self):
         self.assertEqual(json.loads((TOOLS / "catalog.json").read_text()), CATALOG)
-        self.assertEqual(len({c["courseVersion"] for c in CATALOG.values()}), 9)
+        self.assertEqual(len({c["courseVersion"] for c in CATALOG.values()}), 10)
         public, local = 0, 0
         for key, item in CATALOG.items():
             self.assertEqual(key, "csapp-" + item["folder"])
-            if key != "csapp-bounds":
-                self.assertTrue(item["url"].startswith("https://csapp.cs.cmu.edu/3e/"))
-                self.assertRegex(item["sha256"], r"^[a-f0-9]{64}$")
+            if item.get("mode") == "manual":
+                self.assertEqual(key, "csapp-attacklab")
+                self.assertEqual(len(item["course"]["q1"]["tests"]), 5)
+                self.assertNotIn("url", item)
+                self.assertNotIn("sha256", item)
+                continue
+            if item.get("mode") == "archive":
+                self.assertEqual(key, "csapp-bounds")
+                continue
+            self.assertTrue(item["url"].startswith("https://csapp.cs.cmu.edu/3e/"))
+            self.assertRegex(item["sha256"], r"^[a-f0-9]{64}$")
             for group in item["course"].values():
                 self.assertTrue(group["selectors"])
                 self.assertEqual(len(group["tests"]), len(group["labels"]))
                 self.assertEqual(len({n.split(":")[0] for n in group["tests"]}), 1)
+                if group.get("archived"):
+                    self.assertTrue(group["optional"])
+                    continue
                 for name in group["tests"]:
+                    self.assertEqual(name.startswith("local:"), group["optional"])
                     public += name.startswith("cmu:")
                     local += name.startswith("local:")
-        self.assertEqual((public, local), (71, 21))
+        self.assertEqual((public, local), (71, 11))
+
+    def test_cli_runs_public_checks_until_an_explicit_question_is_selected(self):
+        cli = self.root / "mograde.py"
+        shutil.copyfile(TOOLS / "mograde.py", cli)
+        for hw, defaults, extra in [
+            ("csapp-malloclab", ["q1"], "q2"),
+            ("csapp-archlab", ["q2", "q3"], "q1"),
+        ]:
+            spec = {"id": hw, **CATALOG[hw]}
+            (self.root / "mograde.json").write_text(json.dumps(spec))
+            for argv, wanted in [(["test"], defaults), (["test", extra], [extra])]:
+                with (
+                    patch.object(sys, "argv", ["mograde.py", *argv]),
+                    patch("runner.grade") as grade,
+                    contextlib.redirect_stdout(io.StringIO()),
+                    self.assertRaises(SystemExit) as exit,
+                ):
+                    grade.return_value = {q: [True] * len(spec["course"][q]["tests"]) for q in wanted}
+                    runpy.run_path(str(cli), run_name="__main__")
+                self.assertEqual(exit.exception.code, 0)
+                self.assertEqual(grade.call_args.args[2], wanted)
+
+    def test_original_performance_metrics_have_no_custom_speed_threshold(self):
+        runner = Runner(CATALOG["csapp-perflab"], self.root, ["q1"])
+        tables = "".join(
+            f"{name}: Version = example\nDim 1 2 3 4 5\nYour CPEs 5 5 5 5 5\n"
+            for name in ("Rotate", "Smooth")
+        )
+        output = io.StringIO()
+        with (
+            patch.object(runner, "output", side_effect=["", tables + "bestscores:0.9:0.6:\n"]),
+            contextlib.redirect_stdout(output),
+        ):
+            self.assertEqual(checks.perflab(runner), {"q1": [True, True]})
+        self.assertIn("0.9 倍", output.getvalue())
+        self.assertIn("0.6 倍", output.getvalue())
 
     def test_safe_extract(self):
         for path in ("/unexpected", "../escape", "ok/../../escape"):

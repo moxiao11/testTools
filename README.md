@@ -263,7 +263,7 @@ Lab 00–11 共 1,848 个检查点，跳过交互问答。Hog 从 Q1 开始，Ca
 
 ## CSAPP 第三版自测
 
-[中文实验目录](https://moxiao11.github.io/courses/csapp/)提供 8 份 [CS:APP3e 自学实验](https://csapp.cs.cmu.edu/3e/labs.html)和 1 份本站内存安全练习。运行环境、学生命令和各实验限制见[前言](https://moxiao11.github.io/courses/csapp-frontend/)。
+[中文实验目录](https://moxiao11.github.io/courses/csapp/)按 [CS:APP3e 实验目录](https://csapp.cs.cmu.edu/3e/labs.html)列出 9 份实验。8 份原课自学包可自动测评。Attack Lab 提供个人进度记录。运行环境、学生命令和各实验限制见[前言](https://moxiao11.github.io/courses/csapp-frontend/)。
 
 `csapp/handouts.json` 只保存自学包的公开下载地址和 SHA-256。`setup_csapp.py` 校验后只补缺失项。每次测试从缓存还原到临时目录，仅复制本题目标文件。Shell、Proxy 使用单独的用户、PID 和网络命名空间，禁止在宿主机直接运行原版代理驱动。评测客户端只适合在自己的机器上测试自己的程序，不能作为运行不可信投稿的沙箱。
 
@@ -271,15 +271,19 @@ Lab 00–11 共 1,848 个检查点，跳过交互问答。Hog 从 Q1 开始，Ca
 | --- | --- | --- |
 | Data | `dlc -Z` 和 `btest`，13 个函数 | |
 | Bomb | 离线自学程序，6 个阶段 | |
-| 内存安全 | | 8 个字符串边界用例 |
+| Attack | 五阶段个人登记，不自动测评 | |
 | Architecture | SEQ 和 PIPE 的样例、回归、正确性与性能，11 组 | YIS 上运行 3 个程序，每个程序检验两组输入 |
 | Cache | `test-csim` 逐组比对三项数据，`test-trans` 分开判断正确性与缺失次数，共 14 项 | |
-| Performance | `driver` 运行旋转、平滑两项 | 2 个同机基准比较 |
+| Performance | `driver` 检查旋转、平滑，显示原课 CPE 与加速比 | |
 | Shell | `sdriver.pl` 对照 `tshref`，16 条轨迹 | |
 | Malloc | `mdriver` 明确指定 2 条公开序列 | 8 个分配器用例 |
 | Proxy | `driver.sh` 校验 5 个文件、并发和缓存，共 7 项 | |
 
-`/api/csapp` 只保存按题上报的布尔数组。每题取单次最佳，汇总实验和整门课的通过数。迁移 `0007_csapp.sql` 独立管理密钥和博客只读授权。旧的博客授权不会增加 CSAPP 访问范围。校内隐藏测试和正式分数不在此服务中。
+`/api/csapp/submit` 保存按题上报的布尔数组。原课公开测评的 71 个检查点按题取单次最佳。Architecture Q1 和 Malloc Q2 只在指定题号时补测，另计 11 个检查点。旧版 Performance Q2 和独立的 `bounds` 练习保留旧记录，退出主进度。
+
+`/api/csapp/record` 仅允许网页登录用户登记自己的五阶段完成情况。更正后按最新记录显示，旧记录可回看。命令行不能代为登记或读取个人记录，博客的完成数和最近提交信息也不包含个人登记。
+
+迁移 `0007_csapp.sql` 独立管理密钥和博客只读授权。旧的博客授权不会增加 CSAPP 访问范围。校内隐藏测试和正式分数不在此服务中。
 
 更新实验时检查原包内容和兼容性，改动判定标准时提升 `catalog.py` 中对应实验的 `revision`。重建清单后同步网页、客户端和下载包。
 

@@ -133,9 +133,6 @@ def grade(spec, source, selected, verbose=False):
         dest = Path(temp)
         prepare(spec, dest)
         runner = Runner(spec, dest, selected, verbose)
-        if spec["folder"] == "perflab" and "q2" in selected:
-            (dest / "baseline").mkdir()
-            prepare(spec, dest / "baseline")
         runner.install(source)
         fn = getattr(checks, spec["folder"])
         report = fn(runner)

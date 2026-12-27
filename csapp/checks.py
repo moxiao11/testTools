@@ -1,9 +1,7 @@
 """Adapters for CS:APP3e self-study graders. Counts are checkpoints, not CMU points."""
 
 import difflib
-import filecmp
 import re
-import statistics
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -116,49 +114,26 @@ def cachelab(r):
     return results
 
 
-def performance_run(r, cwd):
-    text = r.output("./driver", "-t", "-g", cwd=cwd, timeout=90)
+def perflab(r):
+    r.output("make", "-B", "driver")
+    text = r.output("./driver", "-t", "-g", timeout=90)
     row = re.search(r"^bestscores:([\d.]+):([\d.]+):", text, re.MULTILINE)
     require(row, "driver 没有输出性能结果")
-    speeds = []
+    results = []
     for title, score in zip(("Rotate", "Smooth"), row.groups()):
         match = re.search(
             r"^" + title + r": Version.*?\nDim[^\n]*\nYour CPEs[ \t]+([0-9. \t]+)$", text, re.MULTILINE
         )
         if float(score) == 0 and match is None:
-            speeds.append(None)
-        else:
-            require(match and len(match[1].split()) == 5, title + " 缺少测量数据")
-            values = [float(x) for x in match[1].split()]
-            require(min(values) > 0, title + " 的计时无效")
-            speeds.append(statistics.geometric_mean(values))
-    return speeds
-
-
-def perflab(r):
-    r.output("make", "-B", "driver")
-    first = performance_run(r, ".")
-    results = {"q1": [x is not None for x in first]}
-    if "q2" in r.questions:
-        r.output("make", "-B", "driver", cwd="baseline")
-        unchanged = filecmp.cmp(r.root / "driver", r.root / "baseline/driver", shallow=False)
-        if unchanged or not any(results["q1"]):
-            print("当前程序与起始程序相同或尚未通过正确性检查。")
-            results["q2"] = [False, False]
-        else:
-            ratios = [[], []]
-            for i in range(3):
-                baseline = performance_run(r, "baseline")
-                current = performance_run(r, ".") if i else first
-                for j, (base, value) in enumerate(zip(baseline, current)):
-                    require(base, "起始程序未通过正确性检查")
-                    ratios[j].append(base / value if value else 0)
-            results["q2"] = []
-            for name, runs in zip(("rotate", "smooth"), ratios):
-                speed = statistics.median(runs)
-                print(f"{name} 相对本机起始实现 {speed:.3f} 倍。")
-                results["q2"].append(min(runs) > 0 and speed >= 1.10)
-    return results
+            require("failed correctness check" in text, "driver 正确性报告不完整")
+            results.append(False)
+            continue
+        require(match and len(match[1].split()) == 5, title + " 缺少测量数据")
+        values = match[1].split()
+        require(min(map(float, values)) > 0, title + " 的计时无效")
+        print(f"{title} · 原课 driver 的 CPE {' / '.join(values)}，参考加速比 {score} 倍。")
+        results.append(True)
+    return {"q1": results}
 
 
 SAMPLE = [0x00A, 0x0B0, 0xC00]

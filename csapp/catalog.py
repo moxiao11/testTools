@@ -79,6 +79,15 @@ lab(
 )
 
 lab(
+    "attacklab",
+    "Attack Lab",
+    "栈与内存安全",
+    "x86-64",
+    group("个人进度", "", [f"phase{i} 第 {i} 阶段" for i in range(1, 6)], "manual"),
+)
+CATALOG["csapp-attacklab"]["mode"] = "manual"
+
+lab(
     "bounds",
     "内存安全练习",
     "缓冲区边界",
@@ -99,6 +108,9 @@ lab(
         "local",
     ),
 )
+
+# Keep old records addressable under their original IDs and versions.
+CATALOG["csapp-bounds"]["mode"] = "archive"
 
 lab(
     "archlab",
@@ -174,7 +186,7 @@ lab(
     "C",
     group("图像结果", "kernels.c", ["rotate rotate · 逆时针旋转", "smooth smooth · 邻域平均"]),
     group(
-        "与本机起始实现比较",
+        "旧版 · 本机提速记录",
         "kernels.c",
         ["rotate-speed rotate · 至少快 10%", "smooth-speed smooth · 至少快 10%"],
         "local",
@@ -253,6 +265,13 @@ lab(
     group("B · 并发处理", "proxy.c", ["concurrency 慢连接期间仍可处理请求"]),
     group("C · 缓存", "proxy.c", ["cache 源站关闭后命中缓存"]),
 )
+
+# Supplemental checks never change the primary public-test totals. The old
+# perflab q2 is retained only for earlier clients and their historical records.
+CATALOG["csapp-archlab"]["course"]["q1"]["optional"] = True
+CATALOG["csapp-malloclab"]["course"]["q2"]["optional"] = True
+CATALOG["csapp-perflab"]["course"]["q2"].update(optional=True, archived=True)
+
 
 if __name__ == "__main__":
     dest = ROOT / "catalog.json"
