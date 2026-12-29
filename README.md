@@ -243,6 +243,18 @@ Lab 00–11 共 1,848 个检查点，跳过交互问答。Hog 从 Q1 开始，Ca
 
 `0005_blog_editor.sql` 创建独立的编辑授权、碎碎念和近况表。公开的 `GET /api/blog/desk` 返回近况和已发布的文字，首页只取最新三条，归档按编号翻页。配图通过 `GET /api/blog/photo/:id` 读取。浏览器只在作者点发布时提交内容，写入时检查版本号。新部署的空库可以直接在编辑器里填写第一条近况。
 
+### 博客长文与云草稿
+
+[写作台](https://moxiao11.github.io/write/) 与碎碎念使用同一份作者授权。部署时先应用 `0009_blog_articles.sql`。迁移只新建 `blog_articles` 和 `blog_article_images`，不改作业、成绩和登录表。
+
+- `GET /api/blog/posts` 读取公开的文章清单。`?full=1` 同时返回正文，供站内检索。`GET /api/blog/posts/:id` 和 `GET /api/blog/posts/:id/image/:image` 读取公开版本及其配图。
+- `GET /api/blog/studio/list`、`GET /api/blog/studio/:id` 及对应的 `/image/:image` 需要博客作者授权。列表带有 `after` 游标，下一页使用 `?after=…`。
+- `PATCH /api/blog/studio/:id` 处理 `save`、`publish`、`withdraw`、`revert` 和 `delete`。保存和发布都需要客户端提供当前 `revision`、唯一的 `requestId` 和文章。连接中断后用同一编号重试。收到 409 时请保留本机副本并重新打开云端新版。
+- 保存只改工作副本。发布时将公开内容和所引用配图一起写入 D1。撤回后原链接返回 404。还原会用公开版覆盖工作副本。删除仅适用于未发布或已撤回的草稿，图片随之清理。
+- 正文最多 100000 个 UTF-16 代码单元，UTF-8 编码后上限为 300000 字节。每篇最多 8 张 WebP 配图，含封面，每张不超过 360000 字节。5 MiB 的请求上限只用于写作台，不改变作业提交限制。
+
+使用前面的本地联调端口，在测试数据库里演练发布与撤回。`npm test` 使用独立数据库验证作者权限、草稿与配图隔离、重试、并发冲突和翻页。
+
 ## CS 61B 自测
 
 2026 秋季版使用 JDK 25 和 Python 3.11+。学生在解压后的每份作业目录运行 `python3 mograde.py setup`，再运行 `python3 mograde.py test` 或 `python3 mograde.py test --extra`。首次准备按指定提交获取并校验 Berkeley 的两个公开归档，已存在的文件保持原样。JDK 依次查找 `JAVA_HOME`、`PATH`、`~/.local/share/mograde/jdk-25`。

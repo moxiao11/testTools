@@ -66,11 +66,13 @@ app.use('/api/*', async (c, next) => {
 })
 const smallBody = bodyLimit({ maxSize: 8192, onError: c => c.json({error:'结果超出 8 KiB'}, 413) })
 const noteBody = bodyLimit({maxSize:512000,onError:c=>c.json({error:'配图过大，请换一张。'},413)})
+const articleBody = bodyLimit({maxSize: 5 * 1024 * 1024, onError: c => c.json({error:"文章和图片合计过大。"},413)})
 app.use('/api/*', (c,next) => {
   if(isUpload(c)) return next()
   // Music uploads have an editor check and a dedicated size limit before forwarding.
   if(c.req.method==='PATCH' && c.req.path==='/api/blog/music') return next()
   if(c.req.method==='PATCH' && c.req.path==='/api/blog/desk') return noteBody(c,next)
+  if(c.req.method==='PATCH' && c.req.path.startsWith('/api/blog/studio/')) return articleBody(c,next)
   return smallBody(c,next)
 })
 app.route('/api/radio', radio)

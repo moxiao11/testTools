@@ -796,3 +796,212 @@ test('CS 61C 与 6.S081 按课程和账号分开保存，旧授权不读新课�
   assert.equal((await get(call(mit,mo))).progress.passed,68)
   assert.equal((await get(call(cs,await issue('61c')))).progress.passed,139)
 })
+
+function articleEditor() {
+  const { env, db } = fixture()
+  const blog = 'https://moxiao11.github.io'
+  const token = 'mw_' + 'c'.repeat(64)
+  const endpoint = origin + '/api/blog/'
+  db.exec("INSERT INTO sessions VALUES ('blog-owner','github:189448188','author',unixepoch()+60)")
+  db.prepare("INSERT INTO blog_editors VALUES (?, 'blog-owner', unixepoch()+60)").run(sha(token))
+  const call = (path: string, body?: object, auth = true, site = blog) =>
+    app.request(
+      endpoint + path,
+      {
+        method: body ? 'PATCH' : 'GET',
+        headers: {
+          Origin: site,
+          ...(auth ? { Authorization: 'Bearer ' + token } : {}),
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      },
+      env,
+    )
+  const id = crypto.randomUUID()
+  const article = {
+    title: '晚自习',
+    summary: '路灯',
+    date: '2026-12-29',
+    section: 'campus',
+    tags: ['随笔'],
+    body: '## 一段记录\n\n晚安',
+  }
+  const update = (action: string, revision: number, fields = {}) =>
+    call('studio/' + id, { action, revision, requestId: crypto.randomUUID(), ...fields })
+  const publicRead = (path: string) => call(path, undefined, false)
+  return { db, article, id, call, publicRead, update }
+}
+
+test('博客长文只有作者能管理，未发布文本不会进入公开列表、搜索或原文', async (t) => {
+  const { db, article, id, call, publicRead, update } = articleEditor()
+  t.after(() => db.close())
+  assert.equal((await publicRead('studio/list')).status, 401)
+  assert.equal((await publicRead('studio/' + id)).status, 401)
+  assert.equal((await call('studio/' + id, { action: 'save', article }, false)).status, 401)
+  assert.equal((await call('studio/list', undefined, true, 'https://visitor.invalid')).status, 403)
+  assert.equal((await call('studio/' + id, { action: 'save' }, true, 'http://127.0.0.1:4321')).status, 403)
+  assert.equal((await update('save', 0, { article })).status, 200)
+  assert.equal((await publicRead('posts/' + id)).status, 404)
+  for (const endpoint of ['posts', 'posts?full=1'])
+    assert.deepEqual(await (await publicRead(endpoint)).json(), { posts: [], after: null })
+  const mine = (await (await call('studio/list')).json()) as any
+  assert.equal(mine.posts[0].title, article.title)
+  assert.equal(mine.posts[0].body, undefined)
+  assert.equal((await update('publish', 1, { article })).status, 200)
+  const second = { ...article, title: '未公开的修订', body: '私密内容' }
+  assert.equal((await update('save', 2, { article: second })).status, 200)
+  for (const endpoint of ['posts', 'posts?full=1', 'posts/' + id]) {
+    const r = await publicRead(endpoint)
+    assert.equal(r.status, 200)
+    const text = await r.text()
+    assert(!text.includes('未公开的修订') && !text.includes('私密内容') && !text.includes('write_id'))
+    assert(text.includes('晚自习'))
+    assert.equal(text.includes('晚安'), endpoint !== 'posts')
+  }
+  assert.equal(((await (await call('studio/' + id)).json()) as any).body, second.body)
+  assert.equal((await update('revert', 3)).status, 200)
+  assert.equal(((await (await call('studio/' + id)).json()) as any).body, article.body)
+  assert.equal((await update('delete', 4)).status, 400)
+  assert.equal((await update('withdraw', 4)).status, 200)
+  assert.equal((await publicRead('posts/' + id)).status, 404)
+  assert.equal((await update('delete', 5)).status, 200)
+  assert.equal((await call('studio/' + id)).status, 404)
+})
+
+test('长文公开图片与草稿分开，撤回后不再可读，清理只影响本篇不再引用的配图', async (t) => {
+  const { db, article, id, call, publicRead, update } = articleEditor()
+  t.after(() => db.close())
+  const image = crypto.randomUUID(),
+    cover = crypto.randomUUID()
+  const webp = Buffer.alloc(28)
+  webp.write('RIFF')
+  webp.writeUInt32LE(webp.length - 8, 4)
+  webp.write('WEBPVP8 ', 8)
+  const bytes = webp.toString('base64')
+  const illustrated = { ...article, body: '图文\n\n![校园](attach/' + image + '.webp)' }
+  const publicAsset = 'posts/' + id + '/image/'
+  assert.equal((await update('save', 0, { article: illustrated, files: { [image]: 'bad' } })).status, 400)
+  assert.equal((await update('save', 0, { article: illustrated })).status, 400)
+  assert.equal((await update('save', 0, { article: illustrated, files: { [image]: bytes } })).status, 200)
+  assert.equal((await publicRead('studio/' + id + '/image/' + image)).status, 401)
+  assert.equal((await call('studio/' + id + '/image/' + image)).status, 200)
+  assert.equal((await publicRead(publicAsset + image)).status, 404)
+  assert.equal((await update('publish', 1, { article: illustrated })).status, 200)
+  const publicImg = await publicRead(publicAsset + image)
+  assert.equal(publicImg.headers.get('content-type'), 'image/webp')
+  assert.deepEqual(Buffer.from(await publicImg.arrayBuffer()), webp)
+  const next = { ...article, cover }
+  assert.equal((await update('save', 2, { article: next, files: { [cover]: bytes } })).status, 200)
+  assert.equal((await publicRead(publicAsset + image)).status, 200)
+  assert.equal((await publicRead(publicAsset + cover)).status, 404)
+  assert.equal((await update('publish', 3, { article: next })).status, 200)
+  assert.equal((await publicRead(publicAsset + cover)).status, 200)
+  assert.equal((await publicRead(publicAsset + image)).status, 404)
+  assert.equal((await call('studio/' + id + '/image/' + image)).status, 404)
+  assert.equal((await update('withdraw', 4)).status, 200)
+  assert.equal((await publicRead(publicAsset + cover)).status, 404)
+  assert.equal((await call('studio/' + id + '/image/' + cover)).status, 200)
+  assert.equal((await update('delete', 5)).status, 200)
+  assert.equal((await call('studio/' + id + '/image/' + cover)).status, 404)
+})
+
+test('长文处理重试、失效授权、版本冲突和字段限制', async (t) => {
+  const { db, article, id, call, update } = articleEditor()
+  t.after(() => db.close())
+  for (const invalid of [
+    { title: '' },
+    { title: '!'.repeat(101) },
+    { date: '2026-02-31' },
+    { body: '  ' },
+    { tags: ['a', 'b', 'c', 'd', 'e', 'f'] },
+    { section: 'unknown' },
+    { section: 'courses', course: '../test' },
+    { body: 'a'.repeat(100001) },
+  ])
+    assert.equal((await update('publish', 0, { article: { ...article, ...invalid } })).status, 400)
+  const document = { ...article, section: 'courses', course: 'cs61a', body: '汉'.repeat(12000) }
+  const first = { action: 'save', requestId: crypto.randomUUID(), article: document, revision: 0 }
+  const r = await call('studio/' + id, first)
+  assert.equal(r.status, 200)
+  assert.deepEqual(await r.json(), await (await call('studio/' + id, first)).json())
+  assert.equal((await update('publish', 0, { article })).status, 409)
+  assert.equal((await update('save', 1, { article })).status, 200)
+  assert.equal((await update('save', 1, { article: document })).status, 409)
+  db.exec('UPDATE sessions SET expires=unixepoch()-10')
+  assert.equal((await call('studio/list')).status, 401)
+  assert.equal((await update('publish', 2, { article })).status, 401)
+})
+
+test('长文生成摘要且不向读者返回编辑设置，目录和全文搜索都能完整翻页', async (t) => {
+  const { db, id, article, call, publicRead, update } = articleEditor()
+  t.after(() => db.close())
+  const source = { ...article, summary: '', body: '## 读书\n\n**咖啡** 和 [图书馆](https://example.org)。' }
+  const saved = await update('publish', 0, { article: source, mode: 'rich' })
+  assert.equal(saved.status, 200)
+  const doc = (await (await publicRead('posts/' + id)).json()) as any
+  assert.equal(doc.summary, '咖啡 和 图书馆。')
+  assert.equal(doc.mode, undefined)
+  const draft = (await (await call('studio/' + id)).json()) as any
+  assert.equal(draft.summary, '')
+  assert.equal(draft.mode, 'rich')
+  const ids = [id]
+  for (let i = 0; i < 83; i++) {
+    const key = crypto.randomUUID()
+    const res = await call('studio/' + key, {
+      action: i === 10 ? 'save' : 'publish',
+      article: { ...article, title: '笔记 ' + i },
+      requestId: crypto.randomUUID(),
+      revision: 0,
+    })
+    assert.equal(res.status, 200)
+    if (i !== 10) ids.push(key)
+  }
+  for (const path of ['posts', 'posts?full=1', 'studio/list']) {
+    const seen = new Set<string>()
+    let after = ''
+    let reps = 0
+    do {
+      const res = await call(
+        path + (after ? (path.includes('?') ? '&' : '?') + 'after=' + after : ''),
+        undefined,
+        path.startsWith('studio'),
+      )
+      assert.equal(res.status, 200)
+      const body = (await res.json()) as any
+      for (const item of body.posts) {
+        assert(!seen.has(item.id))
+        assert.equal(typeof item.body, path.includes('full=1') ? 'string' : 'undefined')
+        if (path.startsWith('posts')) assert.equal(item.mode, undefined)
+        seen.add(item.id)
+      }
+      assert(++reps < 10)
+      after = body.after
+    } while (after)
+    assert(reps > 1)
+    if (path.startsWith('posts')) assert.deepEqual(seen, new Set(ids))
+    else assert.equal(seen.size, 84)
+    assert.equal((await call(path + (path.includes('?') ? '&' : '?') + 'after=bad')).status, 400)
+  }
+})
+
+test('两个窗口同时写入时只保留首个成功保存的版本，公开内容保持不变', async (t) => {
+  const { db, id, article, call, publicRead, update } = articleEditor()
+  t.after(() => db.close())
+  assert.equal((await update('publish', 0, { article })).status, 200)
+  const edits = await Promise.all(
+    ['甲', '乙'].map((title) => update('save', 1, { article: { ...article, title } })),
+  )
+  assert.deepEqual(edits.map((r) => r.status).sort(), [200, 409])
+  const next = (await (await call('studio/' + id)).json()) as any
+  assert.equal(next.title, edits[0].status === 200 ? '甲' : '乙')
+  assert.equal(next.revision, 2)
+  assert.equal(((await (await publicRead('posts/' + id)).json()) as any).title, article.title)
+  assert.equal((await update('withdraw', 1)).status, 409)
+  assert.equal((await update('revert', 2)).status, 200)
+  assert.equal((await update('publish', 3, { article: { ...article, title: '修订' } })).status, 200)
+  const later = (await (await publicRead('posts/' + id)).json()) as any
+  assert.equal(later.title, '修订')
+  assert.equal(later.revision, 4)
+  assert.equal(later.published, next.published)
+})

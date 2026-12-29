@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { maxTrack } from './music'
+import { articles } from './articles'
 import type { Env } from './index'
 
 type C = Context<Env>
@@ -39,15 +40,18 @@ function picture(data: unknown): ArrayBuffer | null | undefined {
   if (data === null) return null
   if (typeof data !== 'string' || data.length > 480000) return
   try {
-    const raw = atob(data)
-    if (
-      raw.length < 24 ||
-      !raw.startsWith('RIFF') ||
-      raw.slice(8, 15) !== 'WEBPVP8' ||
-      ![' ', 'L', 'X'].includes(raw[15])
-    )
-      return
-    const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0))
+    // Prefer the native decoder. A loop avoids allocating one callback per byte on older runtimes.
+    const arrays = Uint8Array as typeof Uint8Array & { fromBase64?: (str: string) => Uint8Array<ArrayBuffer> }
+    let bytes: Uint8Array<ArrayBuffer>
+    if (arrays.fromBase64) bytes = arrays.fromBase64(data)
+    else {
+      const raw = atob(data)
+      bytes = new Uint8Array(raw.length)
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+    }
+    if (bytes.length < 24) return
+    const header = String.fromCharCode(...bytes.subarray(0,16))
+    if (!header.startsWith('RIFF') || header.slice(8,15) !== 'WEBPVP8' || ![' ', 'L', 'X'].includes(header[15])) return
     if (new DataView(bytes.buffer).getUint32(4, true) + 8 !== bytes.length) return
     return bytes.buffer
   } catch {
@@ -64,10 +68,11 @@ export function publishing(
   api.use('*', async (c, next) => {
     const origin = c.req.header('Origin')
     const grant = c.req.method === 'POST'
+    const postRead = c.req.path === '/api/blog/posts' || c.req.path.startsWith('/api/blog/posts/')
     const music = /^\/api\/blog\/music(?:\/[^/]+)?$/.test(c.req.path)
     const publicRead =
       (c.req.method === 'GET' &&
-        (music || c.req.path.endsWith('/desk') || c.req.path.includes('/photo/'))) ||
+        (music || postRead || c.req.path.endsWith('/desk') || c.req.path.includes('/photo/'))) ||
       (music && c.req.method === 'HEAD')
     c.header('Vary', 'Origin')
     if (grant) {
@@ -248,5 +253,6 @@ export function publishing(
       .first()
     return saved ? c.json(saved) : conflict()
   })
+  api.route('/', articles(editor, picture))
   return api
 }
